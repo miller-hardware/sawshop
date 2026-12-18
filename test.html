@@ -1249,6 +1249,13 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
       <div style="font-size:13px;color:var(--gray2);margin-bottom:8px">Every <em>new</em> work order now automatically logs its equipment on the customer's record as &ldquo;Serviced by Miller Hardware&rdquo; &mdash; deduped so repeat visits for the same unit don't pile up. This is the one-time catch-up pass for your <em>existing</em> work order history. Shows exactly what would be created before anything is saved.</div>
       <div id="equip-backfill-box"><div class="empty" style="padding:6px 0">Checking...</div></div>
     </div>
+    <div class="card" id="fb-import-card">
+      <div class="card-hdr">&#127970; Bring In Harrison Customers (Fullbay)</div>
+      <div style="font-size:13px;color:var(--gray2);margin-bottom:10px">Loads Harrison&rsquo;s customers and their machines from the Fullbay backup file (<strong>harrison-fullbay.json</strong>). Nothing is saved until you check the preview and press Import. A Harrison customer whose phone number and name match someone already here gets their machines added to that person instead of a second record. Running it again skips anyone already brought in. Harrison machines don&rsquo;t create tune-up reminders.</div>
+      <input type="file" id="fb-file" accept=".json,application/json" onchange="fbImportPick(this.files[0])" style="font-size:13px">
+      <div id="fb-import-box" style="margin-top:10px"></div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--off);font-size:12px;color:var(--muted)">Need to take it back out? <button class="btn sm" onclick="fbImportUndo()">Remove Harrison import</button> Customers who already have a work order here are kept.</div>
+    </div>
     <div class="card">
       <div class="card-hdr">&#128203; Customer Name / Phone Cleanup</div>
       <div style="font-size:13px;color:var(--gray2);margin-bottom:8px">Standardizes name capitalization and phone format (xxx-xxx-xxxx) across your existing customer list. New entries are already cleaned up automatically &mdash; this is a one-time pass over what's already on file. Shows exactly what would change before anything is saved.</div>
@@ -1778,6 +1785,7 @@ function buildReminders(){
     if(c.first==='Miller Hardware'&&c.last==='Shop Stock')return;   // shop-owned units don't get reminders
     var eq=custEquip(c.id);
     eq.forEach(function(e,i){
+      if(e&&e.src==='fullbay')return;   // Harrison Fullbay history: no reminders until serviced here
       var months=getIntervalMonths(e.type);
       var lastSvc=lastServiceDate(c.id,e.type);
       if(lastSvc){
@@ -1816,6 +1824,7 @@ function buildReminders(){
     var seasonalTypes={'Spring':['Mower','Zero Turn','Trimmer','Blower'],'Fall':['Chainsaw','Log Splitter','Blower'],'Summer':['Pressure Washer','Trimmer'],'Winter':['Generator']};
     var sTypes=seasonalTypes[season]||[];
     eq.forEach(function(e,i){
+      if(e&&e.src==='fullbay')return;
       var matches=sTypes.some(function(t){return(e.type||'').toLowerCase().indexOf(t.toLowerCase())>=0;});
       if(matches){
         var lastSvc=lastServiceDate(c.id,e.type);
@@ -2283,6 +2292,86 @@ function renderTruncatedParts(){
   el.appendChild(box);
 }
 function printWeeklySnapshot(){var pa=document.getElementById('print-area');pa.innerHTML=weeklySnapshotHTML(true);pa.style.display='block';setTimeout(function(){window.print();setTimeout(function(){pa.style.display='none';},500);},150);}
+// ── Harrison customers from the Fullbay backup (owner-only, preview-then-apply, undoable) ──
+var FB_IMPORT=null;
+function fbNameWords(c){return ((c.first||'')+' '+(c.last||'')).toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).filter(function(w){return w.length>1;});}
+function fbPlan(data){
+  var byPhone={};
+  Object.keys(CUSTS).forEach(function(k){var c=CUSTS[k];if(!c||String(k).indexOf('fb')===0)return;var d=String(c.phone||'').replace(/\D/g,'').slice(-10);if(d.length===10)(byPhone[d]=byPhone[d]||[]).push(c);});
+  var plan={add:[],merge:{},mergeCount:0,mergeEq:0,skip:0,eq:0};
+  (data.customers||[]).forEach(function(r){
+    if(!r||!r.id||String(r.id).indexOf('fb')!==0)return;
+    if(CUSTS[r.id]){plan.skip++;return;}
+    var d=String(r.phone||'').replace(/\D/g,'').slice(-10),words=fbNameWords(r);
+    var hit=(byPhone[d]||[]).filter(function(c){var w=fbNameWords(c);return words.some(function(x){return w.indexOf(x)>=0;});})[0];
+    if(hit){
+      var m=plan.merge[hit.id]||(plan.merge[hit.id]={name:((hit.first||'')+' '+(hit.last||'')).trim(),keys:{},add:[]});
+      (EQUIPMENT[hit.id]||[]).forEach(function(e){m.keys[equipMatchKey(e)]=1;});
+      (r.equip||[]).forEach(function(e){var k=equipMatchKey(e);if(m.keys[k])return;m.keys[k]=1;m.add.push(e);plan.mergeEq++;});
+      plan.mergeCount++;return;
+    }
+    plan.add.push(r);plan.eq+=(r.equip||[]).length;
+  });
+  return plan;
+}
+function fbImportPick(file){
+  var box=document.getElementById('fb-import-box');FB_IMPORT=null;
+  if(!file){box.innerHTML='';return;}
+  if(!isAdmin()){box.innerHTML='<div style="color:var(--red);font-size:13px">Only the owner account can run this.</div>';return;}
+  box.innerHTML='<div class="empty" style="padding:6px 0">Reading the file&hellip;</div>';
+  var fr=new FileReader();
+  fr.onload=function(){
+    var data;try{data=JSON.parse(fr.result);}catch(e){box.innerHTML='<div style="color:var(--red);font-size:13px">That file couldn&rsquo;t be read. Pick harrison-fullbay.json.</div>';return;}
+    if(!data||data.kind!=='fullbay-harrison'){box.innerHTML='<div style="color:var(--red);font-size:13px">That isn&rsquo;t the Harrison Fullbay file.</div>';return;}
+    FB_IMPORT=data;fbRenderPlan();
+  };
+  fr.readAsText(file);
+}
+function fbRenderPlan(){
+  var box=document.getElementById('fb-import-box');if(!FB_IMPORT){box.innerHTML='';return;}
+  var p=fbPlan(FB_IMPORT),sample=p.add.slice(0,25).map(function(r){
+    var eq=(r.equip||[]).map(function(e){return [e.brand,e.type].filter(Boolean).join(' ');}).slice(0,3).join(', ');
+    return '<div style="font-size:12px;padding:4px 0;border-bottom:1px solid var(--off)"><strong>'+escHtml(((r.first||'')+' '+(r.last||'')).trim())+'</strong> '+escHtml(r.phone||'')+(eq?' <span style="color:var(--muted)">&middot; '+escHtml(eq)+((r.equip||[]).length>3?' +'+((r.equip||[]).length-3)+' more':'')+'</span>':'')+'</div>';}).join('');
+  var mergeList=Object.keys(p.merge).slice(0,15).map(function(cid){var m=p.merge[cid];return '<div style="font-size:12px;padding:3px 0">'+escHtml(m.name)+' &mdash; '+m.add.length+' machine'+(m.add.length!==1?'s':'')+' added</div>';}).join('');
+  if(!p.add.length&&!p.mergeEq){box.innerHTML='<div style="font-size:13px;color:var(--muted)">Nothing new to bring in'+(p.skip?' &mdash; '+p.skip+' already here':'')+'. &#10003;</div>';return;}
+  box.innerHTML='<div style="font-size:14px;font-weight:700;color:var(--dark);margin-bottom:6px">'+p.add.length.toLocaleString()+' new customers with '+p.eq.toLocaleString()+' machines</div>'
+    +(p.mergeCount?'<div style="font-size:13px;margin-bottom:6px">'+p.mergeCount+' already here by phone and name &mdash; '+p.mergeEq+' of their machines will be added to their existing record.</div>':'')
+    +(p.skip?'<div style="font-size:13px;color:var(--muted);margin-bottom:6px">'+p.skip.toLocaleString()+' brought in before &mdash; skipped.</div>':'')
+    +'<div style="font-size:12px;color:var(--muted);margin:8px 0 4px">First 25 new customers:</div><div style="max-height:220px;overflow:auto;border:1px solid var(--silver);border-radius:3px;padding:0 8px">'+sample+'</div>'
+    +(mergeList?'<div style="font-size:12px;color:var(--muted);margin:8px 0 4px">Matched to existing customers:</div>'+mergeList:'')
+    +'<button class="btn primary" id="fb-go" style="margin-top:10px;width:100%;justify-content:center" onclick="fbImportApply()">Import '+p.add.length.toLocaleString()+' Customers</button><div id="fb-prog" style="font-size:13px;margin-top:6px"></div>';
+}
+function fbImportApply(){
+  if(!isAdmin()||!FB_IMPORT||!DB)return;
+  var p=fbPlan(FB_IMPORT);
+  dangerConfirm('Bring in Harrison customers?','Add '+p.add.length+' customers and '+p.eq+' machines from Harrison\u2019s Fullbay backup'+(p.mergeEq?', and add '+p.mergeEq+' machines to '+p.mergeCount+' customers already here':'')+'?\n\nYou can take it back out with \u201cRemove Harrison import.\u201d','Yes, import',function(){
+    var jobs=[],cur={},n=0;
+    function flush(){if(n){jobs.push(cur);cur={};n=0;}}
+    p.add.forEach(function(r){var c={id:r.id,first:r.first||'',last:r.last||'',phone:r.phone||'',email:r.email||'',addr:r.addr||'',notes:r.notes||'',location:'Harrison',src:'fullbay'};
+      cur['customers/'+r.id]=c;if((r.equip||[]).length)cur['equipment/'+r.id]=r.equip;n++;if(n>=300)flush();});
+    Object.keys(p.merge).forEach(function(cid){var m=p.merge[cid];if(!m.add.length)return;cur['equipment/'+cid]=(EQUIPMENT[cid]||[]).concat(m.add);n++;if(n>=300)flush();});
+    flush();
+    var btn=document.getElementById('fb-go'),prog=document.getElementById('fb-prog'),i=0;if(btn)btn.disabled=true;
+    (function next(){
+      if(i>=jobs.length){prog.innerHTML='<strong style="color:var(--green,#2e7d32)">Done.</strong> '+p.add.length.toLocaleString()+' Harrison customers added.';FB_IMPORT=null;var f=document.getElementById('fb-file');if(f)f.value='';return;}
+      prog.textContent='Saving part '+(i+1)+' of '+jobs.length+'\u2026';
+      DB.ref().update(jobs[i]).then(function(){i++;next();}).catch(function(e){prog.innerHTML='<span style="color:var(--red)">Stopped at part '+(i+1)+': '+escHtml(e.message)+'. Pick the file again to finish &mdash; what already saved is skipped.</span>';if(btn)btn.disabled=false;});
+    })();
+  });
+}
+function fbImportUndo(){
+  if(!isAdmin()){alert('Only the owner account can do this.');return;}
+  var used={};Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];if(o&&o.custId)used[o.custId]=1;});
+  var del=[],kept=0,upd={},eqFix=0;
+  Object.keys(CUSTS).forEach(function(k){if(String(k).indexOf('fb')!==0)return;if(used[k]){kept++;return;}del.push(k);});
+  del.forEach(function(k){upd['customers/'+k]=null;upd['equipment/'+k]=null;});
+  Object.keys(EQUIPMENT).forEach(function(cid){if(String(cid).indexOf('fb')===0&&!used[cid])return;var arr=EQUIPMENT[cid]||[];var keep=arr.filter(function(e){return !(e&&e.src==='fullbay'&&String(cid).indexOf('fb')!==0);});if(keep.length!==arr.length){upd['equipment/'+cid]=keep;eqFix+=arr.length-keep.length;}});
+  if(!del.length&&!eqFix){alert('There is no Harrison import to remove.'+(kept?'\n\n'+kept+' Harrison customers have work orders here and stay.':''));return;}
+  dangerConfirm('Remove the Harrison import?','Remove '+del.length+' Harrison customers and their machines'+(eqFix?', and '+eqFix+' Harrison machines added to customers already here':'')+'?'+(kept?'\n\n'+kept+' Harrison customers already have work orders here and will be kept.':''),'Yes, remove',function(){
+    var keys=Object.keys(upd),i=0;
+    (function next(){if(i>=keys.length){alert('Harrison import removed.');return;}var part={};keys.slice(i,i+600).forEach(function(k){part[k]=upd[k];});DB.ref().update(part).then(function(){i+=600;next();}).catch(function(e){alert('Stopped: '+e.message);});})();
+  });
+}
 // ── One-time catch-up: log equipment from existing work order history (owner-only, preview-then-apply) ──
 function computeEquipmentBackfillPreview(){
   var results=[],byCust={};
@@ -2932,7 +3021,8 @@ function renderCustomers(){
   var el=document.getElementById('cust-list');
   if(!list.length){el.innerHTML='<div class="empty">No customers found.</div>';return;}
   var byCust={};Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];(byCust[o.custId]=byCust[o.custId]||[]).push(o);});   // one pass, not one sort per customer
-  el.innerHTML=list.map(function(c){var wos=byCust[c.id]||[],open=wos.filter(function(o){return o.status!=='Picked Up';}).length,eq=custEquip(c.id);return '<div class="card" style="cursor:pointer" onclick="openCustDet(\''+c.id+'\')">'+'<div style="display:flex;align-items:center;justify-content:space-between"><div><strong style="font-size:14px;font-weight:700">'+escHtml(c.first)+' '+escHtml(c.last)+'</strong>'+(c.phone?'<span style="margin-left:10px;font-size:12px;color:var(--muted)">'+escHtml(c.phone)+'</span>':'')+'</div>'+'<div style="font-size:12px;color:var(--muted)">'+wos.length+' order'+(wos.length!==1?'s':'')+(open?' &middot; <strong style="color:var(--red)">'+open+' open</strong>':'')+(eq.length?' &middot; '+eq.length+' unit'+(eq.length!==1?'s':''):'')+'</div></div>'+(c.notes?'<div style="font-size:12px;color:var(--gray2);margin-top:3px">'+escHtml(c.notes)+'</div>':'')+(eq.length?'<div style="font-size:11px;color:var(--muted);margin-top:4px">'+eq.slice(0,3).map(function(e){return escHtml(e.brand||'')+(e.model?' '+escHtml(e.model):'');}).join(' &middot; ')+(eq.length>3?' +more':'')+'</div>':'')+'</div>';}).join('');
+  var total=list.length;list=list.slice(0,150);
+  el.innerHTML=(total>150?'<div style="font-size:13px;color:var(--muted);margin-bottom:8px">Showing 150 of '+total.toLocaleString()+' customers. Type a name or phone number to find someone.</div>':'')+list.map(function(c){var wos=byCust[c.id]||[],open=wos.filter(function(o){return o.status!=='Picked Up';}).length,eq=custEquip(c.id);return '<div class="card" style="cursor:pointer" onclick="openCustDet(\''+c.id+'\')">'+'<div style="display:flex;align-items:center;justify-content:space-between"><div><strong style="font-size:14px;font-weight:700">'+escHtml(c.first)+' '+escHtml(c.last)+'</strong>'+(c.phone?'<span style="margin-left:10px;font-size:12px;color:var(--muted)">'+escHtml(c.phone)+'</span>':'')+'</div>'+'<div style="font-size:12px;color:var(--muted)">'+wos.length+' order'+(wos.length!==1?'s':'')+(open?' &middot; <strong style="color:var(--red)">'+open+' open</strong>':'')+(eq.length?' &middot; '+eq.length+' unit'+(eq.length!==1?'s':''):'')+'</div></div>'+(c.notes?'<div style="font-size:12px;color:var(--gray2);margin-top:3px">'+escHtml(c.notes)+'</div>':'')+(eq.length?'<div style="font-size:11px;color:var(--muted);margin-top:4px">'+eq.slice(0,3).map(function(e){return escHtml(e.brand||'')+(e.model?' '+escHtml(e.model):'');}).join(' &middot; ')+(eq.length>3?' +more':'')+'</div>':'')+'</div>';}).join('');
 }
 
 // ── Smart promise date: suggests Est. Completion from recent turnaround + load ──
@@ -5244,7 +5334,7 @@ function renderInstallBox(){
 </script>
 <script>
 (function(){var b=document.createElement('div');b.style.cssText='background:#7a4b00;color:#fff;text-align:center;font:600 14px/1.35 sans-serif;padding:7px 10px';
-b.innerHTML='TEST COPY: repair agreement on the printed work order. Real data, so use a test job and delete it after. The shop\u2019s everyday app is still at <a href="./" style="color:#fff;text-decoration:underline">the usual address</a>.';
+b.innerHTML='TEST COPY: repair agreement on printed work orders + Harrison customer import (Settings). Real data. The everyday app is still at <a href="./" style="color:#fff;text-decoration:underline">the usual address</a>.';
 document.body.insertBefore(b,document.body.firstChild);document.title='TEST \u00b7 '+(document.title||'Saw Shop');})();
 </script>
 </body>
