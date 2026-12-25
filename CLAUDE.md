@@ -4,6 +4,22 @@ Owner: Michael, manager of Miller Hardware, Yellville, AR (stores in Yellville a
 He's the decision-maker and wants honest pushback, not yes-man answers. He isn't a coder, so explain in plain words.
 Updated 2026-12-24.
 
+## Recent work (newest first)
+
+**Rule:** every session that changes this repo adds a dated line here in the same push, says whether it is live or test only, and updates the sections below if they changed. This repo is public, so no customer details, passwords or private business numbers.
+
+- **2026-12-24, test only:** Harrison reminder and customer list fix, on its own page `test-harrison.html`. Waiting on Michael's OK.
+- **2026-12-24:** added these handoff notes.
+- **2026-12-20, live data:** Michael ran the Harrison Fullbay import from the test page.
+- **2026-12-18, test only:** Harrison Fullbay import tool.
+- **2026-11-22, test only:** repair agreement on printed work orders.
+- **2026-11-13, live:** searchable how-to Guide.
+- **2026-11-05, live:** search-everything box and Pole Saw type.
+- **2026-11-01, live:** intake questions, photos and PDFs on jobs, required brand/model/serial.
+- **2026-10-28 and 29, live:** Web Requests tab with alerts, parts and trade-in requests, used units posting to the website, tune-up sign-ups, clearer sign-in error, weekly backup reminder.
+
+Older work is in `git log`.
+
 ## What and where
 
 - **Saw Shop app:** repo `miller-hardware/sawshop`, live at https://miller-hardware.github.io/sawshop/
@@ -49,9 +65,19 @@ Updated 2026-12-24.
    - call `hideLogin()`, then seed the globals and fake `DB`
    - for print checks, render a PDF after forcing `#print-area` visible (wait about 700ms first)
 
-## Waiting on Michael's OK (they're in test.html, not yet in index.html)
+## Waiting on Michael's OK: Harrison fix (test-harrison.html)
 
-Commit `b16d9e8` holds the current test.html. When going live, rebuild index.html from test.html by reversing the inlining:
+Kept apart from `test.html` so it can go live without waiting on the agreement's attorney review. It is `index.html` plus:
+
+- `buildReminders` skips a `src:'fullbay'` machine until that customer has a picked-up job here for that equipment type.
+- `renderCustomers` shows 150 at a time; search still covers everyone.
+- `saveEquip` keeps the machine's `src` tag when it is edited.
+
+To go live: make those same edits in `index.html`, `git rm test-harrison.html`, and leave `test.html` alone (it already has all three).
+
+## Waiting on Michael's OK: agreement and import (test.html, not yet in index.html)
+
+When going live, rebuild index.html from test.html by reversing the inlining:
 - swap the inlined `intake-trees.js` block back to its script tag
 - swap the inlined guide block back to its script tag and save it as the new `guide-howto.js` (42 answers)
 - remove the banner script
@@ -76,7 +102,7 @@ What's in it:
    - A phone-and-name match with an existing customer added the machines to that customer instead of creating a new one.
    - Undo removes `fb*` customers with no work orders, plus `src:'fullbay'` machines on other customers.
    - The import is the reason for two other changes in the same test page:
-     - `buildReminders` skips `src:'fullbay'` machines, which prevents a flood of reminders.
+     - `buildReminders` skips `src:'fullbay'` machines until they're serviced here, which prevents a flood of reminders.
      - `renderCustomers` shows 150 at a time.
    - Known data gaps:
      - no work order history in the backup

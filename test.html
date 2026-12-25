@@ -1785,7 +1785,7 @@ function buildReminders(){
     if(c.first==='Miller Hardware'&&c.last==='Shop Stock')return;   // shop-owned units don't get reminders
     var eq=custEquip(c.id);
     eq.forEach(function(e,i){
-      if(e&&e.src==='fullbay')return;   // Harrison Fullbay history: no reminders until serviced here
+      if(e&&e.src==='fullbay'&&!lastServiceDate(c.id,e.type))return;   // Harrison Fullbay history: no reminders until serviced here
       var months=getIntervalMonths(e.type);
       var lastSvc=lastServiceDate(c.id,e.type);
       if(lastSvc){
@@ -1824,7 +1824,7 @@ function buildReminders(){
     var seasonalTypes={'Spring':['Mower','Zero Turn','Trimmer','Blower'],'Fall':['Chainsaw','Log Splitter','Blower'],'Summer':['Pressure Washer','Trimmer'],'Winter':['Generator']};
     var sTypes=seasonalTypes[season]||[];
     eq.forEach(function(e,i){
-      if(e&&e.src==='fullbay')return;
+      if(e&&e.src==='fullbay'&&!lastServiceDate(c.id,e.type))return;
       var matches=sTypes.some(function(t){return(e.type||'').toLowerCase().indexOf(t.toLowerCase())>=0;});
       if(matches){
         var lastSvc=lastServiceDate(c.id,e.type);
@@ -3333,7 +3333,7 @@ function openAddEquip(cid,idx){
   document.getElementById('eq-modal').classList.add('open');
 }
 document.getElementById('eq-warranty-len').addEventListener('change',function(){var v=this.value,d=document.getElementById('eq-date').value||today();if(v&&v!=='custom'&&v!==''){var exp=new Date(d);exp.setDate(exp.getDate()+parseInt(v));document.getElementById('eq-warranty-exp').value=exp.toISOString().slice(0,10);}else if(v==='custom')document.getElementById('eq-warranty-exp').value='';});
-function saveEquip(){var eq={type:document.getElementById('eq-type').value,brand:document.getElementById('eq-brand').value,year:document.getElementById('eq-year').value,product:document.getElementById('eq-product').value,model:document.getElementById('eq-model').value,serial:document.getElementById('eq-serial').value,engine:document.getElementById('eq-engine').value,date:document.getElementById('eq-date').value,rectype:document.getElementById('eq-rectype').value,warrantyLen:document.getElementById('eq-warranty-len').value,warrantyExp:document.getElementById('eq-warranty-exp').value,warrantyNotes:document.getElementById('eq-warranty-notes').value,notes:document.getElementById('eq-notes').value};var arr=custEquip(editEqCid).slice();if(editEqIdx!==null){arr[editEqIdx]=eq;}else{arr.push(eq);}writeEquipment(editEqCid,arr);closeM('eq-modal');openCustDet(editEqCid);}
+function saveEquip(){var eq={type:document.getElementById('eq-type').value,brand:document.getElementById('eq-brand').value,year:document.getElementById('eq-year').value,product:document.getElementById('eq-product').value,model:document.getElementById('eq-model').value,serial:document.getElementById('eq-serial').value,engine:document.getElementById('eq-engine').value,date:document.getElementById('eq-date').value,rectype:document.getElementById('eq-rectype').value,warrantyLen:document.getElementById('eq-warranty-len').value,warrantyExp:document.getElementById('eq-warranty-exp').value,warrantyNotes:document.getElementById('eq-warranty-notes').value,notes:document.getElementById('eq-notes').value};var arr=custEquip(editEqCid).slice();if(editEqIdx!==null){if(arr[editEqIdx]&&arr[editEqIdx].src)eq.src=arr[editEqIdx].src;arr[editEqIdx]=eq;}else{arr.push(eq);}writeEquipment(editEqCid,arr);closeM('eq-modal');openCustDet(editEqCid);}
 
 // ── Rental fleet (Phase 1: inventory + per-unit calendar; reservations/bookings come in Phase 2) ──
 function writeRentalUnit(u){if(DB){DB.ref('rental_units/'+u.id).set(u);}else{RENTAL_UNITS[u.id]=u;renderRentalFleet();}}
