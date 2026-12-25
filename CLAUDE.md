@@ -10,6 +10,7 @@ Updated 2026-12-25.
 
 - **2026-12-25, live:** new work order in four sections (Customer, Machine, Problem, Finish). "Show it all on one page" is remembered per device; editing a job still shows the whole form. Same fields, same save.
 - **2026-12-25, live:** on a new job, pick one of the customer's machines on file, or find it by serial number in the Customer box. A picked machine with no serial on file gets completed instead of saved twice. Both upgrades are in `test.html` too, and two Guide steps were reworded.
+- **2026-12-25, test only:** `test-done.html`: Date Completed fills in with today's date when a job goes to Ready, by any route, only if it is blank. `doneAuto` remembers a date the app filled in, so pulling the job back out of Ready clears that one but never a typed one. Straight to Picked Up is left blank. When it goes live, `index.html` and `test.html` both need it.
 - **2026-12-25, live:** code pass over the whole app. Fixed:
   - Adding a machine or a contact-log entry replaced the whole saved list with this device's copy, so it could wipe entries that hadn't loaded yet or that someone else just added. Use `appendEquipment` and `addContactLog` (transactions) to add; never `set` a whole list just to add one thing.
   - Typed text shown without `escHtml`, including a machine type that can come from the public website form. Always `escHtml` anything a person typed.
@@ -147,7 +148,7 @@ What's in it:
   - Proposed order: 1 labels that fit (done as bold stage colors, live 2026-12-25), 2 less clutter above the jobs (live), 3 calmer color (tried, Michael kept bold), 4 bigger stage buttons (live), 5 next call date on ready jobs (live), 6 "next step" button on the job card (live), 7 fold away rarely used sections, 8 "By stage" switch, 9 fewer tabs, 10 one question at a time at drop-off (done early as the four-section form, live 2026-12-25). Steps 7 to 9 are not approved.
   - Pictures: "Saw Shop slow refresh" artifact (https://claude.ai/artifact/8kbkvU1c1ZqaHHxCiNnaRv).
 - **Read a serial plate from a photo:** tabled for later (2026-12-25).
-- **Completion date:** tapping Ready or Picked Up doesn't fill in Date Completed, so the suggested completion date and the Settings snapshot miss those jobs. Suggested to Michael 2026-12-25: fill it in automatically.
+- **Completion date:** Michael said yes to filling it in at Ready; on `test-done.html`, waiting for his push. Jobs already at Ready or Picked Up without a date are not backfilled.
 - **Automatic backups:** Firebase's own daily backups. Michael says he set them up on 2026-12-25. Still to confirm: that a backup file showed up the next day. They don't include photos, and nobody has tried a restore.
 - **Fullbay parts list** (256 parts with prices): Michael said "not now."
 - **Rundoo's future service and repair module:** maybe preload customers from it someday.
