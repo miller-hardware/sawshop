@@ -10,7 +10,7 @@ Updated 2026-12-25.
 
 - **2026-12-25, live:** new work order in four sections (Customer, Machine, Problem, Finish). "Show it all on one page" is remembered per device; editing a job still shows the whole form. Same fields, same save.
 - **2026-12-25, live:** on a new job, pick one of the customer's machines on file, or find it by serial number in the Customer box. A picked machine with no serial on file gets completed instead of saved twice. Both upgrades are in `test.html` too, and two Guide steps were reworded.
-- **2026-12-25, test only:** look-and-feel step 1 in `test-labels.html`: Shop Load status labels fit their cards, and the small tags are easier to read. `index.html` and `test.html` don't have it yet.
+- **2026-12-25, test only:** look-and-feel step 1, second try in `test-labels.html` (Michael found the first too subtle to notice). Each stage has its own strong color, shown as a bar across the top of Shop Load cards and as the stage label elsewhere: Intake blue, Diagnosing purple, Waiting on Customer yellow, In Repair teal, Waiting on Parts orange, Ready green, Picked Up gray. Red stays for priority and late. Small tags are 12px and no longer run off the card. When it goes live, `index.html` and `test.html` both need it.
 - **2026-12-25, live:** Harrison reminder and customer list fix.
 - **2026-12-25, live:** save question on every form card and on notes typed in the job view, "didn't save" warning, cards open at the top, phone layout fix. The same edits are in `test.html`.
 - **2026-12-24:** added these handoff notes.

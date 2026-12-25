@@ -809,8 +809,8 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
 .board-card{background:var(--off);border:1.5px solid var(--silver);border-radius:3px;padding:8px 10px;margin-bottom:7px;cursor:pointer;transition:border-color .15s}
 .board-card:hover{border-color:var(--red)}
 .board-card.urgent{border-left:3px solid var(--red)}
-.board-card.waiting{border-left:3px solid #BA7517}
-.board-card.custwait{border-left:3px solid #7B4FC0}
+.board-card.waiting{border-left:3px solid #b84e00}
+.board-card.custwait{border-left:3px solid #ffd21f}
 .b-custwait{background:#EEE6F7;color:#4B2A7B;border:1px solid #A98BD6}
 .stage-age{font-size:12px;font-weight:700;padding:2px 6px;border-radius:2px;background:var(--off);border:1px solid var(--silver);color:var(--muted);white-space:nowrap}
 .stage-age.late{background:var(--red);color:#fff;border-color:var(--red)}
@@ -863,9 +863,21 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
 .ws-bar .done i{color:#2d7d1e}.ws-bar .on{background:var(--dark);border-color:var(--dark);color:#fff}.ws-bar .on.done i{color:#b8e68a}
 #ws-more{margin:4px 0 10px}
 @media(max-width:540px){#wo-modal>.modal.stepped{width:100vw;min-height:100vh;min-height:100dvh;margin:0}.stepped .g2,.stepped .g3,.stepped .g4{grid-template-columns:1fr}.stepped .mfoot{flex-wrap:nowrap}.stepped #ws-next,.stepped #wo-save-btn{flex:1}}
+/* Stage colors: one each, none alike. Red is kept for priority and late. */
+.stg{border:0}
+.stg.b-intake{background:#1d5fa8;color:#fff}
+.stg.b-diag{background:#6a3aa6;color:#fff}
+.stg.b-custwait{background:#ffd21f;color:#1a1a1a}
+.stg.b-repair{background:#0b6b70;color:#fff}
+.stg.b-waiting{background:#b84e00;color:#fff}
+.stg.b-ready{background:#2d7d1e;color:#fff}
+.stg.b-complete{background:#5c5c5c;color:#fff}
 .tag-loc{font-size:12px;font-weight:700;color:var(--gray2);background:var(--off);padding:2px 6px;border-radius:2px;border:1px solid var(--silver);white-space:nowrap}
 /* Labels on the narrow Shop Load cards: normal letters so the long ones fit, and never wider than the card */
 .board-card .badge{font-size:13px;letter-spacing:0;text-transform:none;padding:3px 7px}
+/* On Shop Load the stage is a color bar across the top of the card */
+.board-card{overflow:hidden;background:var(--white)}
+.board-card>.stg{display:block;margin:-8px -10px 7px;padding:5px 10px;font-size:15px;border-radius:0}
 .board-card .bc-meta>*{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .board-empty{font-size:13px;color:var(--muted);font-style:italic;text-align:center;padding:16px 0}
 
@@ -1057,10 +1069,10 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
     <div class="stat-row" style="margin-bottom:10px">
       <div class="stat"><div class="lbl">Open Orders</div><div class="val" id="b-open">0</div></div>
       <div class="stat"><div class="lbl">Priority</div><div class="val" id="b-urg" style="color:var(--red)">0</div></div>
-      <div class="stat"><div class="lbl">Waiting on Customer</div><div class="val" id="b-cust" style="color:#7B4FC0">0</div></div>
-      <div class="stat"><div class="lbl">Waiting on Parts</div><div class="val" id="b-parts" style="color:#BA7517">0</div></div>
+      <div class="stat" style="border-top-color:#ffd21f"><div class="lbl">Waiting on Customer</div><div class="val" id="b-cust" style="color:var(--dark)">0</div></div>
+      <div class="stat" style="border-top-color:#b84e00"><div class="lbl">Waiting on Parts</div><div class="val" id="b-parts" style="color:#b84e00">0</div></div>
       <div class="stat"><div class="lbl">Stuck (red)</div><div class="val" id="b-late" style="color:var(--red)">0</div></div>
-      <div class="stat"><div class="lbl">Ready for Pickup</div><div class="val" id="b-ready" style="color:#2d7d1e">0</div></div>
+      <div class="stat" style="border-top-color:#2d7d1e"><div class="lbl">Ready for Pickup</div><div class="val" id="b-ready" style="color:#2d7d1e">0</div></div>
       <div class="stat"><div class="lbl">Completed</div><div class="val" id="b-done">0</div></div>
     </div>
     <div style="font-size:13px;color:var(--muted);margin-bottom:12px">Open orders grouped by technician. Red header = 4+ jobs. The day tag on each job shows how long it has sat in its current stage &mdash; it turns <strong style="color:var(--red)">red</strong> when it has been there too long. &#9889; = quick job (about 30 min or less).</div>
@@ -1696,7 +1708,7 @@ var activeRFilter='all';
 var SVC_INTERVALS={chainsaw:12,mower:12,generator:24,trimmer:18,other:18};
 
 function bc(s){return{'Intake':'b-intake','Diagnosing':'b-diag','Waiting on Customer':'b-custwait','In Repair':'b-repair','Waiting on Parts':'b-waiting','Ready':'b-ready','Picked Up':'b-complete'}[s]||'b-intake';}
-function badge(s){return '<span class="badge '+bc(s)+'">'+s+'</span>';}
+function badge(s){return '<span class="badge stg '+bc(s)+'">'+s+'</span>';}
 var STATUS_LIST=['Intake','Diagnosing','Waiting on Customer','In Repair','Waiting on Parts','Ready','Picked Up'];
 // ── Days in current stage: how long a job has sat in its status. Red once past the limit for that stage. ──
 var STAGE_LIMITS={'Intake':1,'Diagnosing':2,'Waiting on Customer':2,'In Repair':3,'Waiting on Parts':7,'Ready':7};
@@ -2914,9 +2926,9 @@ function renderBoard(){
     var cards=jobs.length?jobs.map(function(o){
       var c=CUSTS[o.custId]||{};var isWaiting=o.status==='Waiting on Parts',isCust=o.status==='Waiting on Customer';
       return '<div class="board-card'+(o.urgent?' urgent':isWaiting?' waiting':isCust?' custwait':'')+'" onclick="openDet(\''+o.id+'\')">'
-        +'<div class="bc-wo">#'+o.woNum+'</div><div class="bc-cust">'+escHtml(c.first||'')+' '+escHtml(c.last||'')+'</div>'
+        +badge(o.status||'Intake')+'<div class="bc-wo">#'+o.woNum+'</div><div class="bc-cust">'+escHtml(c.first||'')+' '+escHtml(c.last||'')+'</div>'
         +'<div class="bc-equip">'+escHtml(o.brand||'')+' '+escHtml(o.equipType||'')+(o.model?' — '+escHtml(o.model):'')+'</div>'
-        +'<div class="bc-meta">'+badge(o.status||'Intake')+(o.tech&&o.tech!=='Unassigned'&&TECHS.indexOf(o.tech)<0?'<span class="stage-age" title="This tech is no longer on the tech list - reassign in Edit">was: '+escHtml(o.tech)+'</span>':'')+stageAgeChip(o)+quickChip(o)+authChip(o)+(o.urgent?'<span class="badge b-urgent">!</span>':'')+(o.location?'<span class="tag-loc">'+o.location+'</span>':'')+'</div>'
+        +'<div class="bc-meta">'+(o.tech&&o.tech!=='Unassigned'&&TECHS.indexOf(o.tech)<0?'<span class="stage-age" title="This tech is no longer on the tech list - reassign in Edit">was: '+escHtml(o.tech)+'</span>':'')+stageAgeChip(o)+quickChip(o)+authChip(o)+(o.urgent?'<span class="badge b-urgent">!</span>':'')+(o.location?'<span class="tag-loc">'+o.location+'</span>':'')+'</div>'
         +'</div>';
     }).join(''):'<div class="board-empty">No open orders</div>';
     return '<div class="board-col"><div class="board-col-hdr'+(overloaded?' overloaded':'')+'"><span>'+tech+'</span><span class="col-count">'+jobs.length+'</span></div><div class="board-col-body">'+cards+'</div></div>';
@@ -5390,7 +5402,7 @@ function renderDaily(){
   });
 
   // Waiting on customer: diagnosed, needs the customer OK before work continues
-  makeSection(grid,'Waiting on Customer OK','#7B4FC0',custWait,function(o){
+  makeSection(grid,'Waiting on Customer OK','#1a1a1a',custWait,function(o){
     var c=CUSTS[o.custId]||{};
     var row=document.createElement('div');
     row.style.cssText='padding:6px 0;border-bottom:1px solid var(--off);cursor:pointer';
@@ -5551,7 +5563,7 @@ function renderInstallBox(){
 </script>
 <script>
 (function(){var b=document.createElement('div');b.style.cssText='background:#7a4b00;color:#fff;text-align:center;font:600 14px/1.35 sans-serif;padding:7px 10px';
-b.innerHTML='TEST COPY: easier-to-read job labels. Real data. The everyday app is still at <a href="./" style="color:#fff;text-decoration:underline">the usual address</a>.';
+b.innerHTML='TEST COPY: bold stage colors on every job. Real data. The everyday app is still at <a href="./" style="color:#fff;text-decoration:underline">the usual address</a>.';
 document.body.insertBefore(b,document.body.firstChild);document.title='TEST \u00b7 '+(document.title||'Saw Shop');})();
 </script>
 </body>
