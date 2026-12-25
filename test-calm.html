@@ -423,7 +423,6 @@ var GUIDE_HOWTO=[
  'Reminders: customers due for seasonal service.',
  '🔧 Parts to Order: parts to order, grouped by vendor.',
  'Work Order Archive: every job, past and present.',
- '🚚 Rental: rental units, reservations, check out and check in.',
  'Settings: your account, vendors, backups and installing the app.']},
 {g:'Getting started',t:'Put the app on my phone’s home screen',k:'install icon iphone android app shortcut',s:[
  'iPhone: open the app in Safari, tap the Share icon (square with an up arrow), then Add to Home Screen, then Add.',
@@ -578,14 +577,7 @@ var GUIDE_HOWTO=[
  'Or open Work Order Archive to browse every job.']},
 
 // ---------- Rentals and used equipment ----------
-{g:'Rentals and used equipment',t:'Add a rental unit',k:'rental fleet new unit add rental',s:[
- 'Open 🚚 Rental.',
- 'Tap + Add Rental Unit and fill it in.']},
-{g:'Rentals and used equipment',t:'Reserve, check out or check in a rental',k:'rent reserve reservation book check out check in return calendar',s:[
- 'Open 🚚 Rental and find the unit.',
- 'Tap + Reserve to book it, Check Out when it leaves, Check In when it comes back.',
- 'Tap 📅 Calendar to see bookings, or ⬇ Invoice for the paperwork.']},
-{g:'Rentals and used equipment',t:'Post a used or trade-in unit to the website',k:'used equipment trade in sell sale resale website listing post put mower saw unit for sale',s:[
+{g:'Used equipment',t:'Post a used or trade-in unit to the website',k:'used equipment trade in sell sale resale website listing post put mower saw unit for sale',s:[
  'On the work order, check 🏷 Shop-owned used unit (trade-in or resale).',
  'Once it’s marked Ready, a Post to website button shows up on the job.',
  'Pick which photos to show. Only the photos you pick go on the website.']},
@@ -1090,7 +1082,7 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
       <div class="tab" onclick="showTab('reminders')">Reminders <span class="tab-badge" id="reminder-badge" style="display:none">0</span></div>
       <div class="tab" onclick="showTab('parts')">🔧 Parts to Order</div>
       <div class="tab" onclick="showTab('orders')">Work Order Archive</div>
-      <div class="tab" onclick="showTab('rental')">&#128666; Rental</div>
+      <div class="tab" style="display:none" onclick="showTab('rental')">&#128666; Rental</div>
       <div class="tab" onclick="showTab('settings')">Settings</div>
     </div>
     <button class="btn primary" onclick="openNewWO()">+ New Work Order</button>
@@ -2069,7 +2061,6 @@ function startDataSync(){
   DB.ref('rental_units').on('value',function(s){RENTAL_UNITS={};s.forEach(function(ch){RENTAL_UNITS[ch.key]=ch.val();});renderRentalFleet();});
   DB.ref('rental_bookings').on('value',function(s){RENTAL_BOOKINGS={};s.forEach(function(ch){RENTAL_BOOKINGS[ch.key]=ch.val();});renderRentalCalendar();});
   DB.ref('rental_waitlist').on('value',function(s){RENTAL_WAITLIST={};s.forEach(function(ch){RENTAL_WAITLIST[ch.key]=ch.val();});renderRentalCalendar();});
-  setTimeout(backupNag,8000);
   DB.ref('public_listings').on('value',function(s){LISTINGS={};s.forEach(function(ch){LISTINGS[ch.key]=ch.val();});},function(){});
   DB.ref('web_requests').on('value',function(s){WEBREQS={};s.forEach(function(ch){WEBREQS[ch.key]=ch.val();});webReqAlertCheck();renderWebReqs();},function(){/* no access yet: panel stays empty */});
 }
@@ -4137,17 +4128,7 @@ function exportCSV(type){
   var csv='﻿'+rows.map(function(r){return r.map(csvCell).join(',');}).join('\r\n');
   dl('data:text/csv;charset=utf-8,'+encodeURIComponent(csv),fn);
 }
-// Weekly backup reminder: shows a bar at the top until someone on this team downloads a backup that week.
-function markBackedUp(){var t=Date.now();SETTINGS.lastBackup=t;if(DB)DB.ref('settings/lastBackup').set(t);var b=document.getElementById('backup-nag');if(b)b.remove();}
-function backupNag(){
-  if(!CURRENT_USER||document.getElementById('backup-nag'))return;
-  var last=parseInt(SETTINGS.lastBackup)||0;if(Date.now()-last<7*86400000)return;
-  var bar=document.createElement('div');bar.id='backup-nag';
-  bar.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#1a1a1a;color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px';
-  bar.innerHTML='<span style="flex:1;min-width:200px">&#128190; <b>Weekly backup due.</b> '+(last?'Last one was '+new Date(last).toLocaleDateString()+'.':'No backup on record yet.')+' Save it to the computer (or a USB drive).</span>'
-    +'<button class="btn sm primary" onclick="exportJSON()">Download backup</button><button class="btn sm outline" style="color:#fff;border-color:#888" onclick="this.parentNode.remove()">Later</button>';
-  document.body.appendChild(bar);
-}
+function markBackedUp(){var t=Date.now();SETTINGS.lastBackup=t;if(DB)DB.ref('settings/lastBackup').set(t);}
 // Full backup = every saw shop data section, including ones not kept in memory (signatures are fetched just for the backup).
 function exportJSON(){
   var data={exported:new Date().toISOString(),orders:ORDERS,customers:CUSTS,techs:TECHS,vendors:VENDORS,equipment:EQUIPMENT,attachments:ATTACHMENTS,contactlogs:CONTACTLOGS,partorders:PARTORDERS,settings:SETTINGS,svcIntervals:SVC_INTERVALS,rental_units:RENTAL_UNITS,rental_bookings:RENTAL_BOOKINGS,rental_waitlist:RENTAL_WAITLIST};
@@ -5755,7 +5736,7 @@ function renderInstallBox(){
 <script>
 trackerLink=function(id){return location.origin+location.pathname.replace(/[^\/]*$/,'')+'?track='+id;};   // customers must get the everyday link, not this page
 (function(){var b=document.createElement('div');b.style.cssText='background:#7a4b00;color:#fff;text-align:center;font:600 14px/1.35 sans-serif;padding:7px 10px';
-b.innerHTML='TEST COPY: call list, My jobs, next step, bigger stage buttons, last week, slide-out tab. Real data. The everyday app is still at <a href="./" style="color:#fff;text-decoration:underline">the usual address</a>.';
+b.innerHTML='TEST COPY: call list, My jobs, next step, bigger stage buttons, last week, slide-out tab, no Rental tab. Real data. The everyday app is still at <a href="./" style="color:#fff;text-decoration:underline">the usual address</a>.';
 document.body.insertBefore(b,document.body.firstChild);document.title='TEST \u00b7 '+(document.title||'Saw Shop');})();
 </script>
 </body>

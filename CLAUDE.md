@@ -10,6 +10,7 @@ Updated 2026-12-25.
 
 - **2026-12-25, live:** new work order in four sections (Customer, Machine, Problem, Finish). "Show it all on one page" is remembered per device; editing a job still shows the whole form. Same fields, same save.
 - **2026-12-25, live:** on a new job, pick one of the customer's machines on file, or find it by serial number in the Customer box. A picked machine with no serial on file gets completed instead of saved twice. Both upgrades are in `test.html` too, and two Guide steps were reworded.
+- **2026-12-25, test only:** in `test-calm.html`, the Rental tab is hidden (not deleted: the page, data and search results stay; take `display:none` off the tab to bring it back, and put the Guide's rental answers back) and the weekly backup bar is gone, since Firebase now backs up daily. Full Backup is still in Settings.
 - **2026-12-25, test only:** five more in `test-calm.html`, each separate from the others:
   - **Call today** on Pickup & Report: `callPlan(o)` works out each Ready job's next contact (day it's ready, 7, 30, then a written final notice at 60). One-tap logging goes to the job's contact log with `quick:true`, with Undo. Shop-owned units are skipped.
   - **My jobs** switch on Shop Load. The tech's name is remembered on the device for each sign-in.
