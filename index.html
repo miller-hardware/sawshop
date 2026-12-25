@@ -289,6 +289,51 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
 .board-card{overflow:hidden;background:var(--white)}
 .board-card>.stg{display:block;margin:-8px -10px 7px;padding:5px 10px;font-size:15px;border-radius:0}
 .board-card .bc-meta>*{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* Top of Shop Load: one line of counts, the rest in a slide-out tab */
+#bt-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+#bt-counts{display:flex;flex-wrap:wrap;gap:6px 18px;padding-top:7px}
+.bn{font-size:15px;color:var(--gray2);font-weight:600;white-space:nowrap}.bn b{font-size:19px;color:var(--dark)}.bn i{font-style:normal}.bn u{display:none;text-decoration:none}
+.bn.hot b{color:var(--red)}.bn[class*=n-]::before{content:'';display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}
+.bn.n-cust::before{background:#ffd21f}.bn.n-parts::before{background:#b84e00}.bn.n-ready::before{background:#2d7d1e}.bn.zero b{color:var(--muted)}
+#bt{position:relative;flex-shrink:0}
+#bt-tab{background:var(--white);border:1.5px solid var(--silver);border-radius:4px;min-height:38px;padding:6px 12px;font:600 15px 'Barlow',sans-serif;color:var(--dark);cursor:pointer}
+#bt.on #bt-tab{background:var(--dark);color:#fff;border-color:var(--dark)}
+#bt-arr{display:inline-block;transition:transform .16s}#bt.open #bt-arr{transform:rotate(180deg)}
+#bt-drawer{position:absolute;right:0;top:100%;z-index:60;width:330px;max-width:calc(100vw - 20px);padding-top:5px;visibility:hidden;opacity:0;transform:translateY(-8px);transition:opacity .16s,transform .16s,visibility 0s .16s}
+#bt.open #bt-drawer{visibility:visible;opacity:1;transform:none;transition:opacity .16s,transform .16s}
+.bt-in{background:var(--white);border:1.5px solid var(--silver);border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:12px 14px;font-size:14px}
+.bt-h{font-weight:700;font-size:15px;margin:0 0 6px}.bt-f{display:grid;gap:7px;margin-bottom:14px}.bt-f select{width:100%;font-size:16px;padding:9px}
+#bt-key{display:flex;flex-wrap:wrap;gap:5px}#bt-key .badge{font-size:13px;letter-spacing:0;text-transform:none}
+.bt-in ul{margin:10px 0 0;padding:0;list-style:none}.bt-in li{margin-top:4px}.hotx{color:var(--red)}
+@media(max-width:540px){#bt-counts{gap:3px 12px;padding-top:0}.bn{font-size:14px}.bn b{font-size:17px}.bn i{display:none}.bn u{display:inline}#bt-tab{min-height:44px}.topbar .tv-pill{display:none}.topbar{gap:6px 4px}}
+@media(prefers-reduced-motion:reduce){#bt-drawer,#bt-arr{transition:none!important}}
+/* A job you just saved: quick green flash with a check mark */
+.flash{position:relative;animation:woflash 1.5s ease-out both}
+.flash:not(.sbtn)::after{content:'\2713  Saved';position:absolute;right:6px;bottom:6px;background:#2d7d1e;color:#fff;font:700 14px/1 'Barlow',sans-serif;padding:5px 8px;border-radius:3px;pointer-events:none}
+@keyframes woflash{0%,55%{box-shadow:0 0 0 4px #2d7d1e}100%{box-shadow:0 0 0 4px rgba(45,125,30,0)}}
+@media(prefers-reduced-motion:reduce){.flash{animation:none;box-shadow:0 0 0 4px #2d7d1e}}
+.cl{border-top:4px solid var(--dark)}.cl-row{border:1.5px solid var(--silver);border-radius:4px;padding:11px 12px}
+.cl-top{cursor:pointer;font-size:14px;color:var(--gray2)}.cl-top b{display:block;font-size:17px;color:var(--dark)}
+.cl-ph{display:inline-block;color:var(--red);font-weight:700;font-size:17px;text-decoration:none;padding:6px 0}.cl-why{font-size:15px;font-weight:600;margin:2px 0 8px}.cl-why.hot{color:var(--red)}
+.cl-btns{display:flex;flex-wrap:wrap;gap:7px}.cl-btns .btn{min-height:40px}.cl-none{font-size:15px;color:var(--gray2)}
+.cl-done{margin-top:12px;font-size:15px}.cl-done div{padding:5px 0}.cl-next{font-size:13px;font-weight:700;color:var(--dark)}
+#my-sw{display:flex;flex-shrink:0;border:1.5px solid var(--dark);border-radius:4px;overflow:hidden}
+#my-sw button{border:0;background:var(--white);color:var(--dark);font:600 15px 'Barlow',sans-serif;padding:0 13px;min-height:38px;cursor:pointer}#my-sw button.on{background:var(--dark);color:#fff}
+#bt-counts{flex:1}.my-pick{padding:20px 0;font-size:18px}.my-pick div{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.my-pick .btn{min-height:48px;font-size:17px;padding:8px 18px}
+#board-inner.mine{display:block;min-width:0}.my-hd{font-size:15px;color:var(--gray2);margin-bottom:10px}.my-hd b{font-size:20px;color:var(--dark)}
+.my-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:1100px}.my-cols .board-col{width:auto}
+#next-step{display:block;width:100%;max-width:460px;background:var(--dark);color:#fff;border:0;border-radius:5px;padding:11px 16px;min-height:60px;text-align:left;cursor:pointer;margin:0 0 14px;font-family:'Barlow',sans-serif}
+#next-step b{display:block;font-size:19px}#next-step span{font-size:14px;color:#ddd}#next-step:hover{background:#333}
+#week-sum{margin-top:12px}#week-sum table{border-collapse:collapse;width:100%;max-width:620px;font-size:15px}#week-sum th{text-align:left;font-weight:600;padding:7px 8px 7px 0}#week-sum td{text-align:right;padding:7px 0 7px 8px;font-weight:700}
+#week-sum thead td{font-size:13px;color:var(--gray2)}#week-sum tbody tr{border-top:1px solid var(--silver)}#week-sum .now b{color:var(--red)}#week-sum tbody.now{border-top:3px solid var(--silver)}
+@media(max-width:540px){#bt-row{flex-wrap:wrap}#bt-counts{order:3;flex-basis:100%}#my-sw button{min-height:44px}.my-cols{grid-template-columns:1fr}#next-step{max-width:none}}
+/* Bigger stage buttons: one per STATUS_LIST entry, in order, same colors as .stg */
+.status-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.status-btns .sbtn{min-height:54px;font-size:17px;white-space:normal;text-align:left;color:var(--dark);padding:6px 10px 6px 20px;border-width:2px;background:linear-gradient(90deg,var(--c) 9px,var(--white) 9px)}
+.status-btns .sbtn:hover{border-color:var(--c);color:var(--dark)}
+.status-btns .sbtn.active{background:var(--c);border-color:var(--c);color:#fff}.status-btns .sbtn.active:nth-child(3){color:#1a1a1a}
+.status-btns .sbtn:nth-child(1){--c:#1d5fa8}.status-btns .sbtn:nth-child(2){--c:#6a3aa6}.status-btns .sbtn:nth-child(3){--c:#ffd21f}.status-btns .sbtn:nth-child(4){--c:#0b6b70}.status-btns .sbtn:nth-child(5){--c:#b84e00}.status-btns .sbtn:nth-child(6){--c:#2d7d1e}.status-btns .sbtn:nth-child(7){--c:#5c5c5c}
+@media(max-width:700px){.status-btns{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .board-empty{font-size:13px;color:var(--muted);font-style:italic;text-align:center;padding:16px 0}
 
 /* REMINDERS */
@@ -453,7 +498,7 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
       <div class="tab" onclick="showTab('reminders')">Reminders <span class="tab-badge" id="reminder-badge" style="display:none">0</span></div>
       <div class="tab" onclick="showTab('parts')">🔧 Parts to Order</div>
       <div class="tab" onclick="showTab('orders')">Work Order Archive</div>
-      <div class="tab" onclick="showTab('rental')">&#128666; Rental</div>
+      <div class="tab" style="display:none" onclick="showTab('rental')">&#128666; Rental</div>
       <div class="tab" onclick="showTab('settings')">Settings</div>
     </div>
     <button class="btn primary" onclick="openNewWO()">+ New Work Order</button>
@@ -461,31 +506,32 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
 
 
   <div class="view active" id="tab-board">
-    <div class="srow" style="margin-bottom:8px">
-      <select id="board-loc-f" onchange="this.dataset.touched=1;renderBoard()" style="min-width:160px;flex:0 1 auto">
+    <div id="bt-row">
+      <div id="my-sw"><button type="button" id="my-all" onclick="myShow(false)">Everyone</button><button type="button" id="my-me" onclick="myShow(true)">My jobs</button></div>
+      <div id="bt-counts"><span class="bn "><b id="b-open">0</b> Open</span><span class="bn hot"><b id="b-urg">0</b> Priority</span><span class="bn hot"><b id="b-late">0</b> Stuck</span><span class="bn n-cust"><b id="b-cust">0</b> <i>Waiting on </i><u>On </u>customer</span><span class="bn n-parts"><b id="b-parts">0</b> <i>Waiting on </i><u>On </u>parts</span><span class="bn n-ready"><b id="b-ready">0</b> Ready</span><span class="bn "><b id="b-done">0</b> Completed</span></div>
+      <div id="bt">
+        <button type="button" id="bt-tab" aria-expanded="false" aria-controls="bt-drawer"><span id="bt-lbl">Filters &amp; colors</span> <span id="bt-arr" aria-hidden="true">&#9662;</span></button>
+        <div id="bt-drawer"><div class="bt-in">
+          <div class="bt-h">Show only</div>
+          <div class="bt-f"><select id="board-loc-f" onchange="this.dataset.touched=1;renderBoard()">
         <option value="">All Locations</option>
         <option value="Yellville">Yellville</option>
         <option value="Harrison">Harrison</option>
       </select>
-      <select id="board-eq-f" onchange="renderBoard()" style="min-width:160px;flex:0 1 auto">
+      <select id="board-eq-f" onchange="renderBoard()">
         <option value="">All Equipment</option>
         <option>Chainsaw</option><option>Trimmer / Weedeater</option><option>Mower — Push</option>
         <option>Mower — Riding</option><option>Zero Turn Mower</option><option>Blower</option>
         <option>Generator</option><option>Pressure Washer</option><option>Hedge Trimmer</option><option>Pole Saw</option>
         <option>Tiller / Cultivator</option><option>Edger</option><option>Log Splitter</option>
         <option>Auger</option><option>Other</option>
-      </select>
+      </select></div>
+          <div class="bt-h">What the colors mean</div>
+          <div id="bt-key"></div>
+          <ul><li><b class="hotx">Red day tag</b>: it has sat in that stage too long.</li><li><b class="hotx">Red bar behind a name</b>: 4 or more jobs.</li><li><b class="hotx">!</b>: priority job.</li><li>&#9889;: quick job, about 30 minutes or less.</li></ul>
+        </div></div>
+      </div>
     </div>
-    <div class="stat-row" style="margin-bottom:10px">
-      <div class="stat"><div class="lbl">Open Orders</div><div class="val" id="b-open">0</div></div>
-      <div class="stat"><div class="lbl">Priority</div><div class="val" id="b-urg" style="color:var(--red)">0</div></div>
-      <div class="stat" style="border-top-color:#ffd21f"><div class="lbl">Waiting on Customer</div><div class="val" id="b-cust" style="color:var(--dark)">0</div></div>
-      <div class="stat" style="border-top-color:#b84e00"><div class="lbl">Waiting on Parts</div><div class="val" id="b-parts" style="color:#b84e00">0</div></div>
-      <div class="stat"><div class="lbl">Stuck (red)</div><div class="val" id="b-late" style="color:var(--red)">0</div></div>
-      <div class="stat" style="border-top-color:#2d7d1e"><div class="lbl">Ready for Pickup</div><div class="val" id="b-ready" style="color:#2d7d1e">0</div></div>
-      <div class="stat"><div class="lbl">Completed</div><div class="val" id="b-done">0</div></div>
-    </div>
-    <div style="font-size:13px;color:var(--muted);margin-bottom:12px">Open orders grouped by technician. Red header = 4+ jobs. The day tag on each job shows how long it has sat in its current stage &mdash; it turns <strong style="color:var(--red)">red</strong> when it has been there too long. &#9889; = quick job (about 30 min or less).</div>
     <div class="board-wrap"><div class="board" id="board-inner"></div></div>
   </div>
 
@@ -1045,7 +1091,7 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
   <div class="f"><label>Contact Type</label>
     <select id="cl-type">
       <option>Called customer</option><option>Customer called in</option><option>Left voicemail</option>
-      <option>Sent text</option><option>Customer stopped in</option><option>Email sent</option><option>Other</option>
+      <option>Sent text</option><option>Customer stopped in</option><option>Email sent</option><option>Final notice mailed</option><option>Other</option>
     </select>
   </div>
   <div class="f"><label>Notes</label><textarea id="cl-note" placeholder="e.g. Called re: repair cost ~$85, customer approved."></textarea></div>
@@ -1412,9 +1458,9 @@ function startDataSync(){
   DB.ref('customers').on('value',function(s){CUSTS={};s.forEach(function(ch){CUSTS[ch.key]=ch.val();});refreshAll();tryOpenWO();maybeBackfillLookups();});
   DB.ref('techs').on('value',function(s){var t=s.val();if(t&&Array.isArray(t))TECHS=t;renderTechs();populateTechSels();refreshAll();});
   DB.ref('vendors').on('value',function(s){var v=s.val();if(v&&Array.isArray(v))VENDORS=v;renderVendors();renderPartOrders();});
-  DB.ref('equipment').on('value',function(s){EQUIPMENT={};s.forEach(function(ch){EQUIPMENT[ch.key]=ch.val();});refreshAll();});
+  DB.ref('equipment').on('value',function(s){EQUIPMENT={};s.forEach(function(ch){EQUIPMENT[ch.key]=asArr(ch.val());});refreshAll();});
   DB.ref('attachments').on('value',function(s){ATTACHMENTS={};s.forEach(function(ch){ATTACHMENTS[ch.key]=ch.val();});});
-  DB.ref('contactlogs').on('value',function(s){CONTACTLOGS={};s.forEach(function(ch){CONTACTLOGS[ch.key]=ch.val();});});
+  DB.ref('contactlogs').on('value',function(s){CONTACTLOGS={};s.forEach(function(ch){CONTACTLOGS[ch.key]=asArr(ch.val());});LOGS_IN=true;refreshAll();});
   // Live: a setting changed on one device shows up on every device right away.
   var _cfgSynced=false;
   DB.ref('settings').on('value',function(s){var v=s.val();if(v){SETTINGS=Object.assign(SETTINGS,v);}loadAgeInputs();if(!_cfgSynced&&isAdmin()){_cfgSynced=true;DB.ref('public_config/trackerOn').set(SETTINGS.trackerOn!==false);}});
@@ -1431,7 +1477,6 @@ function startDataSync(){
   DB.ref('rental_units').on('value',function(s){RENTAL_UNITS={};s.forEach(function(ch){RENTAL_UNITS[ch.key]=ch.val();});renderRentalFleet();});
   DB.ref('rental_bookings').on('value',function(s){RENTAL_BOOKINGS={};s.forEach(function(ch){RENTAL_BOOKINGS[ch.key]=ch.val();});renderRentalCalendar();});
   DB.ref('rental_waitlist').on('value',function(s){RENTAL_WAITLIST={};s.forEach(function(ch){RENTAL_WAITLIST[ch.key]=ch.val();});renderRentalCalendar();});
-  setTimeout(backupNag,8000);
   DB.ref('public_listings').on('value',function(s){LISTINGS={};s.forEach(function(ch){LISTINGS[ch.key]=ch.val();});},function(){});
   DB.ref('web_requests').on('value',function(s){WEBREQS={};s.forEach(function(ch){WEBREQS[ch.key]=ch.val();});webReqAlertCheck();renderWebReqs();},function(){/* no access yet: panel stays empty */});
 }
@@ -1547,6 +1592,16 @@ function backfillPublicLookups(){if(!DB||!Object.keys(CUSTS).length)return;Objec
 function writeCust(c){if(DB){DB.ref('customers/'+c.id).set(c);}else{CUSTS[c.id]=c;saveLocal();renderCustomers();}}
 function writeTechs(){if(DB){DB.ref('techs').set(TECHS);}else{saveLocal();}}
 function writeEquipment(cid,eq){if(DB){DB.ref('equipment/'+cid).set(eq);}else{EQUIPMENT[cid]=eq;saveLocal();renderReminders();}}
+// Add one machine to a customer's file. A transaction, so machines this device hasn't loaded yet, or that someone else just added, are kept.
+function appendEquipment(cid,eq){
+  if(!DB){writeEquipment(cid,asArr(EQUIPMENT[cid]).concat([eq]));return;}
+  DB.ref('equipment/'+cid).transaction(function(cur){var a=asArr(cur),k=equipMatchKey(eq);return a.some(function(e){return equipMatchKey(e)===k;})?a:a.concat([eq]);});
+}
+// Same idea for the contact log: newest first, and never replaces entries this device hasn't loaded.
+function addContactLog(woid,entry){
+  if(!DB){writeContactLogs(woid,[entry].concat(asArr(CONTACTLOGS[woid])));return;}
+  DB.ref('contactlogs/'+woid).transaction(function(cur){return [entry].concat(asArr(cur));});
+}
 function writeAttachments(woid,atts){if(DB){DB.ref('attachments/'+woid).set(atts);}else{ATTACHMENTS[woid]=atts;saveLocal();}}
 function writeContactLogs(woid,logs){if(DB){DB.ref('contactlogs/'+woid).set(logs);}else{CONTACTLOGS[woid]=logs;saveLocal();}}
 // ── Parts to Order storage: every line lives at its own key (partorders/<cat>/<key>) and is saved on its own,
@@ -1594,11 +1649,11 @@ function renderVendors(){var el=document.getElementById('vendor-chips');if(!el)r
 function populateTechSels(){['m-tech','wo-tf'].forEach(function(id){var sel=document.getElementById(id);if(!sel)return;var cur=sel.value;sel.innerHTML=id==='m-tech'?'<option>Unassigned</option>':'<option value="">All Techs</option>';TECHS.forEach(function(t){var o=document.createElement('option');o.value=t;o.textContent=t;sel.appendChild(o);});if(cur)sel.value=cur;});}
 function vendorOptionListHTML(){
   var list=['Stihl'].concat(VENDORS.filter(function(v){return v!=='Stihl';}));
-  return '<option value="">None</option>'+list.map(function(v){return '<option value="'+v.replace(/"/g,'&quot;')+'">'+v+'</option>';}).join('');
+  return '<option value="">None</option>'+list.map(function(v){return '<option value="'+escHtml(v)+'">'+escHtml(v)+'</option>';}).join('');
 }
 
 
-function orderArr(){return Object.values(ORDERS).sort(function(a,b){if(b.urgent!==a.urgent)return(b.urgent?1:0)-(a.urgent?1:0);var da=a.dateIn||'',db=b.dateIn||'';if(da&&db)return da<db?-1:da>db?1:0;return a.woNum-b.woNum;});}
+function orderArr(){return Object.values(ORDERS).sort(function(a,b){if(!b.urgent!==!a.urgent)return b.urgent?1:-1;var da=a.dateIn||'',db=b.dateIn||'';if(da&&db)return da<db?-1:da>db?1:0;return a.woNum-b.woNum;});}
 function custArr(){return Object.values(CUSTS).sort(function(a,b){return(a.last||'').localeCompare(b.last||'');});}
 // ── Duplicate-customer detection (owner-only, Settings) ──────────────────
 function findDuplicateCustomers(){
@@ -1651,7 +1706,7 @@ function weeklySnapshotHTML(forPrint){
     ['Taken in this week',s.takenIn],
     ['Completed this week',s.completed],
     ['Median turnaround',s.avgTurn!==null?(s.avgTurn+' day'+(s.avgTurn!==1?'s':'')+' (based on '+s.turnSample+' job'+(s.turnSample!==1?'s':'')+')'):'Not enough completed jobs yet'],
-    ['Busiest equipment',s.busiest?(s.busiest+' ('+s.busiestCount+')'):'&mdash;'],
+    ['Busiest equipment',s.busiest?(escHtml(s.busiest)+' ('+s.busiestCount+')'):'&mdash;'],
     ['Repeat customers',s.repeatPct!==null?(s.repeatPct+'% ('+s.repeatCount+' of '+s.takenIn+')'):'&mdash;']
   ];
   var rowHtml=rows.map(function(r){
@@ -2095,6 +2150,7 @@ function refreshAll(){
     _redrawT=null;
     var t=activeTab();
     try{renderTab(t);}catch(e){console.error(e);}
+    flashJobs();
     try{renderReminders();}catch(e){console.error(e);}   // keeps the tab-bar badge right; cheap now
   },60);
 }
@@ -2312,6 +2368,14 @@ function showTab(t){
 function toggleWaitingRow(){document.getElementById('waiting-parts-row').style.display=document.getElementById('m-status').value==='Waiting on Parts'?'block':'none';}
 
 
+function boardCard(o){
+      var c=CUSTS[o.custId]||{};var isWaiting=o.status==='Waiting on Parts',isCust=o.status==='Waiting on Customer';
+      return '<div class="board-card'+(o.urgent?' urgent':isWaiting?' waiting':isCust?' custwait':'')+'" data-wo="'+o.id+'" onclick="openDet(\''+o.id+'\')">'
+        +badge(o.status||'Intake')+'<div class="bc-wo">#'+o.woNum+'</div><div class="bc-cust">'+escHtml(c.first||'')+' '+escHtml(c.last||'')+'</div>'
+        +'<div class="bc-equip">'+escHtml(o.brand||'')+' '+escHtml(o.equipType||'')+(o.model?' — '+escHtml(o.model):'')+'</div>'
+        +'<div class="bc-meta">'+(o.tech&&o.tech!=='Unassigned'&&TECHS.indexOf(o.tech)<0?'<span class="stage-age" title="This tech is no longer on the tech list - reassign in Edit">was: '+escHtml(o.tech)+'</span>':'')+stageAgeChip(o)+quickChip(o)+authChip(o)+(o.urgent?'<span class="badge b-urgent">!</span>':'')+(o.location?'<span class="tag-loc">'+o.location+'</span>':'')+'</div>'
+        +'</div>';
+}
 function renderBoard(){
   var el=document.getElementById('board-inner');if(!el)return;
   var locF=(document.getElementById('board-loc-f')||{}).value||'';
@@ -2327,21 +2391,20 @@ function renderBoard(){
   st('b-late',open.filter(stageLate).length);
   st('b-ready',open.filter(function(o){return o.status==='Ready';}).length);
   st('b-done',done.length);
+  document.querySelectorAll('#bt-counts .bn').forEach(function(n){n.classList.toggle('zero',n.querySelector('b').textContent==='0');});
+  // a filter hidden in the tab must still be obvious
+  var on=[locF,eqF].filter(Boolean);st('bt-lbl',on.length?'Only: '+on.join(', '):'Filters & colors');document.getElementById('bt').classList.toggle('on',!!on.length);
+  var mine=myOn();el.classList.toggle('mine',mine);
+  [['my-all',!mine],['my-me',mine]].forEach(function(b){var e=document.getElementById(b[0]);e.classList.toggle('on',b[1]);e.setAttribute('aria-pressed',b[1]);});
+  if(mine){el.innerHTML=myJobsHTML(open);return;}
   var allTechs=['Unassigned'].concat(TECHS);
   el.innerHTML=allTechs.map(function(tech){
     // Quick jobs keep their place in line (urgent first, then date in); they just carry a ⚡ Quick label.
     // A job whose tech was removed from the list lands under Unassigned (with a "was: name" tag) instead of vanishing.
     var jobs=open.filter(function(o){var t=o.tech&&TECHS.indexOf(o.tech)>=0?o.tech:'Unassigned';return t===tech;});
     var overloaded=jobs.length>=4;
-    var cards=jobs.length?jobs.map(function(o){
-      var c=CUSTS[o.custId]||{};var isWaiting=o.status==='Waiting on Parts',isCust=o.status==='Waiting on Customer';
-      return '<div class="board-card'+(o.urgent?' urgent':isWaiting?' waiting':isCust?' custwait':'')+'" onclick="openDet(\''+o.id+'\')">'
-        +badge(o.status||'Intake')+'<div class="bc-wo">#'+o.woNum+'</div><div class="bc-cust">'+escHtml(c.first||'')+' '+escHtml(c.last||'')+'</div>'
-        +'<div class="bc-equip">'+escHtml(o.brand||'')+' '+escHtml(o.equipType||'')+(o.model?' — '+escHtml(o.model):'')+'</div>'
-        +'<div class="bc-meta">'+(o.tech&&o.tech!=='Unassigned'&&TECHS.indexOf(o.tech)<0?'<span class="stage-age" title="This tech is no longer on the tech list - reassign in Edit">was: '+escHtml(o.tech)+'</span>':'')+stageAgeChip(o)+quickChip(o)+authChip(o)+(o.urgent?'<span class="badge b-urgent">!</span>':'')+(o.location?'<span class="tag-loc">'+o.location+'</span>':'')+'</div>'
-        +'</div>';
-    }).join(''):'<div class="board-empty">No open orders</div>';
-    return '<div class="board-col"><div class="board-col-hdr'+(overloaded?' overloaded':'')+'"><span>'+tech+'</span><span class="col-count">'+jobs.length+'</span></div><div class="board-col-body">'+cards+'</div></div>';
+    var cards=jobs.length?jobs.map(boardCard).join(''):'<div class="board-empty">No open orders</div>';
+    return '<div class="board-col"><div class="board-col-hdr'+(overloaded?' overloaded':'')+'"><span>'+escHtml(tech)+'</span><span class="col-count">'+jobs.length+'</span></div><div class="board-col-body">'+cards+'</div></div>';
   }).join('');
 }
 
@@ -2358,7 +2421,7 @@ function woRow(o,c){
   var isWaiting=o.status==='Waiting on Parts';
   var custName=(c&&(c.first||c.last))?escHtml(c.first||'')+' '+escHtml(c.last||''):'—';
   var equip=[escHtml(o.brand),escHtml(o.equipType),o.model?'— '+escHtml(o.model):''].filter(Boolean).join(' ');
-  return '<div class="wo-row'+(o.urgent?' urgent':isWaiting?' waiting':'')+'" onclick="openDet(\''+o.id+'\')">'  
+  return '<div class="wo-row'+(o.urgent?' urgent':isWaiting?' waiting':'')+'" data-wo="'+o.id+'" onclick="openDet(\''+o.id+'\')">'  
     +'<span class="wo-num">#'+o.woNum+(o.tag?'<br><span style="font-size:10px;color:var(--muted);font-weight:400">Tag: '+escHtml(o.tag)+'</span>':'')+'</span>'
     +'<div class="wo-main">'
     +'<div class="wo-cust">'+custName+(c&&c.phone?'<span style="font-size:19px;font-weight:700;color:var(--dark);margin-left:12px">'+escHtml(c.phone)+'</span>':'')+'</div>'
@@ -2642,7 +2705,7 @@ function syncEquipmentFromOrder(o,pk){
     var next=existing.slice();next[pk.idx]=full;writeEquipment(o.custId,next);return;
   }
   var eq=Object.assign({date:o.dateIn||today(),rectype:'service',warrantyLen:'',warrantyExp:'',warrantyNotes:'',notes:''},rec);
-  writeEquipment(o.custId,existing.concat([eq]));
+  appendEquipment(o.custId,eq);
 }
 function delWO(){if(!editWOid)return;var id=editWOid;requireAdminDelete('Delete work order #'+(ORDERS[id]?ORDERS[id].woNum:'')+' — this cannot be undone.',function(){deleteOrder(id);closeM('wo-modal');});}
 
@@ -2715,7 +2778,7 @@ function renderRentalFleet(){
     return '<div class="card" style="margin-bottom:0">'
       +'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">'
       +'<div style="min-width:0"><div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em">SKU '+(escHtml(u.sku)||'&mdash;')+'</div>'
-      +'<div style="font-size:16px;font-weight:800">'+[(u.brand||''),(u.type||'')].filter(Boolean).join(' ')+'</div>'
+      +'<div style="font-size:16px;font-weight:800">'+escHtml([(u.brand||''),(u.type||'')].filter(Boolean).join(' '))+'</div>'
       +'<div style="font-size:12px;color:var(--gray2)">'+[u.model?'Model '+escHtml(u.model):'',u.serial?'SN '+escHtml(u.serial):''].filter(Boolean).join(' &middot; ')+'</div></div>'
       +'<span class="badge '+(statusCls[u.status]||'b-intake')+'" style="flex-shrink:0">'+(u.status||'Available')+'</span>'
       +'</div>'
@@ -2821,7 +2884,7 @@ function rsvCustSelect(cid){
   document.getElementById('rsv-cust').value=cid;
   document.getElementById('rsv-cust-search').value='';
   document.getElementById('rsv-cust-results').style.display='none';
-  document.getElementById('rsv-cust-selected-label').textContent=c.first+' '+c.last+(c.phone?' — '+c.phone:'');
+  document.getElementById('rsv-cust-selected-label').textContent=((c.first||'')+' '+(c.last||'')).trim()+(c.phone?' — '+c.phone:'');
   document.getElementById('rsv-cust-selected').style.display='flex';
 }
 function rsvCustClear(){
@@ -3045,7 +3108,7 @@ function downloadRentalInvoice(unitId){
 function delEquip(){if(editEqIdx===null)return;var cid=editEqCid,idx=editEqIdx;requireAdminDelete('Remove this equipment record?',function(){var arr=custEquip(cid).slice();arr.splice(idx,1);writeEquipment(cid,arr);closeM('eq-modal');openCustDet(cid);});}
 
 function openContactLog(woid){contactLogWOid=woid;document.getElementById('cl-type').value='Called customer';document.getElementById('cl-note').value='';var now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());document.getElementById('cl-dt').value=now.toISOString().slice(0,16);document.getElementById('contact-modal').classList.add('open');}
-function saveContactLog(){var note=document.getElementById('cl-note').value.trim();if(!note){alert('Please enter a note.');return;}var logs=CONTACTLOGS[contactLogWOid]?JSON.parse(JSON.stringify(CONTACTLOGS[contactLogWOid])):[];logs.unshift({type:document.getElementById('cl-type').value,note:note,dt:document.getElementById('cl-dt').value});writeContactLogs(contactLogWOid,logs);closeM('contact-modal');openDet(contactLogWOid);}
+function saveContactLog(){var note=document.getElementById('cl-note').value.trim();if(!note){alert('Please enter a note.');return;}addContactLog(contactLogWOid,{type:document.getElementById('cl-type').value,note:note,dt:document.getElementById('cl-dt').value});closeM('contact-modal');openDet(contactLogWOid);}
 function deleteContactLog(woid,idx){dangerConfirm('Delete contact log?','Delete this customer contact log entry?','Yes, delete it',function(){var logs=CONTACTLOGS[woid]||[];logs.splice(idx,1);writeContactLogs(woid,logs);openDet(woid);});}
 
 function newWOForCustEquip(cid,eqIdx){
@@ -3188,8 +3251,8 @@ function openDet(id){
     +'</div><div id="diag-panel-'+id+'"></div>';
   var lookupHtml='<div style="display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 8px"><button type="button" class="btn sm outline" onclick="openPartsLookup(\''+id+'\',\'pt\')">&#128270; Parts Diagrams (PartsTree)</button><button type="button" class="btn sm outline" onclick="openPartsLookup(\''+id+'\',\'g\')">&#128270; Search Google</button></div>'+partHistoryHtml(id);
   document.getElementById('det-body').innerHTML=
-    '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px"><div><div style="font-family:\'Barlow Condensed\',sans-serif;font-size:16px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)">Work Order #'+o.woNum+(o.urgent?' &nbsp;<span class="badge b-urgent">Urgent</span>':'')+' &nbsp;'+stageAgeChip(o)+' '+quickChip(o)+'</div>'+(o.tag||o.ticket?'<div style="margin-top:3px">'+(o.tag?'<span style="font-size:17px;font-weight:800;color:var(--dark)">Tag: '+escHtml(o.tag)+'</span>':'')+(o.tag&&o.ticket?'&nbsp;&nbsp;&middot;&nbsp;&nbsp;':'')+(o.ticket?'<span style="font-size:17px;font-weight:800;color:var(--dark)">Ticket #'+escHtml(o.ticket)+'</span>':'')+'</div>':'')+'<div style="font-size:21px;font-weight:800;margin-top:4px">'+(escHtml(c.first||'')+' '+escHtml(c.last||'')).trim()+'</div>'+(c.phone?'<div style="font-size:20px;font-weight:700;color:var(--dark);margin-top:3px">'+escHtml(c.phone)+'</div>':'')+'</div><div style="text-align:right">'+(o.dateIn?'<div style="font-size:14px;font-weight:600;color:var(--gray2)">In: '+o.dateIn+'</div>':'')+(o.estDate?'<div style="font-size:14px;font-weight:600;color:var(--gray2)">Est: '+o.estDate+'</div>':'')+(o.dateOut?'<div style="font-size:14px;font-weight:600;color:var(--gray2)">Done: '+o.dateOut+'</div>':'')+(o.location||o.intakeBy?'<div style="font-size:14px;font-weight:700;color:var(--dark);margin-top:4px">'+(o.location||'')+(o.intakeBy?(o.location?' &middot; ':'')+'Taken in by '+o.intakeBy:'')+'</div>':'')+'<div style="font-size:17px;font-weight:800;margin-top:3px">'+escHtml(o.tech||'')+'</div></div></div>'
-    +custAlert+authHtml+wStatus+poHtml+stockPanelHTML(id,o)+'<div class="sect-lbl" style="margin-top:0">Quick Status</div><div class="status-btns">'+sbtns+'</div><hr>'
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px"><div><div style="font-family:\'Barlow Condensed\',sans-serif;font-size:16px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)">Work Order #'+o.woNum+(o.urgent?' &nbsp;<span class="badge b-urgent">Urgent</span>':'')+' &nbsp;'+stageAgeChip(o)+' '+quickChip(o)+'</div>'+(o.tag||o.ticket?'<div style="margin-top:3px">'+(o.tag?'<span style="font-size:17px;font-weight:800;color:var(--dark)">Tag: '+escHtml(o.tag)+'</span>':'')+(o.tag&&o.ticket?'&nbsp;&nbsp;&middot;&nbsp;&nbsp;':'')+(o.ticket?'<span style="font-size:17px;font-weight:800;color:var(--dark)">Ticket #'+escHtml(o.ticket)+'</span>':'')+'</div>':'')+'<div style="font-size:21px;font-weight:800;margin-top:4px">'+(escHtml(c.first||'')+' '+escHtml(c.last||'')).trim()+'</div>'+(c.phone?'<div style="font-size:20px;font-weight:700;color:var(--dark);margin-top:3px">'+escHtml(c.phone)+'</div>':'')+'</div><div style="text-align:right">'+(o.dateIn?'<div style="font-size:14px;font-weight:600;color:var(--gray2)">In: '+o.dateIn+'</div>':'')+(o.estDate?'<div style="font-size:14px;font-weight:600;color:var(--gray2)">Est: '+o.estDate+'</div>':'')+(o.dateOut?'<div style="font-size:14px;font-weight:600;color:var(--gray2)">Done: '+o.dateOut+'</div>':'')+(o.location||o.intakeBy?'<div style="font-size:14px;font-weight:700;color:var(--dark);margin-top:4px">'+(o.location||'')+(o.intakeBy?(o.location?' &middot; ':'')+'Taken in by '+escHtml(o.intakeBy):'')+'</div>':'')+'<div style="font-size:17px;font-weight:800;margin-top:3px">'+escHtml(o.tech||'')+'</div></div></div>'
+    +custAlert+authHtml+wStatus+poHtml+stockPanelHTML(id,o)+nextStepHtml(id,o)+'<div class="sect-lbl" style="margin-top:0">Quick Status</div><div class="status-btns">'+sbtns+'</div><hr>'
     +'<div class="sect-lbl">Equipment</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px 14px;margin-bottom:12px">'+eqf.map(function(f){return '<div><div class="df-lbl">'+f[0]+'</div><div class="df-val">'+escHtml(f[1])+'</div></div>';}).join('')+'</div>'
     +lookupHtml
     +(o.complaint?'<div style="margin-bottom:8px"><div class="df-lbl">Customer Complaint</div><div class="df-val">'+escHtml(o.complaint)+'</div></div>':'')
@@ -3313,7 +3376,7 @@ function openCustDet(id){
     var badgeLbl=isService?'Serviced by us':(isSale?'Sold by us':'Customer-owned');
     var datePrefix=isService?'Serviced: ':(isSale?'Sold: ':'Logged: ');
     var ws=e.warrantyExp?warrantyStatus(e.warrantyExp):null;
-    return '<div class="equip-card"><div class="eq-badge"><span class="badge '+badgeCls+'">'+badgeLbl+'</span>'+(ws?'<span class="badge '+ws.cls+'">'+ws.label+'</span>':'')+'</div><div class="eq-brand">'+escHtml(e.brand||'')+' '+(e.type||'')+'</div><div class="eq-detail">'+[e.year?'Year: '+escHtml(e.year):'',e.product?'Product: '+escHtml(e.product):'',e.model?'Model: '+escHtml(e.model):'',e.serial?'SN: '+escHtml(e.serial):'',e.engine?'Engine: '+escHtml(e.engine):''].filter(Boolean).join(' &middot; ')+'</div>'+(e.date?'<div class="eq-detail">'+datePrefix+e.date+(e.warrantyExp?' &middot; Warranty exp: '+e.warrantyExp:'')+'</div>':'')+(e.warrantyNotes?'<div class="eq-detail">'+escHtml(e.warrantyNotes)+'</div>':'')+(e.notes?'<div class="eq-detail" style="font-style:italic;margin-top:3px">'+escHtml(e.notes)+'</div>':'')+'<div class="eq-actions"><button class="btn sm" onclick="openAddEquip(\''+id+'\','+i+')">Edit</button><button class="btn sm primary" onclick="newWOForCustEquip(\''+id+'\','+i+')">+ Work Order</button></div></div>';
+    return '<div class="equip-card"><div class="eq-badge"><span class="badge '+badgeCls+'">'+badgeLbl+'</span>'+(ws?'<span class="badge '+ws.cls+'">'+ws.label+'</span>':'')+'</div><div class="eq-brand">'+escHtml(e.brand||'')+' '+escHtml(e.type||'')+'</div><div class="eq-detail">'+[e.year?'Year: '+escHtml(e.year):'',e.product?'Product: '+escHtml(e.product):'',e.model?'Model: '+escHtml(e.model):'',e.serial?'SN: '+escHtml(e.serial):'',e.engine?'Engine: '+escHtml(e.engine):''].filter(Boolean).join(' &middot; ')+'</div>'+(e.date?'<div class="eq-detail">'+datePrefix+e.date+(e.warrantyExp?' &middot; Warranty exp: '+e.warrantyExp:'')+'</div>':'')+(e.warrantyNotes?'<div class="eq-detail">'+escHtml(e.warrantyNotes)+'</div>':'')+(e.notes?'<div class="eq-detail" style="font-style:italic;margin-top:3px">'+escHtml(e.notes)+'</div>':'')+'<div class="eq-actions"><button class="btn sm" onclick="openAddEquip(\''+id+'\','+i+')">Edit</button><button class="btn sm primary" onclick="newWOForCustEquip(\''+id+'\','+i+')">+ Work Order</button></div></div>';
   }).join(''):'<div class="empty" style="padding:12px 0">No equipment on record.</div>';
   document.getElementById('det-body').innerHTML='<div style="font-size:17px;font-weight:800;margin-bottom:4px">'+escHtml(c.first)+' '+escHtml(c.last)+'</div>'+(c.phone?'<div style="font-size:13px;color:var(--muted)">'+escHtml(c.phone)+'</div>':'')+(c.email?'<div style="font-size:13px;color:var(--muted)">'+escHtml(c.email)+'</div>':'')+(c.addr?'<div style="font-size:13px;color:var(--muted)">'+escHtml(c.addr)+'</div>':'')+(c.notes?'<div style="font-size:12px;margin-top:8px;padding:8px;background:var(--off);border-radius:3px">'+escHtml(c.notes)+'</div>':'')+'<div class="sect-lbl">Equipment on File ('+eq.length+')</div>'+eqHtml+'<button class="btn outline sm" onclick="openAddEquip(\''+id+'\')" style="margin-bottom:4px">+ Log Equipment / New Sale</button><div class="sect-lbl">Work Order History ('+wos.length+')</div>'+(wos.length?wos.map(function(o){return woRow(o,c);}).join(''):'<div class="empty" style="padding:12px 0">No orders yet.</div>')+'<div class="mfoot"><button class="btn" onclick="closeM(\'det-modal\')">Close</button><button class="btn" onclick="editCust(\''+id+'\')">Edit Customer</button><button class="btn primary" onclick="closeM(\'det-modal\');openNewWO();setTimeout(function(){setCustById(\''+id+'\');},100)">+ New Order</button></div>';
   detShow('cust:'+id);
@@ -3491,17 +3554,7 @@ function exportCSV(type){
   var csv='﻿'+rows.map(function(r){return r.map(csvCell).join(',');}).join('\r\n');
   dl('data:text/csv;charset=utf-8,'+encodeURIComponent(csv),fn);
 }
-// Weekly backup reminder: shows a bar at the top until someone on this team downloads a backup that week.
-function markBackedUp(){var t=Date.now();SETTINGS.lastBackup=t;if(DB)DB.ref('settings/lastBackup').set(t);var b=document.getElementById('backup-nag');if(b)b.remove();}
-function backupNag(){
-  if(!CURRENT_USER||document.getElementById('backup-nag'))return;
-  var last=parseInt(SETTINGS.lastBackup)||0;if(Date.now()-last<7*86400000)return;
-  var bar=document.createElement('div');bar.id='backup-nag';
-  bar.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#1a1a1a;color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px';
-  bar.innerHTML='<span style="flex:1;min-width:200px">&#128190; <b>Weekly backup due.</b> '+(last?'Last one was '+new Date(last).toLocaleDateString()+'.':'No backup on record yet.')+' Save it to the computer (or a USB drive).</span>'
-    +'<button class="btn sm primary" onclick="exportJSON()">Download backup</button><button class="btn sm outline" style="color:#fff;border-color:#888" onclick="this.parentNode.remove()">Later</button>';
-  document.body.appendChild(bar);
-}
+function markBackedUp(){var t=Date.now();SETTINGS.lastBackup=t;if(DB)DB.ref('settings/lastBackup').set(t);}
 // Full backup = every saw shop data section, including ones not kept in memory (signatures are fetched just for the backup).
 function exportJSON(){
   var data={exported:new Date().toISOString(),orders:ORDERS,customers:CUSTS,techs:TECHS,vendors:VENDORS,equipment:EQUIPMENT,attachments:ATTACHMENTS,contactlogs:CONTACTLOGS,partorders:PARTORDERS,settings:SETTINGS,svcIntervals:SVC_INTERVALS,rental_units:RENTAL_UNITS,rental_bookings:RENTAL_BOOKINGS,rental_waitlist:RENTAL_WAITLIST};
@@ -3632,7 +3685,7 @@ function custSelect(cid){
   document.getElementById('m-cust').value=cid;
   document.getElementById('m-cust-search').value='';
   document.getElementById('m-cust-results').style.display='none';
-  document.getElementById('m-cust-selected-label').textContent=c.first+' '+c.last+(c.phone?' — '+c.phone:'');
+  document.getElementById('m-cust-selected-label').textContent=((c.first||'')+' '+(c.last||'')).trim()+(c.phone?' — '+c.phone:'');
   document.getElementById('m-cust-selected').style.display='flex';
   renderRepeatIntel(cid);renderEqPick(cid);woReqClear();woStepDraw();
 }
@@ -3719,6 +3772,125 @@ function dangerConfirm(title,msg,okLabel,fn){
   cancel.focus();
 }
 document.querySelectorAll('.modal-bg').forEach(function(el){el.addEventListener('click',function(e){if(e.target===el)askClose(el.id);});});
+// ── Saved flash: only after the database confirms the save, and only on the device that made it.
+// With a card open, the stage button flashes; the job itself flashes once the card is closed.
+var FLASH={},FLASH_MS=1500;
+function woSaved(id){
+  FLASH[id]={saved:Date.now(),at:0};
+  if(document.getElementById('det-modal').classList.contains('open'))document.querySelectorAll('#det-modal .sbtn.active').forEach(function(b){if((b.getAttribute('onclick')||'').indexOf("'"+id+"'")>=0)flashEl(b,0);});
+  setTimeout(flashJobs,90);   // let the redraw from this save land first
+}
+function flashEl(el,gone){el.classList.remove('flash');void el.offsetWidth;el.style.animationDelay=(-gone)+'ms';el.classList.add('flash');setTimeout(function(){el.classList.remove('flash');el.style.animationDelay='';},FLASH_MS-gone);}
+function flashJobs(){
+  var ids=Object.keys(FLASH);if(!ids.length||document.querySelector('.modal-bg.open'))return;
+  var now=Date.now();
+  ids.forEach(function(id){
+    var f=FLASH[id];if((f.at&&now-f.at>=FLASH_MS)||now-f.saved>600000){delete FLASH[id];return;}
+    var els=[].filter.call(document.querySelectorAll('[data-wo]'),function(e){return e.getAttribute('data-wo')===id&&e.offsetParent;});
+    if(!els.length)return;
+    if(!f.at)f.at=now;
+    els.forEach(function(e){if(!e.classList.contains('flash'))flashEl(e,now-f.at);});   // a redraw mid-flash carries on, it does not start over
+  });
+}
+document.querySelectorAll('.modal-bg').forEach(function(el){new MutationObserver(flashJobs).observe(el,{attributes:true,attributeFilter:['class']});});
+// ── Call today: when each Ready job is due for its next contact. Day it's ready, one week, day 30, then a final notice in writing at day 60.
+var LOGS_IN=false,CALL_DAYS=[0,7,30,60],CALL_FINAL='Final notice mailed';
+function dayNum(ms){var d=new Date(ms);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);}   // calendar day here, not 24-hour blocks
+function dayText(n){return new Date(n*864e5).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});}
+function logDay(l){var t=new Date(l&&l.dt||'').getTime();return isNaN(t)?null:dayNum(t);}
+function callPlan(o){
+  if(o.status!=='Ready'||o.stock)return null;
+  var now=dayNum(Date.now()),since=stageSince(o),r=since?dayNum(since):now,age=Math.max(0,now-r),last=null,mailed=false;
+  asArr(CONTACTLOGS[o.id]).forEach(function(l){var d=logDay(l);if(d===null||d<r)return;if(last===null||d-r>last)last=d-r;if(l.type===CALL_FINAL)mailed=true;});
+  if(mailed)return {age:age,done:true,due:false};
+  // A contact up to 2 days early counts for that step. A late contact always leaves at least a week before the final notice.
+  var step=last===null?0:(CALL_DAYS.filter(function(s){return s>last+2;})[0]||60),at=step===60&&last!==null?Math.max(60,last+7):step;
+  return {age:age,step:step,day:r+at,due:r+at<=now,late:now-r-at};
+}
+function callWhy(p){
+  var a=p.age===0?'Ready today.':'Ready '+p.age+' day'+(p.age!==1?'s':'')+'.';
+  return a+' '+(p.step===0?'Nobody has logged a call yet.':p.step===7?'Time for the one-week call.':p.step===30?'Time for the 30-day call.':'Time for the final notice, in writing.');
+}
+function callLog(id,type){
+  var n=new Date();n.setMinutes(n.getMinutes()-n.getTimezoneOffset());
+  addContactLog(id,{type:type,note:'Logged from the call list'+(myDisplayName()?' by '+myDisplayName().split('@')[0]:''),dt:n.toISOString().slice(0,16),quick:true});
+  renderDaily();
+}
+function callUndo(id){var L=asArr(CONTACTLOGS[id]);if(!L[0]||!L[0].quick)return;writeContactLogs(id,L.slice(1));renderDaily();}
+function callListHTML(){
+  if(DB&&!LOGS_IN)return '<div class="daily-section cl"><div class="daily-hdr"><span>Call today</span></div><div class="cl-none">Loading the contact log...</div></div>';
+  var now=dayNum(Date.now()),due=[],done=[];
+  orderArr().forEach(function(o){var p=callPlan(o);if(!p)return;if(p.due)due.push({o:o,p:p});var l=asArr(CONTACTLOGS[o.id])[0];if(!p.due&&l&&l.quick&&logDay(l)===now)done.push({o:o,p:p,l:l});});
+  due.sort(function(a,b){return b.p.late-a.p.late||(a.o.woNum||0)-(b.o.woNum||0);});
+  var nm=function(o){var c=CUSTS[o.custId]||{};return escHtml(((c.first||'')+' '+(c.last||'')).trim()||'No name');};
+  var h='<div class="daily-section cl"><div class="daily-hdr"><span>Call today ('+due.length+')</span></div>';
+  if(!due.length)h+='<div class="cl-none">Nobody is due for a call. &#10003;</div>';
+  h+='<div class="pickup-grid">'+due.map(function(x){var o=x.o,c=CUSTS[o.custId]||{},id="'"+o.id+"'";
+    return '<div class="cl-row"><div class="cl-top" onclick="openDet('+id+')"><b>'+nm(o)+'</b> <span>#'+o.woNum+' &middot; '+escHtml([o.brand,o.equipType].filter(Boolean).join(' '))+' &middot; '+escHtml(o.location||'Yellville')+'</span></div>'
+      +(c.phone?'<a class="cl-ph" href="tel:'+escHtml(c.phone)+'">&#128222; '+escHtml(c.phone)+'</a>':'<span class="cl-none">No phone number on file</span>')
+      +'<div class="cl-why'+(x.p.step===60?' hot':'')+'">'+callWhy(x.p)+'</div><div class="cl-btns">'
+      +(x.p.step===60?'<button class="btn sm primary" onclick="callLog('+id+',\''+CALL_FINAL+'\')">Final notice mailed</button>':'')
+      +'<button class="btn sm" onclick="callLog('+id+',\'Called customer\')">Talked to them</button><button class="btn sm" onclick="callLog('+id+',\'Left voicemail\')">Left a message</button>'
+      +(c.phone?'<button class="btn sm" onclick="textCustomer('+id+')">Write a text</button><button class="btn sm" onclick="callLog('+id+',\'Sent text\')">Text sent</button>':'')+'</div></div>';}).join('')+'</div>';
+  if(done.length)h+='<div class="cl-done"><b>Done today</b>'+done.map(function(x){return '<div>&#10003; '+nm(x.o)+': '+escHtml(x.l.type)+'. '+(x.p.done?'No more calls due.':'Next: '+dayText(x.p.day)+'.')+' <button class="btn sm" onclick="callUndo(\''+x.o.id+'\')">Undo</button></div>';}).join('')+'</div>';
+  return h+'</div>';
+}
+function callNextLine(o){var p=callPlan(o);return !p?'':'<div class="cl-next">'+(p.done?'Final notice mailed':p.due?'Due for a call today':'Next call: '+dayText(p.day))+'</div>';}
+// ── My jobs: one tech's own work, in order. The name is remembered on this device for whoever is signed in.
+var MY={on:null,pick:false};
+function myKey(k){return 'my_'+k+'_'+((CURRENT_USER&&CURRENT_USER.uid)||'x');}
+function myGet(k){try{return localStorage.getItem(myKey(k))||'';}catch(e){return '';}}
+function mySet(k,v){try{localStorage.setItem(myKey(k),v);}catch(e){}}
+function myName(){var n=myGet('tech');return TECHS.indexOf(n)>=0?n:'';}
+function myOn(){return MY.on===null?myGet('on')==='1':MY.on;}
+function myShow(v){MY.on=v;MY.pick=false;mySet('on',v?'1':'');renderBoard();}
+function myPick(i){mySet('tech',TECHS[i]);MY.pick=false;renderBoard();}
+function myJobsHTML(open){
+  var me=myName();
+  if(!me||MY.pick)return '<div class="my-pick"><b>Which one are you?</b><div>'+TECHS.map(function(t,i){return '<button class="btn" onclick="myPick('+i+')">'+escHtml(t)+'</button>';}).join('')+'</div></div>';
+  var mine=open.filter(function(o){return o.tech===me;}),free=open.filter(function(o){return !o.tech||TECHS.indexOf(o.tech)<0;}).length;
+  var by=function(L){return mine.filter(function(o){return L.indexOf(o.status||'Intake')>=0;}).sort(function(a,b){return (b.urgent?1:0)-(a.urgent?1:0)||String(a.dateIn||'9').localeCompare(String(b.dateIn||'9'))||(a.woNum||0)-(b.woNum||0);});};
+  var col=function(t,L,none){return '<div class="board-col"><div class="board-col-hdr"><span>'+t+'</span><span class="col-count">'+L.length+'</span></div><div class="board-col-body">'+(L.length?L.map(boardCard).join(''):'<div class="board-empty">'+none+'</div>')+'</div></div>';};
+  return '<div class="my-hd"><b>'+escHtml(me)+'’s jobs</b> <button class="btn sm" onclick="MY.pick=true;renderBoard()">Not '+escHtml(me)+'?</button>'+(free?' <span>'+free+' job'+(free!==1?'s have':' has')+' no tech yet. See Everyone.</span>':'')+'</div><div class="my-cols">'
+    +col('Work on these, top first',by(['Intake','Diagnosing','In Repair']),'Nothing to work on')+col('Waiting',by(['Waiting on Customer','Waiting on Parts']),'Nothing waiting')+col('Ready',by(['Ready']),'Nothing ready')+'</div>';
+}
+// ── Next step: one big button for the likely next stage. Every other stage button is still there.
+var NEXT_AT=0;
+function nextStep(o){
+  var ok=parseFloat(o.authAmt)>0||o.quick||o.stock;
+  switch(o.status||'Intake'){
+    case 'Intake':return o.quick?['Start the job','In Repair']:['Start diagnosing','Diagnosing'];
+    case 'Diagnosing':return ok?['Start the repair','In Repair']:['Needs the customer’s OK','Waiting on Customer'];
+    case 'Waiting on Customer':return ['They said yes, start the repair','In Repair'];
+    case 'Waiting on Parts':return ['Parts are in, back to the repair','In Repair'];
+    case 'In Repair':return ['Repair is done','Ready'];
+    case 'Ready':return o.stock?null:['Customer picked it up','Picked Up'];
+  }
+  return null;
+}
+function nextStepHtml(id,o){var n=nextStep(o);return n?'<button type="button" id="next-step" onclick="nextTap(\''+id+'\',\''+n[1]+'\')"><b>'+n[0]+' &rarr;</b><span>Moves it to '+n[1]+'</span></button>':'';}
+function nextTap(id,s){if(Date.now()-NEXT_AT<1200)return;NEXT_AT=Date.now();quickStatus(id,s);}   // a double tap must not skip a stage
+// ── Monday summary: last full week, Monday to Sunday, by store. Owner only, like the weekly snapshot.
+function weekSummary(){
+  var t=dayNum(Date.now()),dow=new Date(t*864e5).getUTCDay(),mon=t-((dow+6)%7)-7,sun=mon+6;
+  var S={Yellville:{},Harrison:{},Both:{}};Object.keys(S).forEach(function(k){S[k]={in_:0,out:0,days:[],open:0,stuck:0,ready:0};});
+  orderArr().forEach(function(o){
+    var din=dateStrMs(o.dateIn),dn=din?dayNum(din):null,picked=o.status==='Picked Up',ms=picked&&!o.staleClosed?(o.statusTs||dateStrMs(o.dateOut)):null,dout=ms?dayNum(ms):null;
+    [S[o.location==='Harrison'?'Harrison':'Yellville'],S.Both].forEach(function(s){
+      if(dn!==null&&dn>=mon&&dn<=sun)s.in_++;
+      if(dout!==null&&dout>=mon&&dout<=sun){s.out++;if(dn!==null&&dout>=dn)s.days.push(dout-dn);}
+      if(!picked){s.open++;if(stageLate(o))s.stuck++;if(o.status==='Ready')s.ready++;}
+    });
+  });
+  return {mon:mon,sun:sun,monday:dow===1,S:S};
+}
+function weekSummaryHTML(w){
+  var med=function(a){if(!a.length)return '–';a=a.slice().sort(function(x,y){return x-y;});var m=a.length>>1,v=a.length%2?a[m]:Math.round((a[m-1]+a[m])/2);return v+' day'+(v!==1?'s':'');};
+  var k=['Yellville','Harrison','Both'],row=function(l,f){return '<tr><th>'+l+'</th>'+k.map(function(x){return '<td>'+f(w.S[x])+'</td>';}).join('')+'</tr>';};
+  return '<div class="daily-section" id="week-sum"><div class="daily-hdr"><span>Last week, '+dayText(w.mon)+' to '+dayText(w.sun)+'</span></div><table><thead><tr><th></th>'+k.map(function(x){return '<td>'+x+'</td>';}).join('')+'</tr></thead><tbody>'
+    +row('Jobs taken in',function(s){return s.in_;})+row('Jobs picked up',function(s){return s.out;})+row('Typical time, drop-off to pickup',function(s){return med(s.days);})
+    +'</tbody><tbody class="now">'+row('Open right now',function(s){return s.open;})+row('Stuck right now',function(s){return s.stuck?'<b>'+s.stuck+'</b>':0;})+row('Ready, not picked up',function(s){return s.ready;})+'</tbody></table></div>';
+}
 // ── "Didn't save" warning ────────────────────────────────────────────────
 // Every write goes through the Firebase Reference, so watching set/update/remove/transaction there covers the whole app.
 // Slow or offline save: yellow bar. Refused save: red bar until tapped. Normal saves show nothing.
@@ -3773,6 +3945,7 @@ function watchSaves(db){
       var skip=keys?keys.every(saveIsBackground):saveIsBackground(path);
       var label='';if(!skip){try{label=keys?saveLabel(keys.filter(function(k){return !saveIsBackground(k);})[0]||'',null):saveLabel(path,m==='set'?val:null);}catch(e){label='A change';}}
       var r=orig.apply(this,arguments);
+      var wo=!skip&&m!=='remove'&&/^orders\/([^\/]+)/.exec(path);if(wo&&r&&r.then)r.then(function(){woSaved(wo[1]);},function(){});
       return skip?r:trackSave(r,label);
     };
   });
@@ -3872,6 +4045,19 @@ function woStepDraw(){
   document.getElementById('ws-back').style.display=WO_STEP>1?'':'none';
   var nx=document.getElementById('ws-next');nx.style.display=WO_STEP<4?'':'none';nx.textContent=WO_STEP<4?'Next: '+WO_STEPS[WO_STEP]:'';
 }
+// ── Shop Load slide-out tab: opens on mouse-over, or on a tap/click, which also keeps it open.
+(function(){
+  var bt=document.getElementById('bt'),tab=document.getElementById('bt-tab'),t=null,pin=false;
+  document.getElementById('bt-key').innerHTML=STATUS_LIST.slice(0,6).map(badge).join('');
+  var set=function(v){clearTimeout(t);if(!v)pin=false;bt.classList.toggle('open',v);tab.setAttribute('aria-expanded',v);};
+  var busy=function(){return document.activeElement&&document.activeElement.tagName==='SELECT'&&bt.contains(document.activeElement);};   // choosing from a list: don't close on them
+  bt.addEventListener('pointerenter',function(e){if(e.pointerType!=='mouse')return;clearTimeout(t);t=setTimeout(function(){set(true);},120);});
+  bt.addEventListener('pointerleave',function(e){if(e.pointerType!=='mouse')return;clearTimeout(t);if(!pin&&!busy())t=setTimeout(function(){set(false);},350);});
+  bt.addEventListener('change',function(e){e.target.blur();if(!pin&&!bt.matches(':hover'))t=setTimeout(function(){set(false);},350);});
+  tab.addEventListener('click',function(){if(pin)set(false);else{set(true);pin=true;}});
+  document.addEventListener('pointerdown',function(e){if(!bt.contains(e.target))set(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&bt.classList.contains('open'))set(false);});
+})();
 // ── "Save before you leave?" on every card with a form ───────────────────
 // Cancel and the gray area go through askClose(). It only asks when something was really changed.
 // "Save and exit" presses the card's own Save, so missing-info checks still apply and the card stays open if they fail.
@@ -4703,7 +4889,7 @@ function renderDaily(){
   var open=all.filter(function(o){return o.status!=='Picked Up';});
   var ready=open.filter(function(o){return o.status==='Ready';});
   var overdue=open.filter(function(o){return o.estDate&&o.estDate<todayStr&&o.status!=='Ready'&&o.status!=='Picked Up';});
-  var old=open.filter(function(o){if(!o.dateIn)return false;return Math.floor((now-new Date(o.dateIn))/(1000*60*60*24))>=SETTINGS.ageOldDays;});
+  var old=open.filter(function(o){if(!o.dateIn)return false;return dayNum(now)-dayNum(dateStrMs(o.dateIn))>=SETTINGS.ageOldDays;});
   var partsIn=[];
   var poCut=new Date();poCut.setDate(poCut.getDate()-7);var poCutStr=poCut.toISOString().slice(0,10);
   ['stihl','other'].forEach(function(cat){(PARTORDERS[cat]||[]).forEach(function(p,i){if(p.received&&p.receivedOn&&p.receivedOn>=poCutStr)partsIn.push({cat:cat,idx:i,p:p});});});
@@ -4725,7 +4911,9 @@ function renderDaily(){
     parent.appendChild(sec);
   }
 
-  // TOP — Ready for Pickup, full width with rich call detail (phone, Text button, last contact, payment)
+  var wk=isAdmin()?weekSummary():null;
+  el.insertAdjacentHTML('beforeend',(wk&&wk.monday?weekSummaryHTML(wk):'')+callListHTML());
+  // Ready for Pickup, full width with rich call detail (phone, Text button, last contact, payment)
   makeSection(el,'Ready for Pickup','',ready,function(o){
     var c=CUSTS[o.custId]||{};
     var row=document.createElement('div');
@@ -4742,7 +4930,7 @@ function renderDaily(){
       +'</div>'
       +'<div style="font-size:12px;color:var(--gray2);margin-top:3px">#'+o.woNum+' &middot; '+escHtml(o.brand||'')+' '+escHtml(o.equipType||'')+(o.model?' — '+escHtml(o.model):'')+'</div>'
       +(o.dateIn?'<div style="font-size:11px;color:var(--muted)">In: '+o.dateIn+'</div>':'')
-      +lastContactLine;
+      +lastContactLine+callNextLine(o);
     if(c.phone){
       var textBtn=document.createElement('button');
       textBtn.className='btn sm success';
@@ -4778,7 +4966,7 @@ function renderDaily(){
   // Overdue
   makeSection(grid,'Past Estimated Date','var(--red)',overdue,function(o){
     var c=CUSTS[o.custId]||{};
-    var days=Math.floor((now-new Date(o.estDate))/(1000*60*60*24));
+    var days=dayNum(now)-dayNum(dateStrMs(o.estDate));
     var row=document.createElement('div');
     row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--off);cursor:pointer';
     row.innerHTML='<div><strong>#'+o.woNum+'</strong> '+escHtml(c.first||'')+' '+escHtml(c.last||'')+' — '+escHtml(o.brand||'')+' '+escHtml(o.equipType||'')+'<span style="color:var(--red);font-size:11px;margin-left:6px">'+days+'d overdue</span></div>'+badge(o.status||'Intake');
@@ -4789,7 +4977,7 @@ function renderDaily(){
   // Old jobs
   makeSection(grid,'Jobs Sitting '+SETTINGS.ageOldDays+'+ Days','#BA7517',old,function(o){
     var c=CUSTS[o.custId]||{};
-    var days=Math.floor((now-new Date(o.dateIn))/(1000*60*60*24));
+    var days=dayNum(now)-dayNum(dateStrMs(o.dateIn));
     var row=document.createElement('div');
     row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--off);cursor:pointer';
     row.innerHTML='<div><strong>#'+o.woNum+'</strong> '+escHtml(c.first||'')+' '+escHtml(c.last||'')+' — '+escHtml(o.brand||'')+' '+escHtml(o.equipType||'')+'<span style="color:#BA7517;font-size:11px;margin-left:6px">'+days+' days</span></div>'+badge(o.status||'Intake');
@@ -4828,6 +5016,7 @@ function renderDaily(){
     row.onclick=function(){openDet(o.id);};
     return row;
   });
+  if(wk&&!wk.monday)el.insertAdjacentHTML('beforeend',weekSummaryHTML(wk));
 }
 function textCustomer(id){
   var o=ORDERS[id];if(!o)return;var c=CUSTS[o.custId]||{};

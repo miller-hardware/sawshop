@@ -18,7 +18,6 @@ var GUIDE_HOWTO=[
  'Reminders: customers due for seasonal service.',
  '🔧 Parts to Order: parts to order, grouped by vendor.',
  'Work Order Archive: every job, past and present.',
- '🚚 Rental: rental units, reservations, check out and check in.',
  'Settings: your account, vendors, backups and installing the app.']},
 {g:'Getting started',t:'Put the app on my phone’s home screen',k:'install icon iphone android app shortcut',s:[
  'iPhone: open the app in Safari, tap the Share icon (square with an up arrow), then Add to Home Screen, then Add.',
@@ -149,8 +148,10 @@ var GUIDE_HOWTO=[
  'Open the job and tap + Log Contact.',
  'Note when you called or texted and what was said.'],tip:'Logging it keeps everyone on the same page, so two people don’t call the same customer.'},
 {g:'Customers and calls',t:'Who needs a call today',k:'call list pickup report waiting who to call',s:[
- 'Open 📞 Pickup & Report.',
- 'Call the ones that are ready, waiting on an answer, or have no contact logged.']},
+ 'Open 📞 Pickup & Report. Call today is at the top.',
+ 'After you call, tap Talked to them, Left a message or Text sent. The app works out the next date: one week, day 30, then a final written notice at day 60.',
+ 'Tapped the wrong one? Tap Undo under Done today.',
+ 'Also call anyone under Waiting on Customer OK.']},
 {g:'Customers and calls',t:'Send seasonal service reminders',k:'reminder reminders tune up season spring text bring in work',s:[
  'Open Reminders. It lists customers due for service.',
  'Tap 📣 Text Reminder on each one, or + Work Order if they’re bringing it in.']},
@@ -171,14 +172,7 @@ var GUIDE_HOWTO=[
  'Or open Work Order Archive to browse every job.']},
 
 // ---------- Rentals and used equipment ----------
-{g:'Rentals and used equipment',t:'Add a rental unit',k:'rental fleet new unit add rental',s:[
- 'Open 🚚 Rental.',
- 'Tap + Add Rental Unit and fill it in.']},
-{g:'Rentals and used equipment',t:'Reserve, check out or check in a rental',k:'rent reserve reservation book check out check in return calendar',s:[
- 'Open 🚚 Rental and find the unit.',
- 'Tap + Reserve to book it, Check Out when it leaves, Check In when it comes back.',
- 'Tap 📅 Calendar to see bookings, or ⬇ Invoice for the paperwork.']},
-{g:'Rentals and used equipment',t:'Post a used or trade-in unit to the website',k:'used equipment trade in sell sale resale website listing post put mower saw unit for sale',s:[
+{g:'Used equipment',t:'Post a used or trade-in unit to the website',k:'used equipment trade in sell sale resale website listing post put mower saw unit for sale',s:[
  'On the work order, check 🏷 Shop-owned used unit (trade-in or resale).',
  'Once it’s marked Ready, a Post to website button shows up on the job.',
  'Pick which photos to show. Only the photos you pick go on the website.']},
