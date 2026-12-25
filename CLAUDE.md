@@ -1,0 +1,117 @@
+# Saw Shop App: handoff notes for Claude Code
+
+Owner: Michael, manager of Miller Hardware, Yellville, AR (stores in Yellville and Harrison).
+He's the decision-maker and wants honest pushback, not yes-man answers. He isn't a coder, so explain in plain words.
+Updated 2026-12-24.
+
+## What and where
+
+- **Saw Shop app:** repo `miller-hardware/sawshop`, live at https://miller-hardware.github.io/sawshop/
+  - One-page app: `index.html` (about 4,600 lines, vanilla JS) plus `intake-trees.js` (intake question trees) and `guide-howto.js` (how-to Guide answers).
+  - Firebase Realtime Database + Storage, on the Blaze (pay-as-you-go) plan. Served by GitHub Pages.
+- **Website:** repo `miller-hardware/miller-hardware.github.io`.
+  - Connected to the app through web service requests, used-equipment listings, the "Track My Repair" status lookup, and shared `intake-trees.js` questions on the contact form.
+
+## How the code is laid out
+
+- **Globals:** `ORDERS`, `CUSTS`, `EQUIPMENT` (`equipment/<custId>` is an array), `PARTORDERS`, `WEBREQS`, `RENTAL_UNITS`, `SIGNATURES`, `SETTINGS`.
+  - Each loads with `DB.ref('<node>').on('value')`, so every device downloads every node on open.
+- **Helpers:** `escHtml`, `genId`, `today()` (YYYY-MM-DD), `titleCase`, `formatPhone` (xxx-xxx-xxxx), `equipMatchKey`, `dangerConfirm(title,msg,ok,fn)`, `showTab`, `openDet`, `openCustDet`, `hideLogin`.
+- **Permissions:**
+  - `isAdmin()` is true for the emails in `ADMIN_EMAILS` (Mike's is `mike_millerhardware@outlook.com`).
+  - `ALL_STAFF_FULL_ACCESS=true`, so everyone signed in can use settings. Big owner-only tools check `isAdmin()` themselves.
+- **Customer record:** `{id, first, last, phone, email, addr, notes}`.
+  - `saveCust` rebuilds this object from scratch, so any extra fields are dropped when someone edits a customer.
+- **Equipment record:** `{type, brand, year, product, model, serial, engine, date, rectype: sale|service|existing, warrantyLen, warrantyExp, warrantyNotes, notes}`.
+- **Equipment types (dropdown):**
+  - Chainsaw; Trimmer / Weedeater; Mower — Push; Mower — Riding; Zero Turn Mower; Blower; Generator; Pressure Washer
+  - Hedge Trimmer; Pole Saw; Tiller / Cultivator; Edger; Log Splitter; Auger; Other
+- **Printing:** `printWO(id)` builds pages into `#print-area`, then calls `window.print()`.
+
+## How we ship changes (always)
+
+1. Start with `git fetch --depth 1 origin main && git reset --hard origin/main`.
+2. Make the change, then build `test.html`:
+   - a copy of `index.html` with `intake-trees.js` and `guide-howto.js` pasted inline in place of their `<script src>` tags
+   - a brown "TEST COPY" banner script added before `</body>`
+3. Commit and push **only test.html**. Michael tries it at `/sawshop/test.html`.
+   - The test page uses the real database, so a test job is a real job.
+4. After he says "push it":
+   - copy the changes into `index.html` (and the `.js` files)
+   - `git rm test.html`
+   - commit and push
+5. Commit as `git -c user.name="Claude" -c user.email="noreply@anthropic.com"`. End the message with:
+   ```
+   Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+   ```
+6. Test headless before pushing:
+   - Playwright with Chrome at `/usr/bin/google-chrome`, page opened as `file://`, all network routes aborted
+   - call `hideLogin()`, then seed the globals and fake `DB`
+   - for print checks, render a PDF after forcing `#print-area` visible (wait about 700ms first)
+
+## Waiting on Michael's OK (they're in test.html, not yet in index.html)
+
+Commit `b16d9e8` holds the current test.html. When going live, rebuild index.html from test.html by reversing the inlining:
+- swap the inlined `intake-trees.js` block back to its script tag
+- swap the inlined guide block back to its script tag and save it as the new `guide-howto.js` (42 answers)
+- remove the banner script
+
+What's in it:
+
+1. **Repair agreement on printed work orders.** `printWO` now prints three pages:
+   - **Customer copy:** keep-this copy with the agreement terms in small print.
+   - **Shop copy:** the signed agreement filled in with customer, WO#, equipment, serial, address, signature (`_sig.intake` if captured), and boxes for fee paid / card on file / quick job.
+   - **Tech sheet.**
+
+   Supporting pieces:
+   - `agreementTermsHTML(o,size)`.
+   - Settings card `#agree-card` with fee, pickup days, storage $/day, estimate days, sale days and warranty days, saved to `settings/agreement`. Only the admin can change it.
+   - Blank settings print as underlines.
+   - The agreement doc is at https://claude.ai/artifact/6vq4j1Kv6GPHiVn6Nu4CLK.
+   - Section 4 (lien and sale under Arkansas law) still needs attorney review.
+   - Rundoo card-on-file through Stripe is confirmed.
+2. **Harrison Fullbay import.** Owner-only Settings card `#fb-import-card` with `fbImportPick`, `fbPlan`, `fbImportApply` and `fbImportUndo`.
+   - **Already run by Michael on 2026-12-20:** about 5,214 Harrison customers and about 10,400 machines are in the live database.
+   - Imported customer ids are `fb<FullbayCustomerID>` and carry `location:'Harrison'`, `src:'fullbay'`. Imported machines carry `src:'fullbay'`.
+   - A phone-and-name match with an existing customer added the machines to that customer instead of creating a new one.
+   - Undo removes `fb*` customers with no work orders, plus `src:'fullbay'` machines on other customers.
+   - The import is the reason for two other changes in the same test page:
+     - `buildReminders` skips `src:'fullbay'` machines, which prevents a flood of reminders.
+     - `renderCustomers` shows 150 at a time.
+   - Known data gaps:
+     - no work order history in the backup
+     - 2,308 machines with no brand
+     - about 200 shared phone numbers (they show in the Duplicate Customers card)
+     - 190 business names stored in the first-name field
+     - almost no emails, and no texting consent
+   - The source file `harrison-fullbay.json` came from Fullbay CSVs emailed to Mike on 2026-12-18 ("Fullbay Backup"). It contains personal info, so **never commit it**.
+
+## Already live
+
+- Photo and PDF attachments at intake and at any stage.
+- Optional intake question trees, in the app and on the website contact form. Michael: "they are optional if a tech or intake guy knows what he is looking at."
+- Brand, model and serial required on repair work orders. Quick jobs are exempt, and there's a "No serial plate / can't read it" checkbox.
+- Pole Saw equipment type.
+- The omni "search everything" box.
+- The searchable how-to Guide.
+
+## Open threads and ideas
+
+- **Scheduling (drop-off appointments, so less equipment sits on hand).**
+  - Michael wanted a questionnaire first: "Saw Shop Scheduling Questions" artifact (https://claude.ai/artifact/3vyNWBvPozLg9Jj1xojxtL), answers in its db `responses/<userId>`.
+  - Read the answers before designing.
+- **Customer texting.**
+  - Customers are texted through Rundoo today.
+  - Rundoo's terms offer no API for outside apps, and reverse-engineering is forbidden.
+  - Sent.dm was looked at. It's cheap, but it has no staff inbox and would mean a second number.
+  - Suggestion given: ask Rundoo whether outside apps can trigger texts. Until then, add a "text this customer" reminder in the app, or do one-way status texts with "call us".
+- **Pickup call list:** show each Ready job's next contact date. Cadence: day it's ready, +1 week, day 30, day 60 final notice in writing.
+- **Look-and-feel pass:** keep it separate from data changes. Goals: snappy, simple enough for an 18-year-old, easy on the eyes.
+- **Fullbay parts list** (256 parts with prices): Michael said "not now."
+- **Rundoo's future service and repair module:** maybe preload customers from it someday.
+
+## Michael's preferences
+
+- Wants a test page he can play with before anything goes live, and explicit approval before pushing.
+- Prefers a PDF over CSV for exports. Printed work orders: one page each with a QR code, plus blank lines for hand notes.
+- Phone numbers: Yellville main store 870-449-4255, saw shop direct 870-449-5234.
