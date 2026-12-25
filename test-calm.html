@@ -554,8 +554,10 @@ var GUIDE_HOWTO=[
  'Open the job and tap + Log Contact.',
  'Note when you called or texted and what was said.'],tip:'Logging it keeps everyone on the same page, so two people don’t call the same customer.'},
 {g:'Customers and calls',t:'Who needs a call today',k:'call list pickup report waiting who to call',s:[
- 'Open 📞 Pickup & Report.',
- 'Call the ones that are ready, waiting on an answer, or have no contact logged.']},
+ 'Open 📞 Pickup & Report. Call today is at the top.',
+ 'After you call, tap Talked to them, Left a message or Text sent. The app works out the next date: one week, day 30, then a final written notice at day 60.',
+ 'Tapped the wrong one? Tap Undo under Done today.',
+ 'Also call anyone under Waiting on Customer OK.']},
 {g:'Customers and calls',t:'Send seasonal service reminders',k:'reminder reminders tune up season spring text bring in work',s:[
  'Open Reminders. It lists customers due for service.',
  'Tap 📣 Text Reminder on each one, or + Work Order if they’re bringing it in.']},
@@ -902,6 +904,21 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
 .flash:not(.sbtn)::after{content:'\2713  Saved';position:absolute;right:6px;bottom:6px;background:#2d7d1e;color:#fff;font:700 14px/1 'Barlow',sans-serif;padding:5px 8px;border-radius:3px;pointer-events:none}
 @keyframes woflash{0%,55%{box-shadow:0 0 0 4px #2d7d1e}100%{box-shadow:0 0 0 4px rgba(45,125,30,0)}}
 @media(prefers-reduced-motion:reduce){.flash{animation:none;box-shadow:0 0 0 4px #2d7d1e}}
+.cl{border-top:4px solid var(--dark)}.cl-row{border:1.5px solid var(--silver);border-radius:4px;padding:11px 12px}
+.cl-top{cursor:pointer;font-size:14px;color:var(--gray2)}.cl-top b{display:block;font-size:17px;color:var(--dark)}
+.cl-ph{display:inline-block;color:var(--red);font-weight:700;font-size:17px;text-decoration:none;padding:6px 0}.cl-why{font-size:15px;font-weight:600;margin:2px 0 8px}.cl-why.hot{color:var(--red)}
+.cl-btns{display:flex;flex-wrap:wrap;gap:7px}.cl-btns .btn{min-height:40px}.cl-none{font-size:15px;color:var(--gray2)}
+.cl-done{margin-top:12px;font-size:15px}.cl-done div{padding:5px 0}.cl-next{font-size:13px;font-weight:700;color:var(--dark)}
+#my-sw{display:flex;flex-shrink:0;border:1.5px solid var(--dark);border-radius:4px;overflow:hidden}
+#my-sw button{border:0;background:var(--white);color:var(--dark);font:600 15px 'Barlow',sans-serif;padding:0 13px;min-height:38px;cursor:pointer}#my-sw button.on{background:var(--dark);color:#fff}
+#bt-counts{flex:1}.my-pick{padding:20px 0;font-size:18px}.my-pick div{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.my-pick .btn{min-height:48px;font-size:17px;padding:8px 18px}
+#board-inner.mine{display:block;min-width:0}.my-hd{font-size:15px;color:var(--gray2);margin-bottom:10px}.my-hd b{font-size:20px;color:var(--dark)}
+.my-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:1100px}.my-cols .board-col{width:auto}
+#next-step{display:block;width:100%;max-width:460px;background:var(--dark);color:#fff;border:0;border-radius:5px;padding:11px 16px;min-height:60px;text-align:left;cursor:pointer;margin:0 0 14px;font-family:'Barlow',sans-serif}
+#next-step b{display:block;font-size:19px}#next-step span{font-size:14px;color:#ddd}#next-step:hover{background:#333}
+#week-sum{margin-top:12px}#week-sum table{border-collapse:collapse;width:100%;max-width:620px;font-size:15px}#week-sum th{text-align:left;font-weight:600;padding:7px 8px 7px 0}#week-sum td{text-align:right;padding:7px 0 7px 8px;font-weight:700}
+#week-sum thead td{font-size:13px;color:var(--gray2)}#week-sum tbody tr{border-top:1px solid var(--silver)}#week-sum .now b{color:var(--red)}#week-sum tbody.now{border-top:3px solid var(--silver)}
+@media(max-width:540px){#bt-row{flex-wrap:wrap}#bt-counts{order:3;flex-basis:100%}#my-sw button{min-height:44px}.my-cols{grid-template-columns:1fr}#next-step{max-width:none}}
 .board-empty{font-size:13px;color:var(--muted);font-style:italic;text-align:center;padding:16px 0}
 
 /* REMINDERS */
@@ -1075,6 +1092,7 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
 
   <div class="view active" id="tab-board">
     <div id="bt-row">
+      <div id="my-sw"><button type="button" id="my-all" onclick="myShow(false)">Everyone</button><button type="button" id="my-me" onclick="myShow(true)">My jobs</button></div>
       <div id="bt-counts"><span class="bn "><b id="b-open">0</b> Open</span><span class="bn hot"><b id="b-urg">0</b> Priority</span><span class="bn hot"><b id="b-late">0</b> Stuck</span><span class="bn n-cust"><b id="b-cust">0</b> <i>Waiting on </i><u>On </u>customer</span><span class="bn n-parts"><b id="b-parts">0</b> <i>Waiting on </i><u>On </u>parts</span><span class="bn n-ready"><b id="b-ready">0</b> Ready</span><span class="bn "><b id="b-done">0</b> Completed</span></div>
       <div id="bt">
         <button type="button" id="bt-tab" aria-expanded="false" aria-controls="bt-drawer"><span id="bt-lbl">Filters &amp; colors</span> <span id="bt-arr" aria-hidden="true">&#9662;</span></button>
@@ -1658,7 +1676,7 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
   <div class="f"><label>Contact Type</label>
     <select id="cl-type">
       <option>Called customer</option><option>Customer called in</option><option>Left voicemail</option>
-      <option>Sent text</option><option>Customer stopped in</option><option>Email sent</option><option>Other</option>
+      <option>Sent text</option><option>Customer stopped in</option><option>Email sent</option><option>Final notice mailed</option><option>Other</option>
     </select>
   </div>
   <div class="f"><label>Notes</label><textarea id="cl-note" placeholder="e.g. Called re: repair cost ~$85, customer approved."></textarea></div>
@@ -2027,7 +2045,7 @@ function startDataSync(){
   DB.ref('vendors').on('value',function(s){var v=s.val();if(v&&Array.isArray(v))VENDORS=v;renderVendors();renderPartOrders();});
   DB.ref('equipment').on('value',function(s){EQUIPMENT={};s.forEach(function(ch){EQUIPMENT[ch.key]=ch.val();});refreshAll();});
   DB.ref('attachments').on('value',function(s){ATTACHMENTS={};s.forEach(function(ch){ATTACHMENTS[ch.key]=ch.val();});});
-  DB.ref('contactlogs').on('value',function(s){CONTACTLOGS={};s.forEach(function(ch){CONTACTLOGS[ch.key]=ch.val();});});
+  DB.ref('contactlogs').on('value',function(s){CONTACTLOGS={};s.forEach(function(ch){CONTACTLOGS[ch.key]=ch.val();});refreshAll();});
   // Live: a setting changed on one device shows up on every device right away.
   var _cfgSynced=false;
   DB.ref('settings').on('value',function(s){var v=s.val();if(v){SETTINGS=Object.assign(SETTINGS,v);}loadAgeInputs();if(!_cfgSynced&&isAdmin()){_cfgSynced=true;DB.ref('public_config/trackerOn').set(SETTINGS.trackerOn!==false);}});
@@ -2926,6 +2944,14 @@ function showTab(t){
 function toggleWaitingRow(){document.getElementById('waiting-parts-row').style.display=document.getElementById('m-status').value==='Waiting on Parts'?'block':'none';}
 
 
+function boardCard(o){
+      var c=CUSTS[o.custId]||{};var isWaiting=o.status==='Waiting on Parts',isCust=o.status==='Waiting on Customer';
+      return '<div class="board-card'+(o.urgent?' urgent':isWaiting?' waiting':isCust?' custwait':'')+'" data-wo="'+o.id+'" onclick="openDet(\''+o.id+'\')">'
+        +badge(o.status||'Intake')+'<div class="bc-wo">#'+o.woNum+'</div><div class="bc-cust">'+escHtml(c.first||'')+' '+escHtml(c.last||'')+'</div>'
+        +'<div class="bc-equip">'+escHtml(o.brand||'')+' '+escHtml(o.equipType||'')+(o.model?' — '+escHtml(o.model):'')+'</div>'
+        +'<div class="bc-meta">'+(o.tech&&o.tech!=='Unassigned'&&TECHS.indexOf(o.tech)<0?'<span class="stage-age" title="This tech is no longer on the tech list - reassign in Edit">was: '+escHtml(o.tech)+'</span>':'')+stageAgeChip(o)+quickChip(o)+authChip(o)+(o.urgent?'<span class="badge b-urgent">!</span>':'')+(o.location?'<span class="tag-loc">'+o.location+'</span>':'')+'</div>'
+        +'</div>';
+}
 function renderBoard(){
   var el=document.getElementById('board-inner');if(!el)return;
   var locF=(document.getElementById('board-loc-f')||{}).value||'';
@@ -2944,20 +2970,16 @@ function renderBoard(){
   document.querySelectorAll('#bt-counts .bn').forEach(function(n){n.classList.toggle('zero',n.querySelector('b').textContent==='0');});
   // a filter hidden in the tab must still be obvious
   var on=[locF,eqF].filter(Boolean);st('bt-lbl',on.length?'Only: '+on.join(', '):'Filters & colors');document.getElementById('bt').classList.toggle('on',!!on.length);
+  var mine=myOn();el.classList.toggle('mine',mine);
+  [['my-all',!mine],['my-me',mine]].forEach(function(b){var e=document.getElementById(b[0]);e.classList.toggle('on',b[1]);e.setAttribute('aria-pressed',b[1]);});
+  if(mine){el.innerHTML=myJobsHTML(open);return;}
   var allTechs=['Unassigned'].concat(TECHS);
   el.innerHTML=allTechs.map(function(tech){
     // Quick jobs keep their place in line (urgent first, then date in); they just carry a ⚡ Quick label.
     // A job whose tech was removed from the list lands under Unassigned (with a "was: name" tag) instead of vanishing.
     var jobs=open.filter(function(o){var t=o.tech&&TECHS.indexOf(o.tech)>=0?o.tech:'Unassigned';return t===tech;});
     var overloaded=jobs.length>=4;
-    var cards=jobs.length?jobs.map(function(o){
-      var c=CUSTS[o.custId]||{};var isWaiting=o.status==='Waiting on Parts',isCust=o.status==='Waiting on Customer';
-      return '<div class="board-card'+(o.urgent?' urgent':isWaiting?' waiting':isCust?' custwait':'')+'" data-wo="'+o.id+'" onclick="openDet(\''+o.id+'\')">'
-        +badge(o.status||'Intake')+'<div class="bc-wo">#'+o.woNum+'</div><div class="bc-cust">'+escHtml(c.first||'')+' '+escHtml(c.last||'')+'</div>'
-        +'<div class="bc-equip">'+escHtml(o.brand||'')+' '+escHtml(o.equipType||'')+(o.model?' — '+escHtml(o.model):'')+'</div>'
-        +'<div class="bc-meta">'+(o.tech&&o.tech!=='Unassigned'&&TECHS.indexOf(o.tech)<0?'<span class="stage-age" title="This tech is no longer on the tech list - reassign in Edit">was: '+escHtml(o.tech)+'</span>':'')+stageAgeChip(o)+quickChip(o)+authChip(o)+(o.urgent?'<span class="badge b-urgent">!</span>':'')+(o.location?'<span class="tag-loc">'+o.location+'</span>':'')+'</div>'
-        +'</div>';
-    }).join(''):'<div class="board-empty">No open orders</div>';
+    var cards=jobs.length?jobs.map(boardCard).join(''):'<div class="board-empty">No open orders</div>';
     return '<div class="board-col"><div class="board-col-hdr'+(overloaded?' overloaded':'')+'"><span>'+tech+'</span><span class="col-count">'+jobs.length+'</span></div><div class="board-col-body">'+cards+'</div></div>';
   }).join('');
 }
@@ -3806,7 +3828,7 @@ function openDet(id){
   var lookupHtml='<div style="display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 8px"><button type="button" class="btn sm outline" onclick="openPartsLookup(\''+id+'\',\'pt\')">&#128270; Parts Diagrams (PartsTree)</button><button type="button" class="btn sm outline" onclick="openPartsLookup(\''+id+'\',\'g\')">&#128270; Search Google</button></div>'+partHistoryHtml(id);
   document.getElementById('det-body').innerHTML=
     '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px"><div><div style="font-family:\'Barlow Condensed\',sans-serif;font-size:16px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)">Work Order #'+o.woNum+(o.urgent?' &nbsp;<span class="badge b-urgent">Urgent</span>':'')+' &nbsp;'+stageAgeChip(o)+' '+quickChip(o)+'</div>'+(o.tag||o.ticket?'<div style="margin-top:3px">'+(o.tag?'<span style="font-size:17px;font-weight:800;color:var(--dark)">Tag: '+escHtml(o.tag)+'</span>':'')+(o.tag&&o.ticket?'&nbsp;&nbsp;&middot;&nbsp;&nbsp;':'')+(o.ticket?'<span style="font-size:17px;font-weight:800;color:var(--dark)">Ticket #'+escHtml(o.ticket)+'</span>':'')+'</div>':'')+'<div style="font-size:21px;font-weight:800;margin-top:4px">'+(escHtml(c.first||'')+' '+escHtml(c.last||'')).trim()+'</div>'+(c.phone?'<div style="font-size:20px;font-weight:700;color:var(--dark);margin-top:3px">'+escHtml(c.phone)+'</div>':'')+'</div><div style="text-align:right">'+(o.dateIn?'<div style="font-size:14px;font-weight:600;color:var(--gray2)">In: '+o.dateIn+'</div>':'')+(o.estDate?'<div style="font-size:14px;font-weight:600;color:var(--gray2)">Est: '+o.estDate+'</div>':'')+(o.dateOut?'<div style="font-size:14px;font-weight:600;color:var(--gray2)">Done: '+o.dateOut+'</div>':'')+(o.location||o.intakeBy?'<div style="font-size:14px;font-weight:700;color:var(--dark);margin-top:4px">'+(o.location||'')+(o.intakeBy?(o.location?' &middot; ':'')+'Taken in by '+o.intakeBy:'')+'</div>':'')+'<div style="font-size:17px;font-weight:800;margin-top:3px">'+escHtml(o.tech||'')+'</div></div></div>'
-    +custAlert+authHtml+wStatus+poHtml+stockPanelHTML(id,o)+'<div class="sect-lbl" style="margin-top:0">Quick Status</div><div class="status-btns">'+sbtns+'</div><hr>'
+    +custAlert+authHtml+wStatus+poHtml+stockPanelHTML(id,o)+nextStepHtml(id,o)+'<div class="sect-lbl" style="margin-top:0">Quick Status</div><div class="status-btns">'+sbtns+'</div><hr>'
     +'<div class="sect-lbl">Equipment</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px 14px;margin-bottom:12px">'+eqf.map(function(f){return '<div><div class="df-lbl">'+f[0]+'</div><div class="df-val">'+escHtml(f[1])+'</div></div>';}).join('')+'</div>'
     +lookupHtml
     +(o.complaint?'<div style="margin-bottom:8px"><div class="df-lbl">Customer Complaint</div><div class="df-val">'+escHtml(o.complaint)+'</div></div>':'')
@@ -4357,6 +4379,103 @@ function flashJobs(){
   });
 }
 document.querySelectorAll('.modal-bg').forEach(function(el){new MutationObserver(flashJobs).observe(el,{attributes:true,attributeFilter:['class']});});
+// ── Call today: when each Ready job is due for its next contact. Day it's ready, one week, day 30, then a final notice in writing at day 60.
+var CALL_DAYS=[0,7,30,60],CALL_FINAL='Final notice mailed';
+function dayNum(ms){var d=new Date(ms);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);}   // calendar day here, not 24-hour blocks
+function dayText(n){return new Date(n*864e5).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});}
+function logDay(l){var t=new Date(l&&l.dt||'').getTime();return isNaN(t)?null:dayNum(t);}
+function callPlan(o){
+  if(o.status!=='Ready'||o.stock)return null;
+  var now=dayNum(Date.now()),since=stageSince(o),r=since?dayNum(since):now,age=Math.max(0,now-r),last=null,mailed=false;
+  asArr(CONTACTLOGS[o.id]).forEach(function(l){var d=logDay(l);if(d===null||d<r)return;if(last===null||d-r>last)last=d-r;if(l.type===CALL_FINAL)mailed=true;});
+  if(mailed)return {age:age,done:true,due:false};
+  // A contact up to 2 days early counts for that step. A late contact always leaves at least a week before the final notice.
+  var step=last===null?0:(CALL_DAYS.filter(function(s){return s>last+2;})[0]||60),at=step===60&&last!==null?Math.max(60,last+7):step;
+  return {age:age,step:step,day:r+at,due:r+at<=now,late:now-r-at};
+}
+function callWhy(p){
+  var a=p.age===0?'Ready today.':'Ready '+p.age+' day'+(p.age!==1?'s':'')+'.';
+  return a+' '+(p.step===0?'Nobody has logged a call yet.':p.step===7?'Time for the one-week call.':p.step===30?'Time for the 30-day call.':'Time for the final notice, in writing.');
+}
+function callLog(id,type){
+  var n=new Date();n.setMinutes(n.getMinutes()-n.getTimezoneOffset());
+  writeContactLogs(id,[{type:type,note:'Logged from the call list'+(myDisplayName()?' by '+myDisplayName().split('@')[0]:''),dt:n.toISOString().slice(0,16),quick:true}].concat(asArr(CONTACTLOGS[id])));
+  renderDaily();
+}
+function callUndo(id){var L=asArr(CONTACTLOGS[id]);if(!L[0]||!L[0].quick)return;writeContactLogs(id,L.slice(1));renderDaily();}
+function callListHTML(){
+  var now=dayNum(Date.now()),due=[],done=[];
+  orderArr().forEach(function(o){var p=callPlan(o);if(!p)return;if(p.due)due.push({o:o,p:p});var l=asArr(CONTACTLOGS[o.id])[0];if(!p.due&&l&&l.quick&&logDay(l)===now)done.push({o:o,p:p,l:l});});
+  due.sort(function(a,b){return b.p.late-a.p.late||(a.o.woNum||0)-(b.o.woNum||0);});
+  var nm=function(o){var c=CUSTS[o.custId]||{};return escHtml(((c.first||'')+' '+(c.last||'')).trim()||'No name');};
+  var h='<div class="daily-section cl"><div class="daily-hdr"><span>Call today ('+due.length+')</span></div>';
+  if(!due.length)h+='<div class="cl-none">Nobody is due for a call. &#10003;</div>';
+  h+='<div class="pickup-grid">'+due.map(function(x){var o=x.o,c=CUSTS[o.custId]||{},id="'"+o.id+"'";
+    return '<div class="cl-row"><div class="cl-top" onclick="openDet('+id+')"><b>'+nm(o)+'</b> <span>#'+o.woNum+' &middot; '+escHtml([o.brand,o.equipType].filter(Boolean).join(' '))+' &middot; '+escHtml(o.location||'Yellville')+'</span></div>'
+      +(c.phone?'<a class="cl-ph" href="tel:'+escHtml(c.phone)+'">&#128222; '+escHtml(c.phone)+'</a>':'<span class="cl-none">No phone number on file</span>')
+      +'<div class="cl-why'+(x.p.step===60?' hot':'')+'">'+callWhy(x.p)+'</div><div class="cl-btns">'
+      +(x.p.step===60?'<button class="btn sm primary" onclick="callLog('+id+',\''+CALL_FINAL+'\')">Final notice mailed</button>':'')
+      +'<button class="btn sm" onclick="callLog('+id+',\'Called customer\')">Talked to them</button><button class="btn sm" onclick="callLog('+id+',\'Left voicemail\')">Left a message</button>'
+      +(c.phone?'<button class="btn sm" onclick="textCustomer('+id+')">Write a text</button><button class="btn sm" onclick="callLog('+id+',\'Sent text\')">Text sent</button>':'')+'</div></div>';}).join('')+'</div>';
+  if(done.length)h+='<div class="cl-done"><b>Done today</b>'+done.map(function(x){return '<div>&#10003; '+nm(x.o)+': '+escHtml(x.l.type)+'. '+(x.p.done?'No more calls due.':'Next: '+dayText(x.p.day)+'.')+' <button class="btn sm" onclick="callUndo(\''+x.o.id+'\')">Undo</button></div>';}).join('')+'</div>';
+  return h+'</div>';
+}
+function callNextLine(o){var p=callPlan(o);return !p?'':'<div class="cl-next">'+(p.done?'Final notice mailed':p.due?'Due for a call today':'Next call: '+dayText(p.day))+'</div>';}
+// ── My jobs: one tech's own work, in order. The name is remembered on this device for whoever is signed in.
+var MY={on:null,pick:false};
+function myKey(k){return 'my_'+k+'_'+((CURRENT_USER&&CURRENT_USER.uid)||'x');}
+function myGet(k){try{return localStorage.getItem(myKey(k))||'';}catch(e){return '';}}
+function mySet(k,v){try{localStorage.setItem(myKey(k),v);}catch(e){}}
+function myName(){var n=myGet('tech');return TECHS.indexOf(n)>=0?n:'';}
+function myOn(){return MY.on===null?myGet('on')==='1':MY.on;}
+function myShow(v){MY.on=v;MY.pick=false;mySet('on',v?'1':'');renderBoard();}
+function myPick(i){mySet('tech',TECHS[i]);MY.pick=false;renderBoard();}
+function myJobsHTML(open){
+  var me=myName();
+  if(!me||MY.pick)return '<div class="my-pick"><b>Which one are you?</b><div>'+TECHS.map(function(t,i){return '<button class="btn" onclick="myPick('+i+')">'+escHtml(t)+'</button>';}).join('')+'</div></div>';
+  var mine=open.filter(function(o){return o.tech===me;}),free=open.filter(function(o){return !o.tech||TECHS.indexOf(o.tech)<0;}).length;
+  var by=function(L){return mine.filter(function(o){return L.indexOf(o.status||'Intake')>=0;}).sort(function(a,b){return (b.urgent?1:0)-(a.urgent?1:0)||String(a.dateIn||'9').localeCompare(String(b.dateIn||'9'))||(a.woNum||0)-(b.woNum||0);});};
+  var col=function(t,L,none){return '<div class="board-col"><div class="board-col-hdr"><span>'+t+'</span><span class="col-count">'+L.length+'</span></div><div class="board-col-body">'+(L.length?L.map(boardCard).join(''):'<div class="board-empty">'+none+'</div>')+'</div></div>';};
+  return '<div class="my-hd"><b>'+escHtml(me)+'’s jobs</b> <button class="btn sm" onclick="MY.pick=true;renderBoard()">Not '+escHtml(me)+'?</button>'+(free?' <span>'+free+' job'+(free!==1?'s have':' has')+' no tech yet. See Everyone.</span>':'')+'</div><div class="my-cols">'
+    +col('Work on these, top first',by(['Intake','Diagnosing','In Repair']),'Nothing to work on')+col('Waiting',by(['Waiting on Customer','Waiting on Parts']),'Nothing waiting')+col('Ready',by(['Ready']),'Nothing ready')+'</div>';
+}
+// ── Next step: one big button for the likely next stage. Every other stage button is still there.
+var NEXT_AT=0;
+function nextStep(o){
+  var ok=parseFloat(o.authAmt)>0||o.quick||o.stock;
+  switch(o.status||'Intake'){
+    case 'Intake':return o.quick?['Start the job','In Repair']:['Start diagnosing','Diagnosing'];
+    case 'Diagnosing':return ok?['Start the repair','In Repair']:['Needs the customer’s OK','Waiting on Customer'];
+    case 'Waiting on Customer':return ['They said yes, start the repair','In Repair'];
+    case 'Waiting on Parts':return ['Parts are in, back to the repair','In Repair'];
+    case 'In Repair':return ['Repair is done','Ready'];
+    case 'Ready':return o.stock?null:['Customer picked it up','Picked Up'];
+  }
+  return null;
+}
+function nextStepHtml(id,o){var n=nextStep(o);return n?'<button type="button" id="next-step" onclick="nextTap(\''+id+'\',\''+n[1]+'\')"><b>'+n[0]+' &rarr;</b><span>Moves it to '+n[1]+'</span></button>':'';}
+function nextTap(id,s){if(Date.now()-NEXT_AT<1200)return;NEXT_AT=Date.now();quickStatus(id,s);}   // a double tap must not skip a stage
+// ── Monday summary: last full week, Monday to Sunday, by store. Owner only, like the weekly snapshot.
+function weekSummary(){
+  var t=dayNum(Date.now()),dow=new Date(t*864e5).getUTCDay(),mon=t-((dow+6)%7)-7,sun=mon+6;
+  var S={Yellville:{},Harrison:{},Both:{}};Object.keys(S).forEach(function(k){S[k]={in_:0,out:0,days:[],open:0,stuck:0,ready:0};});
+  orderArr().forEach(function(o){
+    var din=dateStrMs(o.dateIn),dn=din?dayNum(din):null,picked=o.status==='Picked Up',ms=picked&&!o.staleClosed?(o.statusTs||dateStrMs(o.dateOut)):null,dout=ms?dayNum(ms):null;
+    [S[o.location==='Harrison'?'Harrison':'Yellville'],S.Both].forEach(function(s){
+      if(dn!==null&&dn>=mon&&dn<=sun)s.in_++;
+      if(dout!==null&&dout>=mon&&dout<=sun){s.out++;if(dn!==null&&dout>=dn)s.days.push(dout-dn);}
+      if(!picked){s.open++;if(stageLate(o))s.stuck++;if(o.status==='Ready')s.ready++;}
+    });
+  });
+  return {mon:mon,sun:sun,monday:dow===1,S:S};
+}
+function weekSummaryHTML(w){
+  var med=function(a){if(!a.length)return '–';a=a.slice().sort(function(x,y){return x-y;});var m=a.length>>1,v=a.length%2?a[m]:Math.round((a[m-1]+a[m])/2);return v+' day'+(v!==1?'s':'');};
+  var k=['Yellville','Harrison','Both'],row=function(l,f){return '<tr><th>'+l+'</th>'+k.map(function(x){return '<td>'+f(w.S[x])+'</td>';}).join('')+'</tr>';};
+  return '<div class="daily-section" id="week-sum"><div class="daily-hdr"><span>Last week, '+dayText(w.mon)+' to '+dayText(w.sun)+'</span></div><table><thead><tr><th></th>'+k.map(function(x){return '<td>'+x+'</td>';}).join('')+'</tr></thead><tbody>'
+    +row('Jobs taken in',function(s){return s.in_;})+row('Jobs picked up',function(s){return s.out;})+row('Typical time, drop-off to pickup',function(s){return med(s.days);})
+    +'</tbody><tbody class="now">'+row('Open right now',function(s){return s.open;})+row('Stuck right now',function(s){return s.stuck?'<b>'+s.stuck+'</b>':0;})+row('Ready, not picked up',function(s){return s.ready;})+'</tbody></table></div>';
+}
 // ── "Didn't save" warning ────────────────────────────────────────────────
 // Every write goes through the Firebase Reference, so watching set/update/remove/transaction there covers the whole app.
 // Slow or offline save: yellow bar. Refused save: red bar until tapped. Normal saves show nothing.
@@ -5377,7 +5496,9 @@ function renderDaily(){
     parent.appendChild(sec);
   }
 
-  // TOP — Ready for Pickup, full width with rich call detail (phone, Text button, last contact, payment)
+  var wk=isAdmin()?weekSummary():null;
+  el.insertAdjacentHTML('beforeend',(wk&&wk.monday?weekSummaryHTML(wk):'')+callListHTML());
+  // Ready for Pickup, full width with rich call detail (phone, Text button, last contact, payment)
   makeSection(el,'Ready for Pickup','',ready,function(o){
     var c=CUSTS[o.custId]||{};
     var row=document.createElement('div');
@@ -5394,7 +5515,7 @@ function renderDaily(){
       +'</div>'
       +'<div style="font-size:12px;color:var(--gray2);margin-top:3px">#'+o.woNum+' &middot; '+escHtml(o.brand||'')+' '+escHtml(o.equipType||'')+(o.model?' — '+escHtml(o.model):'')+'</div>'
       +(o.dateIn?'<div style="font-size:11px;color:var(--muted)">In: '+o.dateIn+'</div>':'')
-      +lastContactLine;
+      +lastContactLine+callNextLine(o);
     if(c.phone){
       var textBtn=document.createElement('button');
       textBtn.className='btn sm success';
@@ -5480,6 +5601,7 @@ function renderDaily(){
     row.onclick=function(){openDet(o.id);};
     return row;
   });
+  if(wk&&!wk.monday)el.insertAdjacentHTML('beforeend',weekSummaryHTML(wk));
 }
 function textCustomer(id){
   var o=ORDERS[id];if(!o)return;var c=CUSTS[o.custId]||{};
@@ -5624,8 +5746,9 @@ function renderInstallBox(){
 (function(){var q=new URLSearchParams(location.search);var t=q.get('track');if(t){initTracker(t);return;}_openWOonLoad=q.get('wo')||null;buildAppIcons();initFB();})();
 </script>
 <script>
+trackerLink=function(id){return location.origin+location.pathname.replace(/[^\/]*$/,'')+'?track='+id;};   // customers must get the everyday link, not this page
 (function(){var b=document.createElement('div');b.style.cssText='background:#7a4b00;color:#fff;text-align:center;font:600 14px/1.35 sans-serif;padding:7px 10px';
-b.innerHTML='TEST COPY: less clutter, slide-out tab, saved flash. Real data. The everyday app is still at <a href="./" style="color:#fff;text-decoration:underline">the usual address</a>.';
+b.innerHTML='TEST COPY: call list, My jobs, next step, last week, slide-out tab. Real data. The everyday app is still at <a href="./" style="color:#fff;text-decoration:underline">the usual address</a>.';
 document.body.insertBefore(b,document.body.firstChild);document.title='TEST \u00b7 '+(document.title||'Saw Shop');})();
 </script>
 </body>

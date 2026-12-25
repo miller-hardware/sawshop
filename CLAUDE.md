@@ -10,6 +10,11 @@ Updated 2026-12-25.
 
 - **2026-12-25, live:** new work order in four sections (Customer, Machine, Problem, Finish). "Show it all on one page" is remembered per device; editing a job still shows the whole form. Same fields, same save.
 - **2026-12-25, live:** on a new job, pick one of the customer's machines on file, or find it by serial number in the Customer box. A picked machine with no serial on file gets completed instead of saved twice. Both upgrades are in `test.html` too, and two Guide steps were reworded.
+- **2026-12-25, test only:** four more in `test-calm.html`, each separate from the others:
+  - **Call today** on Pickup & Report: `callPlan(o)` works out each Ready job's next contact (day it's ready, 7, 30, then a written final notice at 60). One-tap logging goes to the job's contact log with `quick:true`, with Undo. Shop-owned units are skipped.
+  - **My jobs** switch on Shop Load. The tech's name is remembered on the device for each sign-in.
+  - **Next step** button on the job card (`nextStep(o)`). The old stage buttons stay.
+  - **Last week** table by store on Pickup & Report, owner only, at the top on Mondays. It counts jobs closed by tapping Picked Up; the older Settings snapshot only counts ones with a completion date typed in.
 - **2026-12-25, test only:** `test-calm.html`: Shop Load with less clutter (look-and-feel step 2). Counts sit on one line; the filters, a color key and the old instructions moved into a slide-out tab (Michael's idea: opens on mouse-over, or a tap on phones; a filter in use shows on the tab). A job flashes green with "Saved" once the database confirms this device's save, never on a refused one. Softer stage colors were tried and Michael kept the bold ones. When it goes live, `index.html` and `test.html` both need it.
 - **2026-12-25, live:** look-and-feel step 1, bold stage colors (Michael found the first try too subtle and likes the boldness). Each stage has its own strong color, shown as a bar across the top of Shop Load cards and as the stage label elsewhere: Intake blue, Diagnosing purple, Waiting on Customer yellow, In Repair teal, Waiting on Parts orange, Ready green, Picked Up gray. Red stays for priority and late. Small tags are 12px and no longer run off the card. In `test.html` too. The colors are the `.stg` rules in the styles.
 - **2026-12-25, live:** Harrison reminder and customer list fix.
@@ -122,7 +127,7 @@ What's in it:
 
 ## Open threads and ideas
 
-- **Scheduling (drop-off appointments, so less equipment sits on hand).**
+- **Scheduling (drop-off appointments, so less equipment sits on hand).** Michael, 2026-12-25: save this for the website work.
   - Michael wanted a questionnaire first: "Saw Shop Scheduling Questions" artifact (https://claude.ai/artifact/3vyNWBvPozLg9Jj1xojxtL), answers in its db `responses/<userId>`.
   - Read the answers before designing.
 - **Customer texting.**
@@ -135,6 +140,9 @@ What's in it:
   - Michael wants it super gradual: one small step at a time, about two weeks apart, each on its own test page first. Anything that moves gets a heads-up to the crew, and the old way stays beside it for a while.
   - Proposed order: 1 labels that fit (done as bold stage colors, live 2026-12-25), 2 less clutter above the jobs, 3 calmer color, 4 bigger stage buttons, 5 next call date on ready jobs, 6 "next step" button on the job card, 7 fold away rarely used sections, 8 "By stage" switch, 9 fewer tabs, 10 one question at a time at drop-off (done early as the four-section form, live 2026-12-25). Nothing past step 1 is approved yet, and step 3 needs a rethink now that he likes bold color.
   - Pictures: "Saw Shop slow refresh" artifact (https://claude.ai/artifact/8kbkvU1c1ZqaHHxCiNnaRv).
+- **Read a serial plate from a photo:** tabled for later (2026-12-25).
+- **Bigger stage buttons:** Michael asked to see a picture first (2026-12-25). Not built.
+- **Automatic backups:** Firebase's own daily backups. Michael turns them on in the Firebase console; he asked for a walkthrough on 2026-12-25.
 - **Fullbay parts list** (256 parts with prices): Michael said "not now."
 - **Rundoo's future service and repair module:** maybe preload customers from it someday.
 
