@@ -8,6 +8,7 @@ Updated 2026-12-25.
 
 **Rule:** every session that changes this repo adds a dated line here in the same push, says whether it is live or test only, and updates the sections below if they changed. This repo is public, so no customer details, passwords or private business numbers.
 
+- **2026-12-25, test only:** `test-machines.html`: on a new job, pick one of the customer's machines on file, or find it by serial number in the Customer box. A picked machine with no serial on file gets completed instead of saved twice. When it goes live, `index.html`, `guide-howto.js` (one step reworded) and `test.html` all need it.
 - **2026-12-25, test only:** look-and-feel step 1 in `test-labels.html`: Shop Load status labels fit their cards, and the small tags are easier to read. `index.html` and `test.html` don't have it yet.
 - **2026-12-25, live:** Harrison reminder and customer list fix.
 - **2026-12-25, live:** save question on every form card and on notes typed in the job view, "didn't save" warning, cards open at the top, phone layout fix. The same edits are in `test.html`.
