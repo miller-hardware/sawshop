@@ -736,7 +736,7 @@ body{font-family:'Barlow',sans-serif;font-size:16px;color:var(--dark);background
 @media(min-width:860px){#wo-modal>.modal{width:min(98vw,1360px)}#det-modal>.modal{width:min(96vw,1080px)}.wo-cols{grid-template-columns:1fr 1fr}}
 .modal-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;margin-bottom:16px}
 .mfoot{display:flex;gap:7px;justify-content:flex-end;margin-top:14px;padding-top:12px;border-top:1.5px solid var(--silver);flex-wrap:wrap}
-.sect-lbl{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dark);margin:14px 0 8px;padding-bottom:4px;border-bottom:1.5px solid var(--silver)}
+.sect-lbl{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin:14px 0 8px;padding-bottom:4px;border-bottom:1.5px solid var(--red)}
 hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
 .pt{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
 .pt th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:4px 6px;border-bottom:1.5px solid var(--silver)}
@@ -803,8 +803,8 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
 .board{display:flex;gap:12px;min-width:max-content;align-items:flex-start}
 .board-col{width:210px;flex-shrink:0}
 .board-col-hdr{background:var(--dark);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;border-radius:3px 3px 0 0;display:flex;justify-content:space-between;align-items:center}
-.board-col-hdr .col-count{background:#555;color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:1px 7px}
-.board-col-hdr.overloaded .col-count{background:var(--red)}
+.board-col-hdr .col-count{background:var(--red);color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:1px 7px}
+.board-col-hdr.overloaded{background:var(--red)}
 .board-col-body{background:var(--white);border:1.5px solid var(--silver);border-top:none;border-radius:0 0 3px 3px;min-height:80px;padding:8px}
 .board-card{background:var(--off);border:1.5px solid var(--silver);border-radius:3px;padding:8px 10px;margin-bottom:7px;cursor:pointer;transition:border-color .15s}
 .board-card:hover{border-color:var(--red)}
@@ -864,14 +864,14 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
 #ws-more{margin:4px 0 10px}
 @media(max-width:540px){#wo-modal>.modal.stepped{width:100vw;min-height:100vh;min-height:100dvh;margin:0}.stepped .g2,.stepped .g3,.stepped .g4{grid-template-columns:1fr}.stepped .mfoot{flex-wrap:nowrap}.stepped #ws-next,.stepped #wo-save-btn{flex:1}}
 /* Stage colors: one each, none alike. Red is kept for priority and late. */
-.stg{border:0;padding-left:12px!important}
-.stg.b-intake{background:#cfe0f4;color:#1a1a1a;box-shadow:inset 5px 0 #1d5fa8}
-.stg.b-diag{background:#e2d4f3;color:#1a1a1a;box-shadow:inset 5px 0 #6a3aa6}
-.stg.b-custwait{background:#ffeb99;color:#1a1a1a;box-shadow:inset 5px 0 #e0b000}
-.stg.b-repair{background:#bfe4e4;color:#1a1a1a;box-shadow:inset 5px 0 #0b6b70}
-.stg.b-waiting{background:#ffd3ad;color:#1a1a1a;box-shadow:inset 5px 0 #b84e00}
-.stg.b-ready{background:#cbe8bd;color:#1a1a1a;box-shadow:inset 5px 0 #2d7d1e}
-.stg.b-complete{background:#dedede;color:#1a1a1a;box-shadow:inset 5px 0 #5c5c5c}
+.stg{border:0}
+.stg.b-intake{background:#1d5fa8;color:#fff}
+.stg.b-diag{background:#6a3aa6;color:#fff}
+.stg.b-custwait{background:#ffd21f;color:#1a1a1a}
+.stg.b-repair{background:#0b6b70;color:#fff}
+.stg.b-waiting{background:#b84e00;color:#fff}
+.stg.b-ready{background:#2d7d1e;color:#fff}
+.stg.b-complete{background:#5c5c5c;color:#fff}
 .tag-loc{font-size:12px;font-weight:700;color:var(--gray2);background:var(--off);padding:2px 6px;border-radius:2px;border:1px solid var(--silver);white-space:nowrap}
 /* Labels on the narrow Shop Load cards: normal letters so the long ones fit, and never wider than the card */
 .board-card .badge{font-size:13px;letter-spacing:0;text-transform:none;padding:3px 7px}
@@ -897,6 +897,11 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
 .bt-in ul{margin:10px 0 0;padding:0;list-style:none}.bt-in li{margin-top:4px}.hotx{color:var(--red)}
 @media(max-width:540px){#bt-counts{gap:3px 12px;padding-top:0}.bn{font-size:14px}.bn b{font-size:17px}.bn i{display:none}.bn u{display:inline}#bt-tab{min-height:44px}.topbar .tv-pill{display:none}.topbar{gap:6px 4px}}
 @media(prefers-reduced-motion:reduce){#bt-drawer,#bt-arr{transition:none!important}}
+/* A job you just saved: quick green flash with a check mark */
+.flash{position:relative;animation:woflash 1.5s ease-out both}
+.flash:not(.sbtn)::after{content:'\2713  Saved';position:absolute;right:6px;bottom:6px;background:#2d7d1e;color:#fff;font:700 14px/1 'Barlow',sans-serif;padding:5px 8px;border-radius:3px;pointer-events:none}
+@keyframes woflash{0%,55%{box-shadow:0 0 0 4px #2d7d1e}100%{box-shadow:0 0 0 4px rgba(45,125,30,0)}}
+@media(prefers-reduced-motion:reduce){.flash{animation:none;box-shadow:0 0 0 4px #2d7d1e}}
 .board-empty{font-size:13px;color:var(--muted);font-style:italic;text-align:center;padding:16px 0}
 
 /* REMINDERS */
@@ -1090,7 +1095,7 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
       </select></div>
           <div class="bt-h">What the colors mean</div>
           <div id="bt-key"></div>
-          <ul><li><b class="hotx">Red day tag</b>: it has sat in that stage too long.</li><li><b class="hotx">Red number by a name</b>: 4 or more jobs.</li><li><b class="hotx">!</b>: priority job.</li><li>&#9889;: quick job, about 30 minutes or less.</li></ul>
+          <ul><li><b class="hotx">Red day tag</b>: it has sat in that stage too long.</li><li><b class="hotx">Red bar behind a name</b>: 4 or more jobs.</li><li><b class="hotx">!</b>: priority job.</li><li>&#9889;: quick job, about 30 minutes or less.</li></ul>
         </div></div>
       </div>
     </div>
@@ -2703,6 +2708,7 @@ function refreshAll(){
     _redrawT=null;
     var t=activeTab();
     try{renderTab(t);}catch(e){console.error(e);}
+    flashJobs();
     try{renderReminders();}catch(e){console.error(e);}   // keeps the tab-bar badge right; cheap now
   },60);
 }
@@ -2946,7 +2952,7 @@ function renderBoard(){
     var overloaded=jobs.length>=4;
     var cards=jobs.length?jobs.map(function(o){
       var c=CUSTS[o.custId]||{};var isWaiting=o.status==='Waiting on Parts',isCust=o.status==='Waiting on Customer';
-      return '<div class="board-card'+(o.urgent?' urgent':isWaiting?' waiting':isCust?' custwait':'')+'" onclick="openDet(\''+o.id+'\')">'
+      return '<div class="board-card'+(o.urgent?' urgent':isWaiting?' waiting':isCust?' custwait':'')+'" data-wo="'+o.id+'" onclick="openDet(\''+o.id+'\')">'
         +badge(o.status||'Intake')+'<div class="bc-wo">#'+o.woNum+'</div><div class="bc-cust">'+escHtml(c.first||'')+' '+escHtml(c.last||'')+'</div>'
         +'<div class="bc-equip">'+escHtml(o.brand||'')+' '+escHtml(o.equipType||'')+(o.model?' — '+escHtml(o.model):'')+'</div>'
         +'<div class="bc-meta">'+(o.tech&&o.tech!=='Unassigned'&&TECHS.indexOf(o.tech)<0?'<span class="stage-age" title="This tech is no longer on the tech list - reassign in Edit">was: '+escHtml(o.tech)+'</span>':'')+stageAgeChip(o)+quickChip(o)+authChip(o)+(o.urgent?'<span class="badge b-urgent">!</span>':'')+(o.location?'<span class="tag-loc">'+o.location+'</span>':'')+'</div>'
@@ -2969,7 +2975,7 @@ function woRow(o,c){
   var isWaiting=o.status==='Waiting on Parts';
   var custName=(c&&(c.first||c.last))?escHtml(c.first||'')+' '+escHtml(c.last||''):'—';
   var equip=[escHtml(o.brand),escHtml(o.equipType),o.model?'— '+escHtml(o.model):''].filter(Boolean).join(' ');
-  return '<div class="wo-row'+(o.urgent?' urgent':isWaiting?' waiting':'')+'" onclick="openDet(\''+o.id+'\')">'  
+  return '<div class="wo-row'+(o.urgent?' urgent':isWaiting?' waiting':'')+'" data-wo="'+o.id+'" onclick="openDet(\''+o.id+'\')">'  
     +'<span class="wo-num">#'+o.woNum+(o.tag?'<br><span style="font-size:10px;color:var(--muted);font-weight:400">Tag: '+escHtml(o.tag)+'</span>':'')+'</span>'
     +'<div class="wo-main">'
     +'<div class="wo-cust">'+custName+(c&&c.phone?'<span style="font-size:19px;font-weight:700;color:var(--dark);margin-left:12px">'+escHtml(c.phone)+'</span>':'')+'</div>'
@@ -4330,6 +4336,27 @@ function dangerConfirm(title,msg,okLabel,fn){
   cancel.focus();
 }
 document.querySelectorAll('.modal-bg').forEach(function(el){el.addEventListener('click',function(e){if(e.target===el)askClose(el.id);});});
+// ── Saved flash: only after the database confirms the save, and only on the device that made it.
+// With a card open, the stage button flashes; the job itself flashes once the card is closed.
+var FLASH={},FLASH_MS=1500;
+function woSaved(id){
+  FLASH[id]={saved:Date.now(),at:0};
+  if(document.getElementById('det-modal').classList.contains('open'))document.querySelectorAll('#det-modal .sbtn.active').forEach(function(b){if((b.getAttribute('onclick')||'').indexOf("'"+id+"'")>=0)flashEl(b,0);});
+  setTimeout(flashJobs,90);   // let the redraw from this save land first
+}
+function flashEl(el,gone){el.classList.remove('flash');void el.offsetWidth;el.style.animationDelay=(-gone)+'ms';el.classList.add('flash');setTimeout(function(){el.classList.remove('flash');el.style.animationDelay='';},FLASH_MS-gone);}
+function flashJobs(){
+  var ids=Object.keys(FLASH);if(!ids.length||document.querySelector('.modal-bg.open'))return;
+  var now=Date.now();
+  ids.forEach(function(id){
+    var f=FLASH[id];if((f.at&&now-f.at>=FLASH_MS)||now-f.saved>600000){delete FLASH[id];return;}
+    var els=[].filter.call(document.querySelectorAll('[data-wo]'),function(e){return e.getAttribute('data-wo')===id&&e.offsetParent;});
+    if(!els.length)return;
+    if(!f.at)f.at=now;
+    els.forEach(function(e){if(!e.classList.contains('flash'))flashEl(e,now-f.at);});   // a redraw mid-flash carries on, it does not start over
+  });
+}
+document.querySelectorAll('.modal-bg').forEach(function(el){new MutationObserver(flashJobs).observe(el,{attributes:true,attributeFilter:['class']});});
 // ── "Didn't save" warning ────────────────────────────────────────────────
 // Every write goes through the Firebase Reference, so watching set/update/remove/transaction there covers the whole app.
 // Slow or offline save: yellow bar. Refused save: red bar until tapped. Normal saves show nothing.
@@ -4384,6 +4411,7 @@ function watchSaves(db){
       var skip=keys?keys.every(saveIsBackground):saveIsBackground(path);
       var label='';if(!skip){try{label=keys?saveLabel(keys.filter(function(k){return !saveIsBackground(k);})[0]||'',null):saveLabel(path,m==='set'?val:null);}catch(e){label='A change';}}
       var r=orig.apply(this,arguments);
+      var wo=!skip&&m!=='remove'&&/^orders\/([^\/]+)/.exec(path);if(wo&&r&&r.then)r.then(function(){woSaved(wo[1]);},function(){});
       return skip?r:trackSave(r,label);
     };
   });
@@ -5597,7 +5625,7 @@ function renderInstallBox(){
 </script>
 <script>
 (function(){var b=document.createElement('div');b.style.cssText='background:#7a4b00;color:#fff;text-align:center;font:600 14px/1.35 sans-serif;padding:7px 10px';
-b.innerHTML='TEST COPY: less clutter, softer colors, slide-out tab. Real data. The everyday app is still at <a href="./" style="color:#fff;text-decoration:underline">the usual address</a>.';
+b.innerHTML='TEST COPY: less clutter, slide-out tab, saved flash. Real data. The everyday app is still at <a href="./" style="color:#fff;text-decoration:underline">the usual address</a>.';
 document.body.insertBefore(b,document.body.firstChild);document.title='TEST \u00b7 '+(document.title||'Saw Shop');})();
 </script>
 </body>
