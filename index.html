@@ -1164,6 +1164,7 @@ function buildReminders(){
     if(c.first==='Miller Hardware'&&c.last==='Shop Stock')return;   // shop-owned units don't get reminders
     var eq=custEquip(c.id);
     eq.forEach(function(e,i){
+      if(e&&e.src==='fullbay'&&!lastServiceDate(c.id,e.type))return;   // Harrison Fullbay history: no reminders until serviced here
       var months=getIntervalMonths(e.type);
       var lastSvc=lastServiceDate(c.id,e.type);
       if(lastSvc){
@@ -1202,6 +1203,7 @@ function buildReminders(){
     var seasonalTypes={'Spring':['Mower','Zero Turn','Trimmer','Blower'],'Fall':['Chainsaw','Log Splitter','Blower'],'Summer':['Pressure Washer','Trimmer'],'Winter':['Generator']};
     var sTypes=seasonalTypes[season]||[];
     eq.forEach(function(e,i){
+      if(e&&e.src==='fullbay'&&!lastServiceDate(c.id,e.type))return;
       var matches=sTypes.some(function(t){return(e.type||'').toLowerCase().indexOf(t.toLowerCase())>=0;});
       if(matches){
         var lastSvc=lastServiceDate(c.id,e.type);
@@ -2319,7 +2321,8 @@ function renderCustomers(){
   var el=document.getElementById('cust-list');
   if(!list.length){el.innerHTML='<div class="empty">No customers found.</div>';return;}
   var byCust={};Object.keys(ORDERS).forEach(function(k){var o=ORDERS[k];(byCust[o.custId]=byCust[o.custId]||[]).push(o);});   // one pass, not one sort per customer
-  el.innerHTML=list.map(function(c){var wos=byCust[c.id]||[],open=wos.filter(function(o){return o.status!=='Picked Up';}).length,eq=custEquip(c.id);return '<div class="card" style="cursor:pointer" onclick="openCustDet(\''+c.id+'\')">'+'<div style="display:flex;align-items:center;justify-content:space-between"><div><strong style="font-size:14px;font-weight:700">'+escHtml(c.first)+' '+escHtml(c.last)+'</strong>'+(c.phone?'<span style="margin-left:10px;font-size:12px;color:var(--muted)">'+escHtml(c.phone)+'</span>':'')+'</div>'+'<div style="font-size:12px;color:var(--muted)">'+wos.length+' order'+(wos.length!==1?'s':'')+(open?' &middot; <strong style="color:var(--red)">'+open+' open</strong>':'')+(eq.length?' &middot; '+eq.length+' unit'+(eq.length!==1?'s':''):'')+'</div></div>'+(c.notes?'<div style="font-size:12px;color:var(--gray2);margin-top:3px">'+escHtml(c.notes)+'</div>':'')+(eq.length?'<div style="font-size:11px;color:var(--muted);margin-top:4px">'+eq.slice(0,3).map(function(e){return escHtml(e.brand||'')+(e.model?' '+escHtml(e.model):'');}).join(' &middot; ')+(eq.length>3?' +more':'')+'</div>':'')+'</div>';}).join('');
+  var total=list.length;list=list.slice(0,150);
+  el.innerHTML=(total>150?'<div style="font-size:13px;color:var(--muted);margin-bottom:8px">Showing 150 of '+total.toLocaleString()+' customers. Type a name or phone number to find someone.</div>':'')+list.map(function(c){var wos=byCust[c.id]||[],open=wos.filter(function(o){return o.status!=='Picked Up';}).length,eq=custEquip(c.id);return '<div class="card" style="cursor:pointer" onclick="openCustDet(\''+c.id+'\')">'+'<div style="display:flex;align-items:center;justify-content:space-between"><div><strong style="font-size:14px;font-weight:700">'+escHtml(c.first)+' '+escHtml(c.last)+'</strong>'+(c.phone?'<span style="margin-left:10px;font-size:12px;color:var(--muted)">'+escHtml(c.phone)+'</span>':'')+'</div>'+'<div style="font-size:12px;color:var(--muted)">'+wos.length+' order'+(wos.length!==1?'s':'')+(open?' &middot; <strong style="color:var(--red)">'+open+' open</strong>':'')+(eq.length?' &middot; '+eq.length+' unit'+(eq.length!==1?'s':''):'')+'</div></div>'+(c.notes?'<div style="font-size:12px;color:var(--gray2);margin-top:3px">'+escHtml(c.notes)+'</div>':'')+(eq.length?'<div style="font-size:11px;color:var(--muted);margin-top:4px">'+eq.slice(0,3).map(function(e){return escHtml(e.brand||'')+(e.model?' '+escHtml(e.model):'');}).join(' &middot; ')+(eq.length>3?' +more':'')+'</div>':'')+'</div>';}).join('');
 }
 
 // ── Smart promise date: suggests Est. Completion from recent turnaround + load ──

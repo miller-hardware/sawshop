@@ -8,8 +8,8 @@ Updated 2026-12-25.
 
 **Rule:** every session that changes this repo adds a dated line here in the same push, says whether it is live or test only, and updates the sections below if they changed. This repo is public, so no customer details, passwords or private business numbers.
 
-- **2026-12-25, live:** save question on every form card and on notes typed in the job view, "didn't save" warning, cards open at the top, phone layout fix. The same edits are in `test.html` and `test-harrison.html`.
-- **2026-12-24, test only:** Harrison reminder and customer list fix, on its own page `test-harrison.html`. Waiting on Michael's OK.
+- **2026-12-25, live:** Harrison reminder and customer list fix.
+- **2026-12-25, live:** save question on every form card and on notes typed in the job view, "didn't save" warning, cards open at the top, phone layout fix. The same edits are in `test.html`.
 - **2026-12-24:** added these handoff notes.
 - **2026-12-20, live data:** Michael ran the Harrison Fullbay import from the test page.
 - **2026-12-18, test only:** Harrison Fullbay import tool.
@@ -66,17 +66,6 @@ Older work is in `git log`.
    - call `hideLogin()`, then seed the globals and fake `DB`
    - for print checks, render a PDF after forcing `#print-area` visible (wait about 700ms first)
 
-## Waiting on Michael's OK: Harrison fix (test-harrison.html)
-
-Kept apart from `test.html` so it can go live without waiting on the agreement's attorney review. It is `index.html` plus:
-
-- `buildReminders` skips a `src:'fullbay'` machine until that customer has a picked-up job here for that equipment type.
-- `renderCustomers` shows 150 at a time; search still covers everyone.
-
-(`saveEquip` keeping the `src` tag is already live.)
-
-To go live: make those same edits in `index.html`, `git rm test-harrison.html`, and leave `test.html` alone (it already has them).
-
 ## Waiting on Michael's OK: agreement and import (test.html, not yet in index.html)
 
 When going live, rebuild index.html from test.html by reversing the inlining:
@@ -103,7 +92,7 @@ What's in it:
    - Imported customer ids are `fb<FullbayCustomerID>` and carry `location:'Harrison'`, `src:'fullbay'`. Imported machines carry `src:'fullbay'`.
    - A phone-and-name match with an existing customer added the machines to that customer instead of creating a new one.
    - Undo removes `fb*` customers with no work orders, plus `src:'fullbay'` machines on other customers.
-   - The import is the reason for two other changes in the same test page:
+   - The customers and machines are live data, and these two changes that go with them are live too. Only the import tool and its undo button are still just in `test.html`:
      - `buildReminders` skips `src:'fullbay'` machines until they're serviced here, which prevents a flood of reminders.
      - `renderCustomers` shows 150 at a time.
    - Known data gaps:
@@ -122,6 +111,7 @@ What's in it:
 - Pole Saw equipment type.
 - The omni "search everything" box.
 - The searchable how-to Guide.
+- **Harrison data handling.** `buildReminders` skips a `src:'fullbay'` machine until that customer has a picked-up job here for that equipment type. The customer list shows 150 at a time; search covers everyone.
 - **Save question.** Cancel buttons and the gray area call `askClose(id)`, which asks only if `cardDirty(id)`. `CARD_SAVE` lists the covered cards and each one's save function; add any new form card there. `leaveDet(go)` does the same for a note typed in the job view. A part typed there but not added is not covered.
 - **"Didn't save" warning.** `watchSaves(DB)` wraps the Firebase Reference's set/update/remove/transaction, so new saves are covered without extra code. Yellow after 4 seconds, green when caught up, red if refused. `saveIsBackground` lists the automatic writes it ignores.
 - **Cards open at the top.** `detShow(key)` opens the shared job/customer view: a new record starts at the top, a redraw of the same one keeps its place.
