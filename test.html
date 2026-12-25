@@ -1833,7 +1833,14 @@ function stageAgeChip(o){
 }
 function authChip(o){var a=parseFloat(o.authAmt);return a>0?'<span class="chip-auth" title="Customer approved repairs up to $'+a+' without a call">OK $'+a+'</span>':'';}
 function quickChip(o){return (o.quick?'<span class="chip-quick" title="Quick job - about 30 min or less">&#9889; Quick</span>':'')+(o.stock?'<span class="chip-quick" style="background:#efe6f7;color:#4b2a6b" title="Shop-owned used unit">&#127991; '+(LISTINGS[o.id]?'On website':'Stock')+'</span>':'');}
-function setStatus(o,s){if(o.status!==s){o.status=s;o.statusTs=Date.now();}}
+function setStatus(o,s){if(o.status!==s){o.status=s;o.statusTs=Date.now();Object.assign(o,doneDate(o,s));}}
+// Date Completed fills in by itself when a job goes to Ready, only if it is blank (a typed date always wins).
+// doneAuto remembers the date the app filled in, so pulling a job back out of Ready clears that date but never a typed one.
+function doneDate(o,s){
+  if(s==='Ready'&&!o.dateOut){var t=today();return {dateOut:t,doneAuto:t};}
+  if(s!=='Ready'&&s!=='Picked Up'&&o.dateOut&&o.dateOut===o.doneAuto)return {dateOut:'',doneAuto:''};
+  return {};
+}
 function setSP(st,t){var p=document.getElementById('sync-pill');p.className='sync-pill '+st;p.querySelector('.dot').className='dot '+(st==='ok'?'g':st==='err'?'r':'a');document.getElementById('sync-txt').textContent=t;}
 function genId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
 function escHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -3303,7 +3310,7 @@ function openEditWO(id){
   var pb=document.getElementById('pt-body');pb.innerHTML='';(o.parts||[]).forEach(function(p){appPR(p);});
   closeM('det-modal');renderEstSuggest();woLayout(1);document.getElementById('wo-modal').classList.add('open');
 }
-function quickStatus(id,s){var o=ORDERS[id];if(!o)return;setStatus(o,s);if(s!=='Waiting on Parts')o.partsWaiting='';writeOrderFields(o,['status','statusTs','partsWaiting']);openDet(id);}
+function quickStatus(id,s){var o=ORDERS[id];if(!o)return;setStatus(o,s);if(s!=='Waiting on Parts')o.partsWaiting='';writeOrderFields(o,['status','statusTs','partsWaiting','dateOut','doneAuto']);openDet(id);}
 
 function addPRow(){appPR({desc:'',qty:1,note:''});}
 // Values are set as DOM properties (never pasted into HTML) so inch marks like 18" chain survive an edit + save.
@@ -3346,7 +3353,7 @@ function saveWO(){
     _woSaving=true;var btn=document.getElementById('wo-save-btn');if(btn){btn.disabled=true;btn.textContent='Saving…';}
     allocateWoNum(function(num){
       _woSaving=false;if(btn){btn.disabled=false;btn.textContent='Save Work Order';}
-      var o=Object.assign({id:genId(),woNum:num,intakeBy:myDisplayName(),notesTs:f.notes?stamp:'',statusTs:Date.now()},f);
+      var o=Object.assign({id:genId(),woNum:num,intakeBy:myDisplayName(),notesTs:f.notes?stamp:'',statusTs:Date.now()},f,doneDate(f,f.status));
       if(IQ.result)o.intake=IQ.result;
       if(document.getElementById('m-noserial').checked)o.noSerial=true;
       writeOrder(o);syncEquipmentFromOrder(o,PICKED_EQ);markWebReqConverted(o);flushFormAtts(o.id,o.status||'Intake');closeM('wo-modal');
@@ -3372,7 +3379,7 @@ function saveWO(){
   var up={};changed.forEach(function(k){up[k]=f[k];});
   if(IQ.result){up.intake=IQ.result;if(changed.indexOf('intake')<0)changed.push('intake');}
   var ns=document.getElementById('m-noserial').checked;if(ns!==!!cur.noSerial){up.noSerial=ns;changed.push('noSerial');}
-  if(changed.indexOf('status')>=0)up.statusTs=Date.now();
+  if(changed.indexOf('status')>=0){up.statusTs=Date.now();Object.assign(up,doneDate(Object.assign({},cur,up),f.status));}
   if(changed.indexOf('notes')>=0)up.notesTs=stamp;
   var merged=Object.assign({},cur,up,{id:id});
   if(changed.length){
@@ -5043,7 +5050,7 @@ function applyDiag(id){
     appendOrderNote(o,stamp+': Diagnosis: '+note);
   }
   var ns=(document.getElementById('diag-status-'+id)||{}).value||'';
-  if(ns){setStatus(o,ns);if(ns==='Waiting on Parts'&&!o.partsWaiting&&ordered.length)o.partsWaiting=ordered.join(', ');if(ns!=='Waiting on Parts')o.partsWaiting='';writeOrderFields(o,['status','statusTs','partsWaiting']);}
+  if(ns){setStatus(o,ns);if(ns==='Waiting on Parts'&&!o.partsWaiting&&ordered.length)o.partsWaiting=ordered.join(', ');if(ns!=='Waiting on Parts')o.partsWaiting='';writeOrderFields(o,['status','statusTs','partsWaiting','dateOut','doneAuto']);}
   if(anyOrder)renderPartOrders();
   openDet(id);
 }
