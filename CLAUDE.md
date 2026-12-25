@@ -8,7 +8,7 @@ Updated 2026-12-25.
 
 **Rule:** every session that changes this repo adds a dated line here in the same push, says whether it is live or test only, and updates the sections below if they changed. This repo is public, so no customer details, passwords or private business numbers.
 
-- **2026-12-25, test only:** save question, "didn't save" warning and phone layout fix, on `test-saving.html`. Waiting on Michael's OK.
+- **2026-12-25, live:** save question on every form card and on notes typed in the job view, "didn't save" warning, cards open at the top, phone layout fix. The same edits are in `test.html` and `test-harrison.html`.
 - **2026-12-24, test only:** Harrison reminder and customer list fix, on its own page `test-harrison.html`. Waiting on Michael's OK.
 - **2026-12-24:** added these handoff notes.
 - **2026-12-20, live data:** Michael ran the Harrison Fullbay import from the test page.
@@ -72,20 +72,10 @@ Kept apart from `test.html` so it can go live without waiting on the agreement's
 
 - `buildReminders` skips a `src:'fullbay'` machine until that customer has a picked-up job here for that equipment type.
 - `renderCustomers` shows 150 at a time; search still covers everyone.
-- `saveEquip` keeps the machine's `src` tag when it is edited.
 
-To go live: make those same edits in `index.html`, `git rm test-harrison.html`, and leave `test.html` alone (it already has all three).
+(`saveEquip` keeping the `src` tag is already live.)
 
-## Waiting on Michael's OK: save question and warning (test-saving.html)
-
-Separate from the Harrison fix and the agreement, so any of the three can go live first. It is `index.html` plus:
-
-- **Save question.** Cancel buttons and the gray area call `askClose(id)` instead of closing. It asks only if `cardDirty(id)`. `CARD_SAVE` lists the covered cards and the save function each one uses. A new form card must be added there. The job view (`det-modal`) is not covered, so a note typed there but not added is still lost.
-- **"Didn't save" warning.** `watchSaves(DB)` wraps the Firebase Reference's set/update/remove/transaction, so new saves are covered without extra code. Yellow bar after 4 seconds, green when caught up, red if refused. `saveIsBackground` lists the automatic writes it ignores.
-- **Phone layout fix.** At 540px and under, tall cards were centered, so the top of the work order form was cut off and unreachable.
-- `saveEquip` keeps the `src` tag (the same edit as the Harrison fix; apply it once).
-
-To go live: make the same edits in `index.html` (compare it with `test-saving.html`, leaving out the inlined scripts and banner), then `git rm test-saving.html`. Carry the edits into the other test pages that are still waiting.
+To go live: make those same edits in `index.html`, `git rm test-harrison.html`, and leave `test.html` alone (it already has them).
 
 ## Waiting on Michael's OK: agreement and import (test.html, not yet in index.html)
 
@@ -132,6 +122,9 @@ What's in it:
 - Pole Saw equipment type.
 - The omni "search everything" box.
 - The searchable how-to Guide.
+- **Save question.** Cancel buttons and the gray area call `askClose(id)`, which asks only if `cardDirty(id)`. `CARD_SAVE` lists the covered cards and each one's save function; add any new form card there. `leaveDet(go)` does the same for a note typed in the job view. A part typed there but not added is not covered.
+- **"Didn't save" warning.** `watchSaves(DB)` wraps the Firebase Reference's set/update/remove/transaction, so new saves are covered without extra code. Yellow after 4 seconds, green when caught up, red if refused. `saveIsBackground` lists the automatic writes it ignores.
+- **Cards open at the top.** `detShow(key)` opens the shared job/customer view: a new record starts at the top, a redraw of the same one keeps its place.
 
 ## Open threads and ideas
 

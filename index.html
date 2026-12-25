@@ -283,9 +283,9 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
   .po-row{flex-wrap:wrap}
   .po-row .po-btns{flex-basis:100%;justify-content:flex-start}
   .g2,.g3,.g4{grid-template-columns:1fr}
-  .modal{padding:14px;border-radius:0;width:100vw;max-width:100vw;margin:0}
+  .modal{padding:14px;border-radius:0;width:100vw;max-width:100vw;margin:auto 0}
   .modal-bg{padding:0;align-items:flex-start}
-  .modal-bg.open{display:flex;flex-direction:column}
+  .modal-bg.open{display:flex;flex-direction:column;justify-content:flex-start}   /* not centered: a tall card's top would be cut off */
   .det-modal-inner{border-radius:0;width:100vw}
   .mfoot{position:sticky;bottom:0;background:var(--white);padding:10px 14px;margin:0 -14px -14px;border-top:1.5px solid var(--silver)}
   .board-col{width:180px}
@@ -793,7 +793,7 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
   </table>
   <div id="wo-req-msg"></div>
   <div class="mfoot">
-    <button class="btn" onclick="closeM('wo-modal')">Cancel</button>
+    <button class="btn" onclick="askClose('wo-modal')">Cancel</button>
     <button class="btn del sm" id="wo-del-btn" onclick="delWO()" style="display:none">Delete</button>
     <button class="btn primary" id="wo-save-btn" onclick="saveWO()">Save Work Order</button>
   </div>
@@ -817,7 +817,7 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
     <div class="f"><label>Account Notes</label><input type="text" id="c-notes"></div>
   </div>
   <div class="mfoot">
-    <button class="btn" onclick="closeM('cust-modal')">Cancel</button>
+    <button class="btn" onclick="askClose('cust-modal')">Cancel</button>
     <button class="btn primary" onclick="saveCust()">Save Customer</button>
   </div>
 </div>
@@ -871,7 +871,7 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
   </div>
   <div class="f"><label>Notes</label><textarea id="eq-notes" placeholder="Color, package, accessories..."></textarea></div>
   <div class="mfoot">
-    <button class="btn" onclick="closeM('eq-modal')">Cancel</button>
+    <button class="btn" onclick="askClose('eq-modal')">Cancel</button>
     <button class="btn del sm" id="eq-del-btn" onclick="delEquip()" style="display:none">Remove</button>
     <button class="btn primary" onclick="saveEquip()">Save Equipment</button>
   </div>
@@ -914,7 +914,7 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
   </div>
   <div class="f"><label>Notes</label><textarea id="ru-notes" placeholder="Accessories, known condition, etc."></textarea></div>
   <div class="mfoot">
-    <button class="btn" onclick="closeM('rental-unit-modal')">Cancel</button>
+    <button class="btn" onclick="askClose('rental-unit-modal')">Cancel</button>
     <button class="btn del sm" id="ru-del-btn" onclick="delRentalUnit()" style="display:none">Remove</button>
     <button class="btn primary" onclick="saveRentalUnit()">Save Unit</button>
   </div>
@@ -944,7 +944,7 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
   <canvas id="rental-sig-canvas" width="600" height="180" style="width:100%;height:auto;touch-action:none;border:1.5px dashed var(--silver);border-radius:4px;background:#fff;display:block;cursor:crosshair"></canvas>
   <div style="font-size:11px;color:var(--muted);margin-top:5px">Sign with your finger or mouse in the box above.</div>
   <div class="mfoot">
-    <button class="btn" onclick="closeM('rental-inspect-modal')">Cancel</button>
+    <button class="btn" onclick="askClose('rental-inspect-modal')">Cancel</button>
     <button class="btn" onclick="clearRentalSig()">Clear Signature</button>
     <button class="btn primary" onclick="saveRentalInspection()">Save</button>
   </div>
@@ -972,11 +972,11 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
   <div class="f"><label>Notes</label><input type="text" id="rsv-notes" placeholder="Optional"></div>
   <div id="rsv-warning" style="display:none;background:#FAEEDA;border:1.5px solid #EF9F27;border-radius:3px;padding:10px 12px;font-size:13px;color:#633806;margin-bottom:10px"></div>
   <div class="mfoot" id="rsv-mfoot-default">
-    <button class="btn" onclick="closeM('rsv-modal')">Cancel</button>
+    <button class="btn" onclick="askClose('rsv-modal')">Cancel</button>
     <button class="btn primary" onclick="attemptReservation()">Check &amp; Reserve</button>
   </div>
   <div class="mfoot" id="rsv-mfoot-conflict" style="display:none">
-    <button class="btn" onclick="closeM('rsv-modal')">Cancel</button>
+    <button class="btn" onclick="askClose('rsv-modal')">Cancel</button>
     <button class="btn" onclick="confirmWaitlist()">Add to Waitlist Instead</button>
     <button class="btn del" onclick="confirmReserveAnyway()">Reserve Anyway</button>
   </div>
@@ -996,7 +996,7 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
   <div class="f"><label>Notes</label><textarea id="cl-note" placeholder="e.g. Called re: repair cost ~$85, customer approved."></textarea></div>
   <div class="f"><label>Date / Time</label><input type="datetime-local" id="cl-dt"></div>
   <div class="mfoot">
-    <button class="btn" onclick="closeM('contact-modal')">Cancel</button>
+    <button class="btn" onclick="askClose('contact-modal')">Cancel</button>
     <button class="btn primary" onclick="saveContactLog()">Save Entry</button>
   </div>
 </div>
@@ -1011,7 +1011,7 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
   <canvas id="sig-canvas" width="600" height="200" style="width:100%;height:auto;touch-action:none;border:1.5px dashed var(--silver);border-radius:4px;background:#fff;display:block;cursor:crosshair"></canvas>
   <div style="font-size:11px;color:var(--muted);margin-top:5px">Sign with your finger or mouse in the box above.</div>
   <div class="mfoot">
-    <button class="btn" onclick="closeM('sig-modal')">Cancel</button>
+    <button class="btn" onclick="askClose('sig-modal')">Cancel</button>
     <button class="btn" onclick="clearSig()">Clear</button>
     <button class="btn primary" onclick="saveSig()">Save Signature</button>
   </div>
@@ -1035,7 +1035,7 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
     <input type="checkbox" id="po-paid" style="width:16px;height:16px;accent-color:var(--red)"> Parts Paid For
   </label>
   <div class="mfoot">
-    <button class="btn" onclick="closeM('part-order-modal')">Cancel</button>
+    <button class="btn" onclick="askClose('part-order-modal')">Cancel</button>
     <button class="btn primary" onclick="savePartOrder()">Add to List</button>
   </div>
 </div>
@@ -1314,6 +1314,7 @@ function initFB(){
   try{
     if(!firebase.apps.length)firebase.initializeApp(c);
     DB=firebase.database();
+    try{watchSaves(DB);}catch(e){console.warn('Save warnings are off:',e);}
     if(c.storageBucket)STORAGE=firebase.storage();
     AUTH=firebase.auth();
     // Old app versions kept a full copy of customers + jobs in this browser. The live database is the only copy now, so clear it.
@@ -1401,7 +1402,7 @@ function doLogin(){
     le.textContent=msg;
   }).then(function(){if(btn){btn.disabled=false;btn.textContent='Sign In';}});
 }
-function doLogout(){if(AUTH){AUTH.signOut();location.reload();}}
+function doLogout(){if(AUTH){if(savesPending()&&!confirm('Something is not saved yet. If you sign out now, it will be lost.\n\nSign out anyway?'))return;SAVES.leaveOk=true;AUTH.signOut();location.reload();}}
 // ── Roles: master (admin) vs shop staff. Admin = one of these emails; everyone else who signs in = staff. ──
 var ADMIN_EMAILS=['mike_millerhardware@outlook.com','jake@millersawshop.local','michael@millersawshop.local'];
 function isAdmin(){return !!(CURRENT_USER&&CURRENT_USER.email&&ADMIN_EMAILS.indexOf(CURRENT_USER.email.toLowerCase())>=0);}
@@ -2156,8 +2157,8 @@ function stockPanelHTML(id,o){
   var L=LISTINGS[id],box='<div style="background:#f6f1fa;border:1.5px solid #cdb6e0;border-radius:3px;padding:10px 12px;margin-bottom:10px;font-size:13px">';
   if(L)return box+'<div style="font-weight:700">&#127991; Listed on the website at '+(L.price?'$'+escHtml(String(L.price)):'Call for price')+'</div>'
     +'<div style="color:var(--muted);margin:2px 0 8px">Shows under Used equipment for '+escHtml(L.store==='harrison'?'Harrison':'Yellville')+'.</div>'
-    +'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" onclick="openListing(\''+id+'\')">Edit listing</button><button class="btn sm primary" onclick="unlist(\''+id+'\',true)">Sold</button><button class="btn sm outline" onclick="unlist(\''+id+'\',false)">Take down</button></div></div>';
-  if(o.status==='Ready')return box+'<div style="font-weight:700;margin-bottom:6px">&#127991; Shop-owned unit, repaired and ready</div><button class="btn sm primary" onclick="openListing(\''+id+'\')">Post to website</button></div>';
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" onclick="leaveDet(function(){openListing(\''+id+'\');},true)">Edit listing</button><button class="btn sm primary" onclick="unlist(\''+id+'\',true)">Sold</button><button class="btn sm outline" onclick="unlist(\''+id+'\',false)">Take down</button></div></div>';
+  if(o.status==='Ready')return box+'<div style="font-weight:700;margin-bottom:6px">&#127991; Shop-owned unit, repaired and ready</div><button class="btn sm primary" onclick="leaveDet(function(){openListing(\''+id+'\');},true)">Post to website</button></div>';
   return box+'<b>&#127991; Shop-owned unit.</b> <span style="color:var(--muted)">When the repair is done and it&rsquo;s marked Ready, a Post to website button shows up here.</span></div>';
 }
 function openListing(id){
@@ -2629,7 +2630,7 @@ function openAddEquip(cid,idx){
   document.getElementById('eq-modal').classList.add('open');
 }
 document.getElementById('eq-warranty-len').addEventListener('change',function(){var v=this.value,d=document.getElementById('eq-date').value||today();if(v&&v!=='custom'&&v!==''){var exp=new Date(d);exp.setDate(exp.getDate()+parseInt(v));document.getElementById('eq-warranty-exp').value=exp.toISOString().slice(0,10);}else if(v==='custom')document.getElementById('eq-warranty-exp').value='';});
-function saveEquip(){var eq={type:document.getElementById('eq-type').value,brand:document.getElementById('eq-brand').value,year:document.getElementById('eq-year').value,product:document.getElementById('eq-product').value,model:document.getElementById('eq-model').value,serial:document.getElementById('eq-serial').value,engine:document.getElementById('eq-engine').value,date:document.getElementById('eq-date').value,rectype:document.getElementById('eq-rectype').value,warrantyLen:document.getElementById('eq-warranty-len').value,warrantyExp:document.getElementById('eq-warranty-exp').value,warrantyNotes:document.getElementById('eq-warranty-notes').value,notes:document.getElementById('eq-notes').value};var arr=custEquip(editEqCid).slice();if(editEqIdx!==null){arr[editEqIdx]=eq;}else{arr.push(eq);}writeEquipment(editEqCid,arr);closeM('eq-modal');openCustDet(editEqCid);}
+function saveEquip(){var eq={type:document.getElementById('eq-type').value,brand:document.getElementById('eq-brand').value,year:document.getElementById('eq-year').value,product:document.getElementById('eq-product').value,model:document.getElementById('eq-model').value,serial:document.getElementById('eq-serial').value,engine:document.getElementById('eq-engine').value,date:document.getElementById('eq-date').value,rectype:document.getElementById('eq-rectype').value,warrantyLen:document.getElementById('eq-warranty-len').value,warrantyExp:document.getElementById('eq-warranty-exp').value,warrantyNotes:document.getElementById('eq-warranty-notes').value,notes:document.getElementById('eq-notes').value};var arr=custEquip(editEqCid).slice();if(editEqIdx!==null){if(arr[editEqIdx]&&arr[editEqIdx].src)eq.src=arr[editEqIdx].src;arr[editEqIdx]=eq;}else{arr.push(eq);}writeEquipment(editEqCid,arr);closeM('eq-modal');openCustDet(editEqCid);}
 
 // ── Rental fleet (Phase 1: inventory + per-unit calendar; reservations/bookings come in Phase 2) ──
 function writeRentalUnit(u){if(DB){DB.ref('rental_units/'+u.id).set(u);}else{RENTAL_UNITS[u.id]=u;renderRentalFleet();}}
@@ -3097,7 +3098,8 @@ function iqDetailHtml(o){
 }
 
 function openDet(id){
-  var o=ORDERS[id];if(!o)return;var c=CUSTS[o.custId]||{};
+  var o=ORDERS[id];if(!o)return;var typed=detNote(),keepNote=(typed&&typed.id==='ql-gen-note-'+id)?typed.value:'';   // a half-typed note survives a redraw
+  var c=CUSTS[o.custId]||{};
   var prows=(o.parts||[]).map(function(p,pi){return '<tr><td style="padding:5px 8px;border-bottom:1px solid var(--off);font-family:monospace;font-size:11px;color:var(--gray2)">'+escHtml(p.pn||'')+'</td><td style="padding:5px 8px;border-bottom:1px solid var(--off)">'+escHtml(p.desc)+'</td><td style="padding:5px 8px;border-bottom:1px solid var(--off);text-align:center">'+p.qty+'</td><td style="padding:5px 8px;border-bottom:1px solid var(--off);color:var(--gray2)">'+escHtml(p.note||'')+'</td><td style="padding:3px 4px;border-bottom:1px solid var(--off)"><button onclick="deletePart(\''+id+'\','+pi+')" style="background:none;border:none;cursor:pointer;color:var(--red);font-size:13px;padding:2px 5px;font-weight:700">&#x2715;</button></td></tr>';}).join('');
   var stats=STATUS_LIST;
   var sbtns=stats.map(function(s){var isW=s==='Waiting on Parts';return '<button class="sbtn'+(isW?' waiting-btn':'')+(o.status===s?' active':'')+'" onclick="quickStatus(\''+id+'\',\''+s+'\')">'+s+'</button>';}).join('');
@@ -3152,8 +3154,9 @@ function openDet(id){
     +'<div class="att-btns"><div class="upload-zone" onclick="document.getElementById(\'att-cam-'+id+'\').click()">&#128247; Take photo</div><div class="upload-zone" onclick="document.getElementById(\'att-file-'+id+'\').click()">&#128206; Choose photos or files</div></div>'
     +'<input type="file" id="att-cam-'+id+'" accept="image/*" capture="environment" style="display:none" onchange="handleAttach(\''+id+'\',this)">'
     +'<input type="file" id="att-file-'+id+'" accept="image/*,application/pdf" multiple style="display:none" onchange="handleAttach(\''+id+'\',this)">'
-    +'<div style="padding:8px 0 4px;font-size:15px;display:flex;gap:8px;flex-wrap:wrap">'+(o.paid?'<span class="b-paid">Paid in Full</span>':o.deposit?'<span class="b-deposit">Deposit Taken</span>':'<span style="color:var(--muted)">No payment recorded</span>')+'</div>'+'<div class="mfoot"><button class="btn" onclick="closeM(\'det-modal\')">Close</button><button class="btn" onclick="openEditWO(\''+id+'\')">Edit</button>'+(c.phone?'<button class="btn success" style="padding:6px 12px" onclick="textCustomer(\''+id+'\')">📱 Text Customer</button>':'')+'<button class="btn success" onclick="printWO(\''+id+'\')">Print Work Order</button><button class="btn" onclick="downloadInvoice(\''+id+'\')">&#x2B07; Download Invoice</button></div>';
-  document.getElementById('det-modal').classList.add('open');
+    +'<div style="padding:8px 0 4px;font-size:15px;display:flex;gap:8px;flex-wrap:wrap">'+(o.paid?'<span class="b-paid">Paid in Full</span>':o.deposit?'<span class="b-deposit">Deposit Taken</span>':'<span style="color:var(--muted)">No payment recorded</span>')+'</div>'+'<div class="mfoot"><button class="btn" onclick="askClose(\'det-modal\')">Close</button><button class="btn" onclick="leaveDet(function(){openEditWO(\''+id+'\');},true)">Edit</button>'+(c.phone?'<button class="btn success" style="padding:6px 12px" onclick="textCustomer(\''+id+'\')">📱 Text Customer</button>':'')+'<button class="btn success" onclick="printWO(\''+id+'\')">Print Work Order</button><button class="btn" onclick="downloadInvoice(\''+id+'\')">&#x2B07; Download Invoice</button></div>';
+  if(keepNote)document.getElementById('ql-gen-note-'+id).value=keepNote;
+  detShow('job:'+id);
   loadSignatures(id,function(){var el=document.getElementById('sig-section-'+id);if(el)el.innerHTML=sigSectionHtml(id);});
 }
 
@@ -3191,7 +3194,7 @@ function uploadAtts(woid,files,stage,onEach,onDone){
     var base={name:file.name,ts:day,at:Date.now(),by:by,stage:stage||'',type:pdf?'pdf':'image'};
     var path='attachments/'+woid+'/'+Date.now()+'_'+n+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
     function put(blob,meta){
-      if(STORAGE){var ref=STORAGE.ref(path);ref.put(blob,meta).then(function(){return ref.getDownloadURL();}).then(function(url){attAppend(woid,Object.assign({url:url,path:path},base));finish(file.name,true);}).catch(function(err){console.warn('Upload failed',file.name,err);finish(file.name,false);});}
+      if(STORAGE){var ref=STORAGE.ref(path);trackSave(ref.put(blob,meta).then(function(){return ref.getDownloadURL();}),'Photo or file',true).then(function(url){attAppend(woid,Object.assign({url:url,path:path},base));finish(file.name,true);}).catch(function(err){console.warn('Upload failed',file.name,err);finish(file.name,false);});}
       else if(pdf){finish(file.name,false);}   // offline mode can't hold PDFs
       else{attShrink(file,function(b,cv){if(!cv){finish(file.name,false);return;}attAppend(woid,Object.assign({data:cv.toDataURL('image/jpeg',0.75)},base));finish(file.name,true);});}
     }
@@ -3248,7 +3251,7 @@ function openCustDet(id){
     return '<div class="equip-card"><div class="eq-badge"><span class="badge '+badgeCls+'">'+badgeLbl+'</span>'+(ws?'<span class="badge '+ws.cls+'">'+ws.label+'</span>':'')+'</div><div class="eq-brand">'+escHtml(e.brand||'')+' '+(e.type||'')+'</div><div class="eq-detail">'+[e.year?'Year: '+escHtml(e.year):'',e.product?'Product: '+escHtml(e.product):'',e.model?'Model: '+escHtml(e.model):'',e.serial?'SN: '+escHtml(e.serial):'',e.engine?'Engine: '+escHtml(e.engine):''].filter(Boolean).join(' &middot; ')+'</div>'+(e.date?'<div class="eq-detail">'+datePrefix+e.date+(e.warrantyExp?' &middot; Warranty exp: '+e.warrantyExp:'')+'</div>':'')+(e.warrantyNotes?'<div class="eq-detail">'+escHtml(e.warrantyNotes)+'</div>':'')+(e.notes?'<div class="eq-detail" style="font-style:italic;margin-top:3px">'+escHtml(e.notes)+'</div>':'')+'<div class="eq-actions"><button class="btn sm" onclick="openAddEquip(\''+id+'\','+i+')">Edit</button><button class="btn sm primary" onclick="newWOForCustEquip(\''+id+'\','+i+')">+ Work Order</button></div></div>';
   }).join(''):'<div class="empty" style="padding:12px 0">No equipment on record.</div>';
   document.getElementById('det-body').innerHTML='<div style="font-size:17px;font-weight:800;margin-bottom:4px">'+escHtml(c.first)+' '+escHtml(c.last)+'</div>'+(c.phone?'<div style="font-size:13px;color:var(--muted)">'+escHtml(c.phone)+'</div>':'')+(c.email?'<div style="font-size:13px;color:var(--muted)">'+escHtml(c.email)+'</div>':'')+(c.addr?'<div style="font-size:13px;color:var(--muted)">'+escHtml(c.addr)+'</div>':'')+(c.notes?'<div style="font-size:12px;margin-top:8px;padding:8px;background:var(--off);border-radius:3px">'+escHtml(c.notes)+'</div>':'')+'<div class="sect-lbl">Equipment on File ('+eq.length+')</div>'+eqHtml+'<button class="btn outline sm" onclick="openAddEquip(\''+id+'\')" style="margin-bottom:4px">+ Log Equipment / New Sale</button><div class="sect-lbl">Work Order History ('+wos.length+')</div>'+(wos.length?wos.map(function(o){return woRow(o,c);}).join(''):'<div class="empty" style="padding:12px 0">No orders yet.</div>')+'<div class="mfoot"><button class="btn" onclick="closeM(\'det-modal\')">Close</button><button class="btn" onclick="editCust(\''+id+'\')">Edit Customer</button><button class="btn primary" onclick="closeM(\'det-modal\');openNewWO();setTimeout(function(){setCustById(\''+id+'\');},100)">+ New Order</button></div>';
-  document.getElementById('det-modal').classList.add('open');
+  detShow('cust:'+id);
 }
 function editCust(id){var c=CUSTS[id];if(!c)return;editCid=id;document.getElementById('cust-mtitle').textContent='Edit Customer';document.getElementById('c-first').value=c.first||'';document.getElementById('c-last').value=c.last||'';document.getElementById('c-phone').value=c.phone||'';document.getElementById('c-email').value=c.email||'';document.getElementById('c-addr').value=c.addr||'';document.getElementById('c-notes').value=c.notes||'';closeM('det-modal');document.getElementById('cust-modal').classList.add('open');}
 
@@ -3563,7 +3566,177 @@ function dangerConfirm(title,msg,okLabel,fn){
   document.addEventListener('keydown',onKey,true);
   cancel.focus();
 }
-document.querySelectorAll('.modal-bg').forEach(function(el){el.addEventListener('click',function(e){if(e.target===el)el.classList.remove('open');});});
+document.querySelectorAll('.modal-bg').forEach(function(el){el.addEventListener('click',function(e){if(e.target===el)askClose(el.id);});});
+// ── "Didn't save" warning ────────────────────────────────────────────────
+// Every write goes through the Firebase Reference, so watching set/update/remove/transaction there covers the whole app.
+// Slow or offline save: yellow bar. Refused save: red bar until tapped. Normal saves show nothing.
+var SAVES={pending:{},n:0,failed:[],slow:false,okTimer:null,leaveOk:false},SAVE_SLOW_MS=4000;
+// Housekeeping the app does by itself (customer status mirror, counters). Not something a person typed, so no bar.
+function saveIsBackground(path){return /^(public_status|public_lookup|public_config)(\/|$)|^orders\/[^\/]+\/pubKey$|^settings\/(woCounter|lastBackup)$/.test(path);}
+function saveLabel(path,val){
+  var p=path.split('/'),v=(val&&typeof val==='object')?val:{};
+  function wo(id,rec){var o=ORDERS[id]||{},n=(rec&&rec.woNum)||o.woNum;return n?'Work order '+n:'A work order';}
+  function who(id,rec){var c=(rec&&(rec.first||rec.last))?rec:(CUSTS[id]||{}),n=((c.first||'')+' '+(c.last||'')).trim();return n;}
+  function unit(id,rec){var u=(rec&&rec.sku)?rec:(RENTAL_UNITS[id]||{});return u.sku?'Rental unit '+u.sku:'A rental unit';}
+  switch(p[0]){
+    case 'orders':return wo(p[1],p.length===2?v:null);
+    case 'customers':return who(p[1],v)?'Customer '+who(p[1],v):'A customer';
+    case 'equipment':return who(p[1])?'Machines for '+who(p[1]):'A customer’s machines';
+    case 'partorders':var l=v.desc;if(!l)(PARTORDERS[p[1]]||[]).some(function(x){if(x._key===p[2]){l=x.desc;return true;}return false;});return l?'Part to order: '+l:'Parts to Order';
+    case 'signatures':return 'Signature on '+wo(p[1]).replace(/^(A w|W)ork/,function(m){return m==='Work'?'work':'a work';});
+    case 'contactlogs':return 'Customer contact on '+wo(p[1]).replace(/^(A w|W)ork/,function(m){return m==='Work'?'work':'a work';});
+    case 'attachments':return 'Photos on '+wo(p[1]).replace(/^(A w|W)ork/,function(m){return m==='Work'?'work':'a work';});
+    case 'rental_units':return unit(p[1],v);
+    case 'rental_bookings':var b=RENTAL_BOOKINGS[p[1]]||v;return 'Rental booking'+(b.unitId&&RENTAL_UNITS[b.unitId]?' for '+(RENTAL_UNITS[b.unitId].sku||'a unit'):'');
+    case 'rental_waitlist':return 'Rental waitlist';
+    case 'web_requests':return 'A web request';
+    case 'public_listings':return 'A website listing';
+    case 'techs':return 'Technician list';
+    case 'vendors':return 'Vendor list';
+    case 'settings':case 'svcIntervals':case 'staff_locations':return 'Settings';
+  }
+  return 'A change';
+}
+function trackSave(promise,label,quietFail){
+  if(!promise||typeof promise.then!=='function')return promise;
+  var id=++SAVES.n;SAVES.pending[id]=label;
+  var t=setTimeout(function(){SAVES.slow=true;renderSaveBars();},SAVE_SLOW_MS);
+  function done(){clearTimeout(t);delete SAVES.pending[id];
+    if(SAVES.slow&&!savesPending()){SAVES.slow=false;if(!SAVES.failed.length)showAllSaved();}
+    renderSaveBars();}
+  promise.then(done,function(e){
+    console.warn('Save failed:',label,e);
+    if(!quietFail&&SAVES.failed.indexOf(label)<0)SAVES.failed.push(label);
+    done();});
+  return promise;
+}
+function savesPending(){return Object.keys(SAVES.pending).length;}
+function watchSaves(db){
+  var proto=Object.getPrototypeOf(db.ref());if(proto._watched)return;proto._watched=true;
+  function pathOf(ref){try{return decodeURIComponent(ref.toString().replace(/^https?:\/\/[^\/]+\/?/,'').replace(/\?.*$/,''));}catch(e){return '';}}
+  ['set','update','remove','transaction'].forEach(function(m){
+    var orig=proto[m];
+    proto[m]=function(val){
+      var path=pathOf(this),keys=(m==='update'&&!path&&val)?Object.keys(val):null;
+      var skip=keys?keys.every(saveIsBackground):saveIsBackground(path);
+      var label='';if(!skip){try{label=keys?saveLabel(keys.filter(function(k){return !saveIsBackground(k);})[0]||'',null):saveLabel(path,m==='set'?val:null);}catch(e){label='A change';}}
+      var r=orig.apply(this,arguments);
+      return skip?r:trackSave(r,label);
+    };
+  });
+}
+function saveBar(id,css){
+  var b=document.getElementById(id);
+  if(!b){b=document.createElement('div');b.id=id;b.className='save-bar';
+    b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:7000;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;font:700 16px/1.35 Barlow,sans-serif;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.35);'+css;
+    document.body.appendChild(b);}
+  return b;
+}
+function dropBar(id){var b=document.getElementById(id);if(b)b.remove();}
+function showAllSaved(){
+  var b=saveBar('save-ok','background:#2d7d1e;color:#fff;pointer-events:none');b.setAttribute('role','status');b.textContent='✓ All saved.';
+  clearTimeout(SAVES.okTimer);SAVES.okTimer=setTimeout(function(){dropBar('save-ok');},3000);
+}
+function renderSaveBars(){
+  if(SAVES.failed.length){
+    dropBar('save-wait');dropBar('save-ok');
+    var f=saveBar('save-fail','background:#CC0000;color:#fff');f.setAttribute('role','alert');f.textContent='';
+    var t=document.createElement('div'),shown=SAVES.failed.slice(0,4),more=SAVES.failed.length-shown.length;
+    t.textContent='This did NOT save: '+shown.join(', ')+(more?', and '+more+' more':'')+'. Check it and enter it again.';
+    var b=document.createElement('button');b.type='button';b.textContent='OK, got it';
+    b.style.cssText='margin-top:8px;padding:10px 22px;font:700 15px Barlow,sans-serif;border:none;border-radius:4px;background:#fff;color:#CC0000;cursor:pointer';
+    b.onclick=function(){SAVES.failed=[];dropBar('save-fail');renderSaveBars();};
+    f.appendChild(t);f.appendChild(b);return;
+  }
+  if(SAVES.slow&&savesPending()){
+    dropBar('save-ok');
+    var w=saveBar('save-wait','background:#FFD54A;color:#1a1a1a;pointer-events:none');w.setAttribute('role','status');
+    var labels=Object.keys(SAVES.pending).map(function(k){return SAVES.pending[k];}).filter(function(l,i,a){return a.indexOf(l)===i;});
+    w.textContent='Not saved yet: '+labels[0]+(labels.length>1?' and '+(labels.length-1)+' more':'')+'. Keep this open until it says saved.';
+  }else dropBar('save-wait');
+}
+// ── "Save before you leave?" on every card with a form ───────────────────
+// Cancel and the gray area go through askClose(). It only asks when something was really changed.
+// "Save and exit" presses the card's own Save, so missing-info checks still apply and the card stays open if they fail.
+var CARD_SAVE={'wo-modal':function(){saveWO();},'cust-modal':function(){saveCust();},'eq-modal':function(){saveEquip();},
+  'rental-unit-modal':function(){saveRentalUnit();},'rental-inspect-modal':function(){saveRentalInspection();},'rsv-modal':function(){attemptReservation();},
+  'contact-modal':function(){saveContactLog();},'sig-modal':function(){saveSig();},'part-order-modal':function(){savePartOrder();}};
+var CARD_BASE={},CARD_TOUCHED={};
+function cardState(id){
+  var out=[];
+  document.querySelectorAll('#'+id+' input,#'+id+' select,#'+id+' textarea').forEach(function(e){
+    if(e.type==='file'||e.id==='m-cust-search'||e.id==='rsv-cust-search'||e.closest('#pt-body'))return;
+    if(e.closest('#iq-panel')){if(e.value.trim())out.push('iq='+e.value);return;}
+    out.push(e.id+'='+(e.type==='checkbox'?e.checked:e.value));
+  });
+  if(id==='wo-modal'){
+    document.querySelectorAll('#pt-body tr').forEach(function(r){var i=r.querySelectorAll('input');   // an empty added line is not a change
+      if((i[0]&&i[0].value.trim())||(i[2]&&i[2].value.trim()))out.push([i[0].value,i[1].value,i[2]?i[2].value:''].join('|'));});
+    out.push('files='+FORM_ATTS.length,'iqlog='+JSON.stringify(IQ.log.length?IQ.log:''),'iqpick='+IQ.multi.join('|'));
+  }
+  if(id==='sig-modal')out.push('ink='+_sigHasInk);
+  if(id==='rental-inspect-modal')out.push('ink='+_rsigHasInk);
+  return out.join('\n');
+}
+function cardDirty(id){return !!(CARD_SAVE[id]&&CARD_TOUCHED[id]&&document.getElementById(id).classList.contains('open')&&cardState(id)!==CARD_BASE[id]);}
+Object.keys(CARD_SAVE).forEach(function(id){
+  var el=document.getElementById(id),was=false;
+  new MutationObserver(function(){var on=el.classList.contains('open');if(on&&!was){CARD_TOUCHED[id]=false;CARD_BASE[id]=cardState(id);}was=on;}).observe(el,{attributes:true,attributeFilter:['class']});
+  // Some cards get filled in a moment after opening, so the starting point is taken at the person's first tap, key or autofill.
+  function first(){if(!CARD_TOUCHED[id]){CARD_BASE[id]=cardState(id);CARD_TOUCHED[id]=true;}}
+  ['pointerdown','keydown','focusin','beforeinput'].forEach(function(ev){el.addEventListener(ev,first,true);});
+});
+function askClose(id){
+  if(id==='det-modal'){leaveDet(function(){closeM(id);});return;}
+  if(id==='wo-modal'&&_woSaving)return;   // already saving: it closes by itself in a moment
+  if(!cardDirty(id)){closeM(id);return;}
+  askSaveBox(function(){CARD_SAVE[id]();},function(){closeM(id);});
+}
+function askSaveBox(onSave,onDrop,words){
+  words=words||{};
+  var title=words.title||'You have changes that aren’t saved.';
+  if(document.getElementById('ask-save'))return;
+  var back=document.activeElement,bg=document.createElement('div');bg.id='ask-save';bg.setAttribute('role','dialog');bg.setAttribute('aria-modal','true');bg.setAttribute('aria-label',title);
+  bg.style.cssText='position:fixed;inset:0;z-index:5900;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+  var box=document.createElement('div');box.style.cssText='background:#fff;border-radius:12px;max-width:400px;width:100%;padding:24px 20px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5);font-family:Barlow,sans-serif;color:#1a1a1a';
+  var h=document.createElement('div');h.style.cssText='font-size:20px;font-weight:800;margin-bottom:18px;line-height:1.3';h.textContent=title;box.appendChild(h);
+  function btn(txt,css,fn){var b=document.createElement('button');b.type='button';b.textContent=txt;b.style.cssText='display:block;width:100%;cursor:pointer;font-family:Barlow,sans-serif;border-radius:6px;'+css;b.onclick=function(){close();fn();};box.appendChild(b);return b;}
+  function close(){document.removeEventListener('keydown',key,true);bg.remove();}
+  function keep(){try{if(back&&back.focus)back.focus({preventScroll:true});}catch(e){}}
+  function key(e){
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();keep();}
+    if(e.key==='Tab'){var b=[].slice.call(box.querySelectorAll('button')),i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?b.length-1:1))%b.length].focus();}
+  }
+  var s=btn(words.save||'Save and exit','padding:16px;font-size:18px;font-weight:800;border:none;background:#2d7d1e;color:#fff',onSave);
+  btn('Keep working','margin-top:10px;padding:14px;font-size:17px;font-weight:700;border:2px solid #999;background:#fff;color:#1a1a1a',keep);
+  btn(words.drop||'Exit without saving','margin-top:14px;padding:10px;font-size:14px;font-weight:700;border:none;background:none;color:#CC0000;text-decoration:underline',onDrop);
+  bg.onclick=function(e){if(e.target===bg){close();keep();}};
+  bg.appendChild(box);document.body.appendChild(bg);document.addEventListener('keydown',key,true);s.focus();
+}
+// Refreshing or closing the whole app: the browser shows its own "Leave site?" box (many phones skip it).
+window.addEventListener('beforeunload',function(e){
+  if(SAVES.leaveOk)return;
+  if(savesPending()||_woSaving||detNote()||Object.keys(CARD_SAVE).some(cardDirty)){e.preventDefault();e.returnValue='';}
+});
+// A note typed in the job view but not added yet. Leaving the job view (or going to Edit) asks about it too.
+var DET_KEY='';
+function detNote(){var e=document.querySelector('#det-body [id^="ql-gen-note-"]');return (e&&document.getElementById('det-modal').classList.contains('open')&&e.value.trim())?e:null;}
+function leaveDet(go,staying){
+  var n=detNote();if(!n){go();return;}
+  var id=n.id.slice('ql-gen-note-'.length);
+  askSaveBox(function(){quickAddNote(id);go();},function(){n.value='';go();},
+    {title:'You typed a note but haven’t added it.',save:staying?'Add note and continue':'Add note and exit',drop:staying?'Continue without the note':'Exit without the note'});
+}
+// The job/customer view is one card that gets refilled: start a different record at the top, keep the place on a redraw of the same one.
+function detShow(key){
+  var m=document.getElementById('det-modal'),same=m.classList.contains('open')&&DET_KEY===key;
+  DET_KEY=key;m.classList.add('open');if(!same)m.scrollTop=0;
+}
+// Every card opens at the top, not wherever the last one was left.
+document.querySelectorAll('.modal-bg').forEach(function(el){
+  var was=el.classList.contains('open');
+  new MutationObserver(function(){var on=el.classList.contains('open');if(on&&!was){el.scrollTop=0;requestAnimationFrame(function(){el.scrollTop=0;});}was=on;}).observe(el,{attributes:true,attributeFilter:['class']});
+});
 function downloadInvoice(id){
   var o=ORDERS[id];if(!o)return;
   if(!(window.jspdf&&window.jspdf.jsPDF)){alert('PDF tool is still loading — give it a second and tap Download again.');return;}
@@ -3879,7 +4052,7 @@ function quickAddNote(woid){
   if(!txt){alert('Type a note first.');return;}
   var o=ORDERS[woid];if(!o)return;
   var stamp=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-  appendOrderNote(o,stamp+': '+txt);openDet(woid);
+  inp.value='';appendOrderNote(o,stamp+': '+txt);openDet(woid);
 }
 function deletePart(woid,idx){
   var o=ORDERS[woid];if(!o)return;
