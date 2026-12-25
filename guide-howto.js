@@ -32,9 +32,10 @@ var GUIDE_HOWTO=[
 
 // ---------- Taking in a job ----------
 {g:'Taking in a job',t:'Take in a repair (new work order)',k:'intake drop off check in new job create work order wo customer brought',s:[
- 'Tap + New Work Order (red button, or + on a phone).',
+ 'Tap + New Work Order (red button, or + on a phone). The form comes in four short parts. Tap Next to move along.',
  'Customer: search their name or phone. New customer? Tap + New and add them.',
- 'Equipment: pick the type, then fill in Brand, Model Number and Serial Number. These three are required.',
+ 'Been here before? Their machines show under Equipment Record. Tap the one they brought in and it fills itself in. You can also type a serial number in the Customer box.',
+ 'New machine: pick the type, then fill in Brand, Model Number and Serial Number. These three are required.',
  'Tap ❓ Ask the intake questions and go through them with the customer (optional, but it saves the tech time).',
  'Ask: “Can we go ahead with repairs up to $___ without calling you?” Enter it in Customer Approved Repairs Up To $.',
  'Write the hang tag number on a paper tag, enter it in Hang Tag #, and hang the tag on the unit.',

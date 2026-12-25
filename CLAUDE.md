@@ -8,8 +8,8 @@ Updated 2026-12-25.
 
 **Rule:** every session that changes this repo adds a dated line here in the same push, says whether it is live or test only, and updates the sections below if they changed. This repo is public, so no customer details, passwords or private business numbers.
 
-- **2026-12-25, test only:** `test-steps.html`: new work order in four sections (Customer, Machine, Problem, Finish), with "Show it all on one page" remembered per device. Same fields and same save; editing a job still shows the whole form. Includes everything in `test-machines.html`. Also changes two Guide steps.
-- **2026-12-25, test only:** `test-machines.html`: on a new job, pick one of the customer's machines on file, or find it by serial number in the Customer box. A picked machine with no serial on file gets completed instead of saved twice. When it goes live, `index.html`, `guide-howto.js` (one step reworded) and `test.html` all need it.
+- **2026-12-25, live:** new work order in four sections (Customer, Machine, Problem, Finish). "Show it all on one page" is remembered per device; editing a job still shows the whole form. Same fields, same save.
+- **2026-12-25, live:** on a new job, pick one of the customer's machines on file, or find it by serial number in the Customer box. A picked machine with no serial on file gets completed instead of saved twice. Both upgrades are in `test.html` too, and two Guide steps were reworded.
 - **2026-12-25, test only:** look-and-feel step 1 in `test-labels.html`: Shop Load status labels fit their cards, and the small tags are easier to read. `index.html` and `test.html` don't have it yet.
 - **2026-12-25, live:** Harrison reminder and customer list fix.
 - **2026-12-25, live:** save question on every form card and on notes typed in the job view, "didn't save" warning, cards open at the top, phone layout fix. The same edits are in `test.html`.
@@ -132,7 +132,7 @@ What's in it:
 - **Pickup call list:** show each Ready job's next contact date. Cadence: day it's ready, +1 week, day 30, day 60 final notice in writing.
 - **Look-and-feel pass:** keep it separate from data changes. Goals: snappy, simple enough for an 18-year-old, easy on the eyes.
   - Michael wants it super gradual: one small step at a time, about two weeks apart, each on its own test page first. Anything that moves gets a heads-up to the crew, and the old way stays beside it for a while.
-  - Proposed order: 1 labels that fit, 2 less clutter above the jobs, 3 calmer color, 4 bigger stage buttons, 5 next call date on ready jobs, 6 "next step" button on the job card, 7 fold away rarely used sections, 8 "By stage" switch, 9 fewer tabs, 10 one question at a time at drop-off (became the four-section form in `test-steps.html`, at Michael's request). He has only approved a test page for step 1.
+  - Proposed order: 1 labels that fit, 2 less clutter above the jobs, 3 calmer color, 4 bigger stage buttons, 5 next call date on ready jobs, 6 "next step" button on the job card, 7 fold away rarely used sections, 8 "By stage" switch, 9 fewer tabs, 10 one question at a time at drop-off (done early as the four-section form, live 2026-12-25). He has only approved a test page for step 1.
   - Pictures: "Saw Shop slow refresh" artifact (https://claude.ai/artifact/8kbkvU1c1ZqaHHxCiNnaRv).
 - **Fullbay parts list** (256 parts with prices): Michael said "not now."
 - **Rundoo's future service and repair module:** maybe preload customers from it someday.

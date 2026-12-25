@@ -235,6 +235,44 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
 .board-card .bc-cust{font-size:15px;font-weight:700;margin:1px 0}
 .board-card .bc-equip{font-size:12px;color:var(--gray2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .board-card .bc-meta{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap;align-items:center}
+.eqp-h{font-size:15px;font-weight:700;margin-bottom:6px}
+#eq-pick{background:var(--off);border:1.5px solid var(--silver);border-radius:4px;padding:10px;margin-bottom:12px}
+#eq-pick input{width:100%;padding:9px 10px;border:1.5px solid var(--silver);border-radius:3px;font-size:16px;font-family:'Barlow',sans-serif;margin-bottom:8px}
+.eqp-rows{max-height:290px;overflow-y:auto}
+.eqp-row{display:block;width:100%;text-align:left;background:var(--white);color:var(--dark);border:1.5px solid var(--silver);border-radius:4px;padding:9px 12px;margin-bottom:6px;font-family:'Barlow',sans-serif;font-size:16px;overflow-wrap:anywhere}
+button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{border-color:var(--red)}
+.eqp-row.on{border-color:#2d7d1e;background:#eaf3de;margin-bottom:0}
+.eqp-row small{display:block;font-size:13px;color:var(--gray2);margin-top:2px}
+.eqp-row em{display:block;font-style:normal;font-size:13px;font-weight:700;color:var(--red);margin-top:2px}
+.eqp-f{font-size:13px;color:var(--gray2)}
+/* New work order in sections */
+#wo-steps,#ws-more,#ws-back,#ws-next{display:none}
+#wo-layout{background:none;border:0;padding:6px 0;margin:-12px 0 10px;color:var(--gray2);text-decoration:underline;font:600 14px 'Barlow',sans-serif;cursor:pointer;display:block}
+.stepped #wo-steps{display:block}.stepped #ws-more,.stepped #ws-back,.stepped #ws-next{display:inline-block}
+.stepped.st1 [data-st]:not([data-st="1"]){display:none!important}
+.stepped.st2 [data-st]:not([data-st="2"]){display:none!important}
+.stepped.st3 [data-st]:not([data-st="3"]){display:none!important}
+.stepped.st4 [data-st]:not([data-st="4"]){display:none!important}
+.stepped:not(.more2) [data-more="2"],.stepped:not(.more4) [data-more="4"]{display:none!important}
+#wo-modal>.modal.stepped{width:min(97vw,680px)}
+.stepped .wo-cols{grid-template-columns:1fr}
+.stepped .wo-cols .sect-lbl{display:none}
+.stepped .wo-col{display:flex;flex-direction:column}.stepped .ws-late{order:9}
+/* same height each step, so Next stays put */
+#wo-modal>.modal.stepped{display:flex;flex-direction:column;min-height:min(660px,calc(100vh - 40px));margin:0 auto auto}
+.stepped #ws-more,.stepped #wo-layout{align-self:flex-start}.stepped .mfoot{margin-top:auto}
+.stepped .g2,.stepped .g3,.stepped .g4{grid-template-columns:1fr 1fr}
+.stepped.st1 .g2,.stepped.st4 .wo-col .g2:first-of-type{grid-template-columns:1fr}
+.stepped .f label{font-size:13px}.stepped .f input:not([type=checkbox]),.stepped .f select,.stepped .f textarea{font-size:16px;padding:10px}
+.stepped #m-complaint{min-height:90px}
+#ws-ask{font-size:21px;font-weight:700;margin:12px 0}
+#ws-sum{font-size:15px;color:var(--gray2);font-weight:600;margin-top:10px}#ws-sum:empty{display:none}
+.ws-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ws-bar button{background:var(--white);border:1.5px solid var(--silver);border-radius:4px;padding:7px 2px;font:600 14px 'Barlow',sans-serif;color:var(--gray2);cursor:pointer;min-height:44px}
+.ws-bar i{display:block;font-style:normal;font-size:13px;font-weight:700}
+.ws-bar .done i{color:#2d7d1e}.ws-bar .on{background:var(--dark);border-color:var(--dark);color:#fff}.ws-bar .on.done i{color:#b8e68a}
+#ws-more{margin:4px 0 10px}
+@media(max-width:540px){#wo-modal>.modal.stepped{width:100vw;min-height:100vh;min-height:100dvh;margin:0}.stepped .g2,.stepped .g3,.stepped .g4{grid-template-columns:1fr}.stepped .mfoot{flex-wrap:nowrap}.stepped #ws-next,.stepped #wo-save-btn{flex:1}}
 .board-empty{font-size:13px;color:var(--muted);font-style:italic;text-align:center;padding:16px 0}
 
 /* REMINDERS */
@@ -680,9 +718,9 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
     <div class="f"><label>Customer</label>
       <div style="display:flex;gap:6px;align-items:flex-start">
         <div style="flex:1;position:relative">
-          <input type="text" id="m-cust-search" placeholder="Search by name or phone..." oninput="custSearch()" autocomplete="off"
+          <input type="text" id="m-cust-search" placeholder="Name, phone or serial #" oninput="custSearch()" autocomplete="off"
             style="width:100%;padding:9px 10px;border:1.5px solid var(--silver);border-radius:3px;font-size:16px;font-family:Barlow,sans-serif;background:var(--white);color:var(--dark)">
-          <div id="m-cust-results" style="display:none;position:absolute;left:0;right:0;top:100%;background:var(--white);border:1.5px solid var(--silver);border-top:none;border-radius:0 0 3px 3px;max-height:180px;overflow-y:auto;z-index:300;font-size:14px"></div>
+          <div id="m-cust-results" style="display:none;position:absolute;left:0;right:0;top:100%;background:var(--white);border:1.5px solid var(--silver);border-top:none;border-radius:0 0 3px 3px;max-height:320px;overflow-y:auto;z-index:300;font-size:14px"></div>
           <input type="hidden" id="m-cust">
           <div id="m-cust-selected" style="display:none;font-size:13px;color:var(--gray2);padding:4px 0;display:flex;align-items:center;gap:6px">
             <span id="m-cust-selected-label" style="font-weight:600"></span>
@@ -715,6 +753,7 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
     <div class="f"><label>Open Ticket # (POS)</label><input type="text" id="m-ticket" placeholder="POS ticket #"></div>
   </div>
   <div class="sect-lbl">Equipment Record</div>
+  <div id="eq-pick" style="display:none"></div>
   <div class="g3">
     <div class="f"><label>Equipment Type</label>
       <select id="m-etype">
@@ -2455,6 +2494,7 @@ function openGuide(at,q){var b=document.getElementById('guide-body');if(b)b.inne
 function closeGuide(){var g=document.getElementById('guide-overlay');if(g)g.style.display='none';}
 function printGuide(){var pa=document.getElementById('print-area');pa.innerHTML='<div style="font-family:Arial,sans-serif;max-width:720px;margin:0 auto;padding:22px;color:#1a1a1a">'+buildGuideHTML(true)+'</div>';pa.style.display='block';setTimeout(function(){window.print();setTimeout(function(){pa.style.display='none';},500);},150);}
 function openNewWO(){
+  PICKED_EQ=null;
   PENDING_WEBREQ=null;clearFormAtts();iqReset(null);woReqClear();document.getElementById('m-noserial').checked=false;document.getElementById('m-serial').disabled=false;
   editWOid=null;document.getElementById('wo-mtitle').textContent='New Work Order';document.getElementById('wo-del-btn').style.display='none';
   populateTechSels();
@@ -2464,16 +2504,16 @@ function openNewWO(){
   document.getElementById('m-status').value='Intake';document.getElementById('m-datein').value=today();
   document.getElementById('m-urg').checked=false;document.getElementById('m-quick').checked=false;document.getElementById('m-stock').checked=false;document.getElementById('m-auth').value='';document.getElementById('m-deposit').checked=false;document.getElementById('m-paid').checked=false;document.getElementById('m-notes-ts').textContent='';
   document.getElementById('pt-body').innerHTML='';document.getElementById('waiting-parts-row').style.display='none';
-  renderEstSuggest();
+  renderEstSuggest();woLayout(1);
   document.getElementById('wo-modal').classList.add('open');
 }
 function openEditWO(id){
-  var o=ORDERS[id];if(!o)return;editWOid=id;clearFormAtts();woReqClear();document.getElementById('m-noserial').checked=!!o.noSerial;document.getElementById('m-serial').disabled=!!o.noSerial;iqReset(o.intake&&o.intake.log?{tree:o.intake.tree,log:o.intake.log}:null);
+  var o=ORDERS[id];if(!o)return;PICKED_EQ=null;editWOid=id;clearFormAtts();woReqClear();document.getElementById('m-noserial').checked=!!o.noSerial;document.getElementById('m-serial').disabled=!!o.noSerial;iqReset(o.intake&&o.intake.log?{tree:o.intake.tree,log:o.intake.log}:null);
   _editBase=JSON.parse(JSON.stringify(o));   // snapshot of the job as it was when the form opened (to detect other people's edits)
   document.getElementById('wo-mtitle').textContent='Edit WO #'+o.woNum;document.getElementById('wo-del-btn').style.display='';
   populateTechSels();
   setCustById(o.custId||'');document.getElementById('m-tech').value=o.tech||'Unassigned';
-  document.getElementById('m-etype').value=o.equipType||'Chainsaw';document.getElementById('m-brand').value=o.brand||'';
+  setEtype(o.equipType);document.getElementById('m-brand').value=o.brand||'';
   document.getElementById('m-year').value=o.year||'';document.getElementById('m-product').value=o.product||'';document.getElementById('m-model').value=o.model||'';
   document.getElementById('m-serial').value=o.serial||'';document.getElementById('m-engine').value=o.engine||'';
   document.getElementById('m-hours').value=o.hours||'';document.getElementById('m-complaint').value=o.complaint||'';
@@ -2486,7 +2526,7 @@ function openEditWO(id){
   document.getElementById('m-location').value=o.location||'Yellville';
   document.getElementById('waiting-parts-row').style.display=o.status==='Waiting on Parts'?'block':'none';
   var pb=document.getElementById('pt-body');pb.innerHTML='';(o.parts||[]).forEach(function(p){appPR(p);});
-  closeM('det-modal');renderEstSuggest();document.getElementById('wo-modal').classList.add('open');
+  closeM('det-modal');renderEstSuggest();woLayout(1);document.getElementById('wo-modal').classList.add('open');
 }
 function quickStatus(id,s){var o=ORDERS[id];if(!o)return;setStatus(o,s);if(s!=='Waiting on Parts')o.partsWaiting='';writeOrderFields(o,['status','statusTs','partsWaiting']);openDet(id);}
 
@@ -2523,7 +2563,7 @@ function saveWO(){
   if(_woSaving)return;
   var cid=document.getElementById('m-cust').value;
   if(!cid&&document.getElementById('m-stock').checked){cid=stockCustomerId();document.getElementById('m-cust').value=cid;}
-  if(!cid){alert('Please select a customer.');return;}
+  if(!cid){if(document.querySelector('.modal.stepped'))woNeedCust();else alert('Please select a customer.');return;}
   var f=readWOForm(),stamp=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
   if(!editWOid&&!woReqCheck())return;
   if(!editWOid){
@@ -2534,7 +2574,7 @@ function saveWO(){
       var o=Object.assign({id:genId(),woNum:num,intakeBy:myDisplayName(),notesTs:f.notes?stamp:'',statusTs:Date.now()},f);
       if(IQ.result)o.intake=IQ.result;
       if(document.getElementById('m-noserial').checked)o.noSerial=true;
-      writeOrder(o);syncEquipmentFromOrder(o);markWebReqConverted(o);flushFormAtts(o.id,o.status||'Intake');closeM('wo-modal');
+      writeOrder(o);syncEquipmentFromOrder(o,PICKED_EQ);markWebReqConverted(o);flushFormAtts(o.id,o.status||'Intake');closeM('wo-modal');
     });
     return;
   }
@@ -2572,13 +2612,19 @@ function equipMatchKey(e){
   if(serial)return 'sn:'+serial;
   return 'tb:'+(e.type||'').trim().toLowerCase()+'|'+(e.brand||'').trim().toLowerCase()+'|'+(e.model||'').trim().toLowerCase();
 }
-function syncEquipmentFromOrder(o){
+function syncEquipmentFromOrder(o,pk){
   if(!o.custId)return;
   if(!o.equipType&&!o.brand&&!o.serial)return;                 // nothing identifiable to log
   var rec={type:o.equipType||'',brand:o.brand||'',year:o.year||'',product:o.product||'',model:o.model||'',serial:o.serial||'',engine:o.engine||''};
   var key=equipMatchKey(rec);
   var existing=EQUIPMENT[o.custId]||[];
-  if(existing.some(function(e){return equipMatchKey(e)===key;}))return;   // already on file — don't duplicate or overwrite
+  if(existing.some(function(e){return e&&equipMatchKey(e)===key;}))return;   // already on file — don't duplicate or overwrite
+  // Picked from their file, and the job filled in a missing serial (or other blank): complete that machine instead of adding a second one.
+  var p=pk&&pk.cid===o.custId?existing[pk.idx]:null;
+  if(p&&!p.serial&&eqSame(p,pk.rec)&&['type','brand','model','serial'].every(function(k){var a=String(p[k]||'').trim().toLowerCase();return !a||a===String(rec[k]||'').trim().toLowerCase();})){
+    var full=Object.assign({},p);Object.keys(rec).forEach(function(k){if(!full[k]&&rec[k])full[k]=rec[k];});
+    var next=existing.slice();next[pk.idx]=full;writeEquipment(o.custId,next);return;
+  }
   var eq=Object.assign({date:o.dateIn||today(),rectype:'service',warrantyLen:'',warrantyExp:'',warrantyNotes:'',notes:''},rec);
   writeEquipment(o.custId,existing.concat([eq]));
 }
@@ -2988,8 +3034,7 @@ function deleteContactLog(woid,idx){dangerConfirm('Delete contact log?','Delete 
 
 function newWOForCustEquip(cid,eqIdx){
   var eq=custEquip(cid)[eqIdx];openNewWO();
-  setTimeout(function(){setCustById(cid);},50);
-  if(eq){document.getElementById('m-etype').value=eq.type||'Chainsaw';document.getElementById('m-brand').value=eq.brand||'';document.getElementById('m-year').value=eq.year||'';document.getElementById('m-product').value=eq.product||'';document.getElementById('m-model').value=eq.model||'';document.getElementById('m-serial').value=eq.serial||'';document.getElementById('m-engine').value=eq.engine||'';}
+  if(eq&&CUSTS[cid]){custSelect(cid);pickEq(cid,eqIdx);woStep(2);}else setTimeout(function(){setCustById(cid);},50);
   closeM('det-modal');
 }
 
@@ -3011,6 +3056,7 @@ function woReqCheck(){
   var m=document.getElementById('wo-req-msg');
   m.textContent='Add the '+(names.length>1?names.slice(0,-1).join(', ')+' and '+names.slice(-1):names[0])+' to save.'+(miss.some(function(f){return f[0]==='m-serial';})?' No plate or can’t read it? Check the box under Serial Number.':'')+' Quick jobs don’t need these.';
   m.style.display='block';
+  if(WO_STEP!==2&&document.querySelector('.modal.stepped')){var t=m.textContent;woStep(2);m.textContent=t;m.style.display='block';miss.forEach(function(f){document.getElementById(f[0]).classList.add('req-miss');});}
   var first=document.getElementById(miss[0][0]);first.scrollIntoView({block:'center'});first.focus();
   return false;
 }
@@ -3454,6 +3500,80 @@ function saveFB(){var raw=document.getElementById('fb-cfg').value.trim();if(!raw
 function saveFBNow(raw){try{var cl=raw.replace(/(\w+)\s*:/g,'"$1":').replace(/'/g,'"');if(cl.indexOf('{')!==0)cl=cl.substring(cl.indexOf('{'));JSON.parse(cl);}catch(e){document.getElementById('fb-msg').textContent='Could not parse config.';return;}localStorage.setItem('fb_config_raw',raw);document.getElementById('fb-msg').style.color='#1a5c0a';document.getElementById('fb-msg').textContent='Saved — reload to connect.';}
 function clearFBAndReload(){dangerConfirm('Reset database connection?','Clear any saved database config on this device and reload the app?','Yes, clear and reload',function(){localStorage.removeItem('fb_config_raw');location.reload();});}
 function closeM(id){document.getElementById(id).classList.remove('open');}
+// ── Equipment on file: pick a machine the customer already has instead of retyping it (new jobs only). ──
+var EQ_FIELDS=[['m-brand','brand'],['m-year','year'],['m-product','product'],['m-model','model'],['m-serial','serial'],['m-engine','engine']];
+var PICKED_EQ=null;   // {cid,idx,rec}: the machine on file this job is for
+function setEtype(t){   // a type that isn't in the list (older records) is added to it, so it is never lost
+  var s=document.getElementById('m-etype');t=t||'Chainsaw';
+  if(![].some.call(s.options,function(o){return o.value===t;}))s.add(new Option(t,t));
+  s.value=t;
+}
+function eqClearFields(){EQ_FIELDS.forEach(function(f){document.getElementById(f[0]).value='';});document.getElementById('m-hours').value='';setEtype('');document.getElementById('m-noserial').checked=false;document.getElementById('m-serial').disabled=false;}
+function eqWords(e){return [e.brand,e.model].filter(Boolean).join(' ')||e.type||'Machine';}
+function eqSame(a,b){return equipMatchKey(a)===equipMatchKey(b);}
+function eqJobs(cid,e){
+  var js=orderArr().filter(function(o){return o.custId===cid&&eqSame({type:o.equipType,brand:o.brand,model:o.model,serial:o.serial},e);});
+  js.sort(function(a,b){return (b.dateIn||'').localeCompare(a.dateIn||'');});
+  return {open:js.filter(function(o){return o.status!=='Picked Up';})[0]||null,last:js[0]||null,n:js.length};
+}
+function renderEqPick(cid){
+  var box=document.getElementById('eq-pick');if(!box)return;
+  var list=(!cid||editWOid)?[]:custEquip(cid).map(function(e,i){return e&&(e.brand||e.model||e.serial||e.type)?{e:e,i:i,j:eqJobs(cid,e)}:null;}).filter(Boolean);
+  box.innerHTML='';box.style.display=list.length?'block':'none';if(!list.length)return;
+  list.sort(function(a,b){var d=function(x){return (x.j.last&&x.j.last.dateIn)||x.e.date||'';};return d(b).localeCompare(d(a));});
+  var h=document.createElement('div');h.className='eqp-h';h.textContent=PICKED_EQ?'Working on this machine':'Already on file. Tap the one they brought in.';box.appendChild(h);
+  if(PICKED_EQ){
+    var cur=list.filter(function(x){return x.i===PICKED_EQ.idx;})[0]||{e:PICKED_EQ.rec,i:PICKED_EQ.idx,j:eqJobs(cid,PICKED_EQ.rec)};
+    box.appendChild(eqRow(cur,true));
+    var u=document.createElement('button');u.type='button';u.className='btn sm';u.style.marginTop='8px';u.textContent='Not this one';
+    u.onclick=function(){PICKED_EQ=null;eqClearFields();renderEqPick(cid);woStepDraw();};box.appendChild(u);return;
+  }
+  var rows=document.createElement('div'),q=null;rows.className='eqp-rows';
+  function draw(){
+    var ws=(q?q.value:'').toLowerCase().split(/\s+/).filter(Boolean),n=0;rows.innerHTML='';
+    list.forEach(function(x){if(eqHit(x.e,ws)){rows.appendChild(eqRow(x,false,function(){pickEq(cid,x.i,x.e);}));n++;}});
+    if(!n)rows.innerHTML='<div style="padding:8px 2px;font-size:14px;color:var(--gray2)">None of their machines match. Fill it in below.</div>';
+  }
+  if(list.length>4){q=document.createElement('input');q.type='search';q.id='m-eq-search';q.autocomplete='off';q.placeholder='Search their '+list.length+' machines';q.setAttribute('aria-label','Search their machines');q.oninput=draw;box.appendChild(q);}
+  box.appendChild(rows);draw();
+  var f=document.createElement('div');f.className='eqp-f';f.textContent='Something else? Fill it in below and it gets saved to their file.';box.appendChild(f);
+}
+function eqHit(e,ws){
+  var t=[e.type,e.brand,e.year,e.model,e.product,e.serial,e.engine].join(' ').toLowerCase(),flat=t.replace(/[^a-z0-9]/g,'');
+  return ws.every(function(w){var f=w.replace(/[^a-z0-9]/g,'');return t.indexOf(w)>=0||(f&&flat.indexOf(f)>=0);});
+}
+function eqRow(x,on,go){
+  var e=x.e,b=document.createElement(go?'button':'div');if(go){b.type='button';b.onclick=go;}b.className='eqp-row'+(on?' on':'');
+  var last=x.j.last;
+  b.innerHTML='<b>'+escHtml(eqWords(e))+'</b> <span>'+escHtml(eqWords(e)===e.type?'':e.type||'')+'</span><small>'
+    +[e.serial?'SN '+escHtml(e.serial):'No serial on file',e.year?escHtml(e.year):'',last?'Last in '+escHtml(last.dateIn||'?')+(last.complaint?': '+escHtml(last.complaint.length>60?last.complaint.slice(0,60)+'…':last.complaint):''):''].filter(Boolean).join(' &middot; ')+'</small>'
+    +(x.j.open?'<em>In the shop now: WO #'+escHtml(String(x.j.open.woNum))+', '+escHtml(x.j.open.status||'Intake')+'</em>':'');
+  return b;
+}
+function pickEq(cid,idx,rec){
+  var e=custEquip(cid)[idx];
+  if(!e||(rec&&!eqSame(e,rec))){idx=-1;custEquip(cid).forEach(function(x,i){if(idx<0&&x&&rec&&eqSame(x,rec))idx=i;});e=custEquip(cid)[idx];}   // the list changed meanwhile
+  if(!e){renderEqPick(cid);return;}
+  if(PICKED_EQ)eqClearFields();
+  EQ_FIELDS.forEach(function(f){if(e[f[1]])document.getElementById(f[0]).value=e[f[1]];});   // a blank on file keeps what was already typed
+  setEtype(e.type);
+  if(e.serial){document.getElementById('m-noserial').checked=false;document.getElementById('m-serial').disabled=false;}
+  PICKED_EQ={cid:cid,idx:idx,rec:Object.assign({},e)};woReqClear();renderEqPick(cid);woStepDraw();
+}
+// The customer box also finds machines: a serial number, or words like "hatfield ferris".
+function eqFind(q){
+  var ws=q.split(/\s+/).filter(Boolean),flat=q.replace(/[^a-z0-9]/g,''),out=[];
+  if(flat.length<3||(/^\d+$/.test(flat)&&flat.length<4))return out;
+  Object.keys(EQUIPMENT).forEach(function(cid){
+    var c=CUSTS[cid];if(!c)return;var name=((c.first||'')+' '+(c.last||'')).toLowerCase();
+    custEquip(cid).forEach(function(e,i){
+      if(!e)return;
+      var mine=ws.filter(function(w){return eqHit(e,[w]);});
+      if(eqHit(e,[flat])||(mine.length&&ws.every(function(w){return mine.indexOf(w)>=0||name.indexOf(w)>=0;})))out.push({c:c,cid:cid,e:e,i:i,exact:flat===String(e.serial||'').toLowerCase().replace(/[^a-z0-9]/g,'')});
+    });
+  });
+  return out.sort(function(a,b){return b.exact-a.exact;});
+}
 function custSearch(){
   var q=(document.getElementById('m-cust-search').value||'').toLowerCase().trim();
   var res=document.getElementById('m-cust-results');
@@ -3466,7 +3586,8 @@ function custSearch(){
     if(parts.length>=2)return(fn.indexOf(parts[0])>=0&&ln.indexOf(parts[1])>=0)||(fn.indexOf(parts[1])>=0&&ln.indexOf(parts[0])>=0);
     return fn.indexOf(q)>=0||ln.indexOf(q)>=0||(c.phone||'').indexOf(q)>=0;
   }).slice(0,8);
-  if(!matches.length){res.innerHTML='<div style="padding:8px 10px;color:var(--muted);font-style:italic">No customers found</div>';res.style.display='block';return;}
+  var eqs=editWOid?[]:eqFind(q);
+  if(!matches.length&&!eqs.length){res.innerHTML='<div style="padding:8px 10px;color:var(--muted);font-style:italic">No customers or machines found</div>';res.style.display='block';return;}
   res.innerHTML='';
   matches.forEach(function(c){
     var div=document.createElement('div');
@@ -3477,24 +3598,36 @@ function custSearch(){
     div.onclick=function(){custSelect(c.id);};
     res.appendChild(div);
   });
+  if(eqs.length){
+    var h=document.createElement('div');h.style.cssText='padding:8px 12px 4px;font-size:13px;font-weight:700;color:var(--gray2)';h.textContent='Machines on file'+(eqs.length>8?' (first 8 of '+eqs.length+', keep typing)':'');res.appendChild(h);
+    eqs.slice(0,8).forEach(function(x){
+      var div=document.createElement('div');div.style.cssText='padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--off)';
+      div.innerHTML='<strong>'+escHtml(eqWords(x.e))+'</strong> <span style="color:var(--gray2);font-size:13px">'+escHtml([x.e.serial?'SN '+x.e.serial:'',(x.c.first||'')+' '+(x.c.last||'')].filter(Boolean).join(' \u00b7 '))+'</span>';
+      div.onmouseover=function(){this.style.background='var(--off)';};div.onmouseout=function(){this.style.background='';};
+      div.onclick=function(){custSelect(x.cid);pickEq(x.cid,x.i,x.e);};
+      res.appendChild(div);
+    });
+  }
   res.style.display='block';
 }
 function custSelect(cid){
   var c=CUSTS[cid];if(!c)return;
+  if(PICKED_EQ&&PICKED_EQ.cid!==cid){PICKED_EQ=null;eqClearFields();}   // that machine belongs to someone else
   document.getElementById('m-cust').value=cid;
   document.getElementById('m-cust-search').value='';
   document.getElementById('m-cust-results').style.display='none';
   document.getElementById('m-cust-selected-label').textContent=c.first+' '+c.last+(c.phone?' — '+c.phone:'');
   document.getElementById('m-cust-selected').style.display='flex';
-  renderRepeatIntel(cid);
+  renderRepeatIntel(cid);renderEqPick(cid);woReqClear();woStepDraw();
 }
 function custClear(){
+  if(PICKED_EQ){PICKED_EQ=null;eqClearFields();}
   document.getElementById('m-cust').value='';
   document.getElementById('m-cust-search').value='';
   document.getElementById('m-cust-results').style.display='none';
   document.getElementById('m-cust-selected').style.display='none';
   document.getElementById('m-cust-selected-label').textContent='';
-  renderRepeatIntel('');
+  renderRepeatIntel('');renderEqPick('');woStepDraw();
 }
 // ── Repeat-repair intelligence: flash a customer's history at intake ──────
 function computeRepeatIntel(custId){
@@ -3658,6 +3791,71 @@ function renderSaveBars(){
     w.textContent='Not saved yet: '+labels[0]+(labels.length>1?' and '+(labels.length-1)+' more':'')+'. Keep this open until it says saved.';
   }else dropBar('save-wait');
 }
+// ── New work order in four short sections. Same boxes, same save; this only decides which ones show.
+// Editing a job always shows the whole form. "Show it all on one page" is remembered on that device.
+var WO_AT=0,WO_STEP=1,WO_STEPS=['Customer','Machine','Problem','Finish'],WO_ASK=['Who is it for?','What did they bring in?','What’s wrong with it?','Last details'];
+(function(){
+  var f=function(id){return document.getElementById(id).closest('.f');},lab=function(id){return document.getElementById(id).closest('label');},el=function(id){return document.getElementById(id);};
+  var tag=function(st,list,more){list.forEach(function(e){e.setAttribute('data-st',st);if(more)e.setAttribute('data-more',st);});};
+  var m=document.querySelector('#wo-modal>.modal'),tbl=el('pt-body').closest('table'),ph=el('m-att-thumbs');
+  tag(1,[f('m-cust-search'),lab('m-quick'),lab('m-stock')]);
+  tag(2,[el('eq-pick'),f('m-etype'),f('m-brand'),f('m-model'),el('m-serial').closest('.f')]);
+  tag(2,['m-year','m-product','m-engine','m-hours'].map(f),true);
+  tag(3,[f('m-auth'),el('iq-start').closest('.iq-launch'),el('iq-panel'),f('m-complaint'),ph.previousElementSibling.previousElementSibling,ph.previousElementSibling,ph,ph.nextElementSibling]);
+  tag(4,[f('m-tech'),lab('m-urg'),f('m-location'),f('m-tag'),f('m-ticket'),f('m-estdate'),el('m-deposit').closest('.g2'),el('wo-save-btn')]);
+  tag(4,[f('m-datein'),f('m-notes'),el('waiting-parts-row'),f('m-status'),f('m-dateout'),tbl.previousElementSibling,tbl,tbl.previousElementSibling.previousElementSibling],true);
+  f('m-auth').classList.add('ws-late');
+  var head=document.createElement('div');head.id='wo-steps';
+  head.innerHTML='<div class="ws-bar">'+WO_STEPS.map(function(n,i){return '<button type="button" id="ws-'+(i+1)+'" onclick="woStep('+(i+1)+')"><i>'+(i+1)+'</i>'+n+'</button>';}).join('')+'</div><div id="ws-sum"></div><div id="ws-ask"></div>';
+  el('wo-mtitle').after(head);
+  var sw=document.createElement('button');sw.type='button';sw.id='wo-layout';sw.onclick=function(){
+    var all=m.classList.contains('stepped');try{localStorage.setItem('wo_all',all?'1':'');}catch(e){}WO_ALL=all;woLayout(WO_STEP);};
+  el('wo-mtitle').appendChild(document.createElement('span'));el('wo-mtitle').after(sw);
+  var more=document.createElement('button');more.type='button';more.id='ws-more';more.className='btn sm';more.onclick=function(){m.classList.toggle('more'+WO_STEP);woStepDraw();};
+  el('wo-req-msg').before(more);
+  var back=document.createElement('button'),next=document.createElement('button');
+  back.type=next.type='button';back.id='ws-back';next.id='ws-next';back.className='btn';next.className='btn primary';back.textContent='Back';
+  back.onclick=function(){woStep(WO_STEP-1);};next.onclick=woNext;el('wo-save-btn').before(back,next);
+  // Save lands where Next was: a double tap on Next must not save the job
+  el('wo-save-btn').parentNode.addEventListener('click',function(e){if(e.target.id==='wo-save-btn'&&Date.now()-WO_AT<600&&m.classList.contains('stepped'))e.stopPropagation(),e.preventDefault();},true);
+  m.addEventListener('input',woStepDraw);m.addEventListener('change',woStepDraw);
+})();
+var WO_ALL=false;try{WO_ALL=!!localStorage.getItem('wo_all');}catch(e){}
+function woLayout(step){   // called whenever the form opens
+  var m=document.querySelector('#wo-modal>.modal'),on=!editWOid&&!WO_ALL,sw=document.getElementById('wo-layout');
+  m.classList.toggle('stepped',on);m.classList.remove('more2','more4');
+  sw.style.display=editWOid?'none':'';sw.textContent=on?'Show it all on one page':'Show it in steps';
+  woStep(step||1);
+}
+function woStep(n){
+  var m=document.querySelector('#wo-modal>.modal');WO_STEP=Math.min(4,Math.max(1,n));WO_AT=Date.now();
+  [1,2,3,4].forEach(function(i){m.classList.toggle('st'+i,i===WO_STEP);});
+  woReqClear();woStepDraw();if(m.classList.contains('stepped'))document.getElementById('wo-modal').scrollTop=0;
+}
+function woStepMsg(t){var b=document.getElementById('wo-req-msg');b.textContent=t;b.style.display='block';b.scrollIntoView({block:'nearest'});}
+function woHasCust(){return !!document.getElementById('m-cust').value||document.getElementById('m-stock').checked;}
+function woNeedCust(){woStep(1);woStepMsg('Pick a customer first, or tap + New to add them.');}
+function woNext(){
+  if(WO_STEP===1&&!woHasCust()){woNeedCust();return;}
+  if(WO_STEP===2&&!woReqCheck())return;
+  woStep(WO_STEP+1);
+}
+function woStepDraw(){
+  var m=document.querySelector('#wo-modal>.modal');if(!m.classList.contains('stepped'))return;
+  var g=function(id){return document.getElementById(id).value.trim();},c=CUSTS[g('m-cust')],quick=document.getElementById('m-quick').checked;
+  var mach=[g('m-brand'),g('m-model')].filter(Boolean).join(' ');
+  var done=[woHasCust(),quick?!!mach:!!(g('m-brand')&&g('m-model')&&(g('m-serial')||document.getElementById('m-noserial').checked)),!!g('m-complaint'),false];
+  WO_STEPS.forEach(function(x,i){var b=document.getElementById('ws-'+(i+1));b.classList.toggle('on',i+1===WO_STEP);b.classList.toggle('done',done[i]);
+    if(i+1===WO_STEP)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.firstChild.textContent=done[i]?'✓':i+1;});
+  document.getElementById('ws-ask').textContent=WO_ASK[WO_STEP-1];
+  var who=c?((c.first||'')+' '+(c.last||'')).trim():(document.getElementById('m-stock').checked?'Shop-owned':'');
+  document.getElementById('ws-sum').textContent=WO_STEP>1?[who,WO_STEP>2?mach:''].filter(Boolean).join(' · '):'';
+  var mo=document.getElementById('ws-more'),open=m.classList.contains('more'+WO_STEP);
+  mo.style.display=WO_STEP===2||WO_STEP===4?'':'none';mo.setAttribute('aria-expanded',open);
+  mo.textContent=(open?'Hide: ':'More: ')+(WO_STEP===2?'year, product #, engine, hours':'tech notes, parts, status, dates');
+  document.getElementById('ws-back').style.display=WO_STEP>1?'':'none';
+  var nx=document.getElementById('ws-next');nx.style.display=WO_STEP<4?'':'none';nx.textContent=WO_STEP<4?'Next: '+WO_STEPS[WO_STEP]:'';
+}
 // ── "Save before you leave?" on every card with a form ───────────────────
 // Cancel and the gray area go through askClose(). It only asks when something was really changed.
 // "Save and exit" presses the card's own Save, so missing-info checks still apply and the card stays open if they fail.
@@ -3668,7 +3866,7 @@ var CARD_BASE={},CARD_TOUCHED={};
 function cardState(id){
   var out=[];
   document.querySelectorAll('#'+id+' input,#'+id+' select,#'+id+' textarea').forEach(function(e){
-    if(e.type==='file'||e.id==='m-cust-search'||e.id==='rsv-cust-search'||e.closest('#pt-body'))return;
+    if(e.type==='file'||e.id==='m-cust-search'||e.id==='m-eq-search'||e.id==='rsv-cust-search'||e.closest('#pt-body'))return;
     if(e.closest('#iq-panel')){if(e.value.trim())out.push('iq='+e.value);return;}
     out.push(e.id+'='+(e.type==='checkbox'?e.checked:e.value));
   });
