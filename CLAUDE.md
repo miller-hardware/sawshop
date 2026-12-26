@@ -10,7 +10,7 @@ Updated 2026-12-26.
 
 - **2026-12-25, live on the website:** `privacy.html` and `terms.html` in the website repo, linked from every page's footer. The printed consent box and Twilio's form point to them, so keep those addresses.
 - **2026-12-26, live:** Delivery and Notes apps retired (their pages say so; old code is in their git history, old records stay in Firebase).
-- **2026-12-26, Firebase settings:** Storage rules had expired on 2026-05-09, which blocks photo and PDF uploads. New rules were given to Michael (staff logins only, `attachments/<job>/<file>`, images and PDFs under 25 MB). Still to confirm: that he published them and a photo saves. Public sign-up is off, so new staff logins are added in the Firebase console.
+- **2026-12-26, Firebase settings:** Storage rules had expired on 2026-05-09, which blocks photo and PDF uploads. New rules were given to Michael (staff logins only, `attachments/<job>/<file>`, images and PDFs under 25 MB). Michael reported a photo saving on a test job afterward. Public sign-up is off, so new staff logins are added in the Firebase console.
 - **2026-12-26, live:** asking customers about repair texts. Nothing sends texts.
   - A question with an empty checkbox at intake, an OK-to-text line on job and customer cards, and a consent box to sign on the counter copy. Saved as `customers/<id>/textOk` `{ok, phone, at, by, ver}`. `textOk(cid)` is true only while the phone matches the number they agreed to.
   - `TEXT_PRACTICE` is false in `index.html`. Set it to true on any test page, so a practice "yes" never lands on a real customer.
