@@ -442,6 +442,16 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
 .cust-alert{background:#FAEEDA;border:1.5px solid #EF9F27;border-radius:3px;padding:6px 10px;font-size:12px;color:#633806;margin-bottom:10px;display:flex;align-items:center;gap:7px}
 
 @page{size:letter;margin:0.4in 0.45in}@media print{.app{height:0!important;overflow:hidden!important;min-height:0!important}body *{visibility:hidden}#print-area,#print-area *{visibility:visible}#print-area{position:absolute;left:0;top:0;width:100%;background:#fff}}
+
+.textok{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;font-weight:600;padding:8px 12px;margin:8px 0;border-radius:6px;background:#efece7;color:#3a3a3a;border-left:5px solid #8a8a8a}
+.textok.yes{background:#e3f4e1;color:#1a4d12;border-left-color:#1a7a1a}.textok.no{border-left-color:#1a1a1a}.textok .btn{margin-left:auto}
+#m-textok-box .textok{margin-bottom:20px}
+.textok.form{display:block;background:#fff8dc;border-left-color:#d9a400;color:#1a1a1a}
+.textok.form label{display:flex;align-items:center;gap:10px;font-size:16px;cursor:pointer;min-height:34px;text-transform:none;letter-spacing:0;color:#1a1a1a;margin:0}
+.textok.form input{width:22px;height:22px;flex:none;accent-color:#1a7a1a}.textok.form p{margin:4px 0 0;font-size:14px;font-weight:500;line-height:1.45}.textok.form small{display:block;margin-top:5px;font-size:13px}
+#text-ask{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+#text-ask>div{background:#fff;color:#1a1a1a;border-radius:10px;max-width:500px;width:100%;padding:22px;font-family:Barlow,sans-serif}
+#text-ask b{font-size:19px}#text-ask p{font-size:17px;line-height:1.5;margin:10px 0}#text-ask small{font-size:14px;color:#444}#text-ask>div>div{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:18px}
 </style>
 
 <h2 class="sr-only">Miller Hardware Saw Shop — work order system v8</h2>
@@ -795,6 +805,7 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
     </div>
     <div class="f"><label>Assigned Tech</label><select id="m-tech"><option>Unassigned</option></select></div>
   </div>
+  <div id="m-textok-box" style="display:none"></div>
   <label style="display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:12px">
     <input type="checkbox" id="m-urg" style="width:15px;height:15px;accent-color:var(--red)"> Mark as Priority / Urgent
   </label>
@@ -1597,6 +1608,8 @@ function writePublicLookup(o){var k=publicLookupKey(o);if(DB&&k&&o.pubKey!==k){i
 function maybeBackfillLookups(){if(!window._lkDone&&Object.keys(ORDERS).length&&Object.keys(CUSTS).length){window._lkDone=true;setTimeout(backfillPublicLookups,3000);}}
 function backfillPublicLookups(){if(!DB||!Object.keys(CUSTS).length)return;Object.keys(ORDERS).forEach(function(id){var o=ORDERS[id];if(o&&o.id&&o.status!=='Picked Up'&&!o.pubKey)writePublicLookup(o);});}
 function writeCust(c){if(DB){DB.ref('customers/'+c.id).set(c);}else{CUSTS[c.id]=c;saveLocal();renderCustomers();}}
+// Edit an existing customer: change only the boxes on the form, so other fields (OK to text, home store, import tag) stay.
+function updateCust(c){if(DB){DB.ref('customers/'+c.id).update(c);}else{CUSTS[c.id]=Object.assign({},CUSTS[c.id],c);saveLocal();renderCustomers();}}
 function writeTechs(){if(DB){DB.ref('techs').set(TECHS);}else{saveLocal();}}
 function writeEquipment(cid,eq){if(DB){DB.ref('equipment/'+cid).set(eq);}else{EQUIPMENT[cid]=eq;saveLocal();renderReminders();}}
 // Add one machine to a customer's file. A transaction, so machines this device hasn't loaded yet, or that someone else just added, are kept.
@@ -2002,6 +2015,8 @@ function mergeCustomers(keepId,loseId){
   var keep=CUSTS[keepId],lose=CUSTS[loseId];
   if(!keep||!lose||keepId===loseId)return;
   var merged={id:keepId,first:keep.first||lose.first||'',last:keep.last||lose.last||'',phone:keep.phone||lose.phone||'',email:keep.email||lose.email||'',addr:keep.addr||lose.addr||'',notes:[keep.notes,lose.notes].filter(Boolean).join(keep.notes&&lose.notes?'\n---\n':'')};
+  ['location','src'].forEach(function(k){if(keep[k])merged[k]=keep[k];});
+  var tx=[keep.textOk,lose.textOk].filter(function(r){return r&&r.phone===phoneDigits(merged.phone);}).sort(function(a,b){return (b.at||0)-(a.at||0);})[0];if(tx)merged.textOk=tx;   // the latest answer for that number wins
   var ordersToMove=Object.keys(ORDERS).filter(function(k){return ORDERS[k].custId===loseId;});
   var mergedEquip=(EQUIPMENT[keepId]||[]).concat(EQUIPMENT[loseId]||[]);
   var updates={};
@@ -2660,7 +2675,7 @@ function saveWO(){
       var o=Object.assign({id:genId(),woNum:num,intakeBy:myDisplayName(),notesTs:f.notes?stamp:'',statusTs:Date.now()},f,doneDate(f,f.status));
       if(IQ.result)o.intake=IQ.result;
       if(document.getElementById('m-noserial').checked)o.noSerial=true;
-      writeOrder(o);syncEquipmentFromOrder(o,PICKED_EQ);markWebReqConverted(o);flushFormAtts(o.id,o.status||'Intake');closeM('wo-modal');
+      writeOrder(o);saveTextAsk(o.custId);syncEquipmentFromOrder(o,PICKED_EQ);markWebReqConverted(o);flushFormAtts(o.id,o.status||'Intake');closeM('wo-modal');
     });
     return;
   }
@@ -2690,7 +2705,7 @@ function saveWO(){
     if(DB){DB.ref('orders/'+id).update(up);writePublicStatus(merged);}
     else{ORDERS[id]=merged;saveLocal();refreshAll();}
   }
-  syncEquipmentFromOrder(merged);flushFormAtts(id,merged.status||'Intake');_editBase=null;closeM('wo-modal');
+  saveTextAsk(merged.custId);syncEquipmentFromOrder(merged);flushFormAtts(id,merged.status||'Intake');_editBase=null;closeM('wo-modal');
 }
 // ── Every work order automatically logs its equipment on the customer's record as "Serviced by Miller Hardware" (same shape as "Log Equipment", different record type than an actual sale), deduped so repeat visits for the same unit don't pile up. ──
 function equipMatchKey(e){
@@ -2741,7 +2756,7 @@ function saveCust(){
   var c={id:editCid||genId(),first:first,last:last,phone:formatPhone(document.getElementById('c-phone').value.trim()),email:document.getElementById('c-email').value.trim(),addr:document.getElementById('c-addr').value.trim(),notes:document.getElementById('c-notes').value.trim()};
   var woOpen=document.getElementById('wo-modal').classList.contains('open');
   var isNew=!editCid;
-  writeCust(c);closeM('cust-modal');
+  if(isNew)writeCust(c);else updateCust(c);closeM('cust-modal');
   if(isNew&&woOpen){setTimeout(function(){CUSTS[c.id]=c;custSelect(c.id);},300);}
 }
 function openNewCustFromWO(){
@@ -3289,7 +3304,7 @@ function openDet(id){
     +'<div class="att-btns"><div class="upload-zone" onclick="document.getElementById(\'att-cam-'+id+'\').click()">&#128247; Take photo</div><div class="upload-zone" onclick="document.getElementById(\'att-file-'+id+'\').click()">&#128206; Choose photos or files</div></div>'
     +'<input type="file" id="att-cam-'+id+'" accept="image/*" capture="environment" style="display:none" onchange="handleAttach(\''+id+'\',this)">'
     +'<input type="file" id="att-file-'+id+'" accept="image/*,application/pdf" multiple style="display:none" onchange="handleAttach(\''+id+'\',this)">'
-    +'<div style="padding:8px 0 4px;font-size:15px;display:flex;gap:8px;flex-wrap:wrap">'+(o.paid?'<span class="b-paid">Paid in Full</span>':o.deposit?'<span class="b-deposit">Deposit Taken</span>':'<span style="color:var(--muted)">No payment recorded</span>')+'</div>'+'<div class="mfoot"><button class="btn" onclick="askClose(\'det-modal\')">Close</button><button class="btn" onclick="leaveDet(function(){openEditWO(\''+id+'\');},true)">Edit</button>'+(c.phone?'<button class="btn success" style="padding:6px 12px" onclick="textCustomer(\''+id+'\')">📱 Text Customer</button>':'')+'<button class="btn success" onclick="printWO(\''+id+'\')">Print Work Order</button><button class="btn" onclick="downloadInvoice(\''+id+'\')">&#x2B07; Download Invoice</button></div>';
+    +'<div style="padding:8px 0 4px;font-size:15px;display:flex;gap:8px;flex-wrap:wrap">'+(o.paid?'<span class="b-paid">Paid in Full</span>':o.deposit?'<span class="b-deposit">Deposit Taken</span>':'<span style="color:var(--muted)">No payment recorded</span>')+'</div>'+textRowHTML(o.custId)+'<div class="mfoot"><button class="btn" onclick="askClose(\'det-modal\')">Close</button><button class="btn" onclick="leaveDet(function(){openEditWO(\''+id+'\');},true)">Edit</button>'+(c.phone?'<button class="btn success" style="padding:6px 12px" onclick="textCustomer(\''+id+'\')">📱 Text Customer</button>':'')+'<button class="btn success" onclick="printWO(\''+id+'\')">Print Work Order</button><button class="btn" onclick="downloadInvoice(\''+id+'\')">&#x2B07; Download Invoice</button></div>';
   if(keepNote)document.getElementById('ql-gen-note-'+id).value=keepNote;
   detShow('job:'+id);
   loadSignatures(id,function(){var el=document.getElementById('sig-section-'+id);if(el)el.innerHTML=sigSectionHtml(id);});
@@ -3385,7 +3400,7 @@ function openCustDet(id){
     var ws=e.warrantyExp?warrantyStatus(e.warrantyExp):null;
     return '<div class="equip-card"><div class="eq-badge"><span class="badge '+badgeCls+'">'+badgeLbl+'</span>'+(ws?'<span class="badge '+ws.cls+'">'+ws.label+'</span>':'')+'</div><div class="eq-brand">'+escHtml(e.brand||'')+' '+escHtml(e.type||'')+'</div><div class="eq-detail">'+[e.year?'Year: '+escHtml(e.year):'',e.product?'Product: '+escHtml(e.product):'',e.model?'Model: '+escHtml(e.model):'',e.serial?'SN: '+escHtml(e.serial):'',e.engine?'Engine: '+escHtml(e.engine):''].filter(Boolean).join(' &middot; ')+'</div>'+(e.date?'<div class="eq-detail">'+datePrefix+e.date+(e.warrantyExp?' &middot; Warranty exp: '+e.warrantyExp:'')+'</div>':'')+(e.warrantyNotes?'<div class="eq-detail">'+escHtml(e.warrantyNotes)+'</div>':'')+(e.notes?'<div class="eq-detail" style="font-style:italic;margin-top:3px">'+escHtml(e.notes)+'</div>':'')+'<div class="eq-actions"><button class="btn sm" onclick="openAddEquip(\''+id+'\','+i+')">Edit</button><button class="btn sm primary" onclick="newWOForCustEquip(\''+id+'\','+i+')">+ Work Order</button></div></div>';
   }).join(''):'<div class="empty" style="padding:12px 0">No equipment on record.</div>';
-  document.getElementById('det-body').innerHTML='<div style="font-size:17px;font-weight:800;margin-bottom:4px">'+escHtml(c.first)+' '+escHtml(c.last)+'</div>'+(c.phone?'<div style="font-size:13px;color:var(--muted)">'+escHtml(c.phone)+'</div>':'')+(c.email?'<div style="font-size:13px;color:var(--muted)">'+escHtml(c.email)+'</div>':'')+(c.addr?'<div style="font-size:13px;color:var(--muted)">'+escHtml(c.addr)+'</div>':'')+(c.notes?'<div style="font-size:12px;margin-top:8px;padding:8px;background:var(--off);border-radius:3px">'+escHtml(c.notes)+'</div>':'')+'<div class="sect-lbl">Equipment on File ('+eq.length+')</div>'+eqHtml+'<button class="btn outline sm" onclick="openAddEquip(\''+id+'\')" style="margin-bottom:4px">+ Log Equipment / New Sale</button><div class="sect-lbl">Work Order History ('+wos.length+')</div>'+(wos.length?wos.map(function(o){return woRow(o,c);}).join(''):'<div class="empty" style="padding:12px 0">No orders yet.</div>')+'<div class="mfoot"><button class="btn" onclick="closeM(\'det-modal\')">Close</button><button class="btn" onclick="editCust(\''+id+'\')">Edit Customer</button><button class="btn primary" onclick="closeM(\'det-modal\');openNewWO();setTimeout(function(){setCustById(\''+id+'\');},100)">+ New Order</button></div>';
+  document.getElementById('det-body').innerHTML='<div style="font-size:17px;font-weight:800;margin-bottom:4px">'+escHtml(c.first)+' '+escHtml(c.last)+'</div>'+(c.phone?'<div style="font-size:13px;color:var(--muted)">'+escHtml(c.phone)+'</div>':'')+textRowHTML(id)+(c.email?'<div style="font-size:13px;color:var(--muted)">'+escHtml(c.email)+'</div>':'')+(c.addr?'<div style="font-size:13px;color:var(--muted)">'+escHtml(c.addr)+'</div>':'')+(c.notes?'<div style="font-size:12px;margin-top:8px;padding:8px;background:var(--off);border-radius:3px">'+escHtml(c.notes)+'</div>':'')+'<div class="sect-lbl">Equipment on File ('+eq.length+')</div>'+eqHtml+'<button class="btn outline sm" onclick="openAddEquip(\''+id+'\')" style="margin-bottom:4px">+ Log Equipment / New Sale</button><div class="sect-lbl">Work Order History ('+wos.length+')</div>'+(wos.length?wos.map(function(o){return woRow(o,c);}).join(''):'<div class="empty" style="padding:12px 0">No orders yet.</div>')+'<div class="mfoot"><button class="btn" onclick="closeM(\'det-modal\')">Close</button><button class="btn" onclick="editCust(\''+id+'\')">Edit Customer</button><button class="btn primary" onclick="closeM(\'det-modal\');openNewWO();setTimeout(function(){setCustById(\''+id+'\');},100)">+ New Order</button></div>';
   detShow('cust:'+id);
 }
 function editCust(id){var c=CUSTS[id];if(!c)return;editCid=id;document.getElementById('cust-mtitle').textContent='Edit Customer';document.getElementById('c-first').value=c.first||'';document.getElementById('c-last').value=c.last||'';document.getElementById('c-phone').value=c.phone||'';document.getElementById('c-email').value=c.email||'';document.getElementById('c-addr').value=c.addr||'';document.getElementById('c-notes').value=c.notes||'';closeM('det-modal');document.getElementById('cust-modal').classList.add('open');}
@@ -3463,6 +3478,7 @@ function printWO(id){
     +'<div style="margin-bottom:12px;padding:8px 12px;border:1.5px solid #1a1a1a;font-size:12px"><strong>Repair approval:</strong> '+(parseFloat(o.authAmt)>0?'Customer approves repairs up to <strong>$'+parseFloat(o.authAmt)+'</strong> without further contact. We will call before going over this amount.':'Customer approves repairs up to $________ without further contact. (Blank = call before repairs.)')+'</div>'
     +qrBlock
     +sigBlock
+    +textPrintHTML(c)
     +'<div style="border-top:1px solid #ccc;padding-top:10px;font-size:10px;color:#666;line-height:1.5">Not responsible for loss or damage to articles left in equipment. Work not claimed within 30 days subject to storage fees. Miller Hardware Company &mdash; Est. 1931.</div>'
     +'</div>'
     +'</div>';
@@ -3694,7 +3710,7 @@ function custSelect(cid){
   document.getElementById('m-cust-results').style.display='none';
   document.getElementById('m-cust-selected-label').textContent=((c.first||'')+' '+(c.last||'')).trim()+(c.phone?' — '+c.phone:'');
   document.getElementById('m-cust-selected').style.display='flex';
-  renderRepeatIntel(cid);renderEqPick(cid);woReqClear();woStepDraw();
+  renderRepeatIntel(cid);renderEqPick(cid);renderTextAsk(cid);woReqClear();woStepDraw();
 }
 function custClear(){
   if(PICKED_EQ){PICKED_EQ=null;eqClearFields();}
@@ -3703,7 +3719,7 @@ function custClear(){
   document.getElementById('m-cust-results').style.display='none';
   document.getElementById('m-cust-selected').style.display='none';
   document.getElementById('m-cust-selected-label').textContent='';
-  renderRepeatIntel('');renderEqPick('');woStepDraw();
+  renderRepeatIntel('');renderEqPick('');renderTextAsk('');woStepDraw();
 }
 // ── Repeat-repair intelligence: flash a customer's history at intake ──────
 function computeRepeatIntel(custId){
@@ -3994,7 +4010,7 @@ var WO_AT=0,WO_STEP=1,WO_STEPS=['Customer','Machine','Problem','Finish'],WO_ASK=
   var f=function(id){return document.getElementById(id).closest('.f');},lab=function(id){return document.getElementById(id).closest('label');},el=function(id){return document.getElementById(id);};
   var tag=function(st,list,more){list.forEach(function(e){e.setAttribute('data-st',st);if(more)e.setAttribute('data-more',st);});};
   var m=document.querySelector('#wo-modal>.modal'),tbl=el('pt-body').closest('table'),ph=el('m-att-thumbs');
-  tag(1,[f('m-cust-search'),lab('m-quick'),lab('m-stock')]);
+  tag(1,[f('m-cust-search'),el('m-textok-box'),lab('m-quick'),lab('m-stock')]);
   tag(2,[el('eq-pick'),f('m-etype'),f('m-brand'),f('m-model'),el('m-serial').closest('.f')]);
   tag(2,['m-year','m-product','m-engine','m-hours'].map(f),true);
   tag(3,[f('m-auth'),el('iq-start').closest('.iq-launch'),el('iq-panel'),f('m-complaint'),ph.previousElementSibling.previousElementSibling,ph.previousElementSibling,ph,ph.nextElementSibling]);
@@ -4384,6 +4400,58 @@ function quickAddPart(woid){
   document.getElementById('ql-qty-'+woid).value='1';
   if(document.getElementById('ql-order-'+woid))document.getElementById('ql-order-'+woid).checked=false;
   openDet(woid);
+}
+
+// ── OK to text (repair updates only). Saved on the customer as textOk:{ok,phone,at,by,ver}. It counts only while the phone number is the
+// one they agreed to, so a changed number means asking again. No record means no texts. Nothing here sends a text.
+var TEXT_PRACTICE=false,TEXT_VER='2026-12',_textPractice={};   // practice: test pages remember answers on this device only
+var TEXT_ASK='Can we text you about this repair, like when it’s ready? Usually 1 to 5 texts per repair. Message and data rates may apply. Reply STOP to stop or HELP for help. It’s up to you, and we’ll do the repair either way.';
+function phoneDigits(p){var d=String(p||'').replace(/\D/g,'');return d.length===11&&d.charAt(0)==='1'?d.slice(1):d;}
+function textRec(cid){if(TEXT_PRACTICE)return _textPractice[cid]||null;return (CUSTS[cid]||{}).textOk||null;}
+function textOk(cid){var c=CUSTS[cid],r=textRec(cid),d=c?phoneDigits(c.phone):'';return !!(r&&r.ok===true&&d.length===10&&r.phone===d);}
+function setTextOk(cid,yes){
+  var c=CUSTS[cid];if(!c)return;var d=phoneDigits(c.phone);if(yes&&d.length!==10)return;
+  var r={ok:!!yes,phone:d,at:Date.now(),by:myDisplayName()||'',ver:TEXT_VER};
+  if(TEXT_PRACTICE){_textPractice[cid]=r;try{localStorage.setItem('text_practice',JSON.stringify(_textPractice));}catch(e){}}
+  else{c.textOk=r;if(DB)DB.ref('customers/'+cid+'/textOk').set(r);else saveLocal();}
+  document.querySelectorAll('[data-textok="'+cid+'"]').forEach(function(e){e.outerHTML=textRowHTML(cid);});
+}
+function textState(cid){
+  var c=CUSTS[cid]||{},r=textRec(cid),d=phoneDigits(c.phone),when=r&&r.at?new Date(r.at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+  if(d.length!==10)return {k:'none',t:'Texts: needs a full cell number first'};
+  if(textOk(cid))return {k:'yes',t:'OK to text since '+when+(r.by?' ('+r.by+')':'')};
+  if(r&&r.ok)return {k:'ask',t:'Phone number changed. Ask again before texting.'};
+  if(r)return {k:'no',t:'No texts. Turned off '+when+(r.by?' ('+r.by+')':'')};
+  return {k:'ask',t:'Not asked about texts yet'};
+}
+function textRowHTML(cid){
+  var c=CUSTS[cid];if(!c||isShopStock(c))return '';var s=textState(cid);
+  return '<div class="textok '+s.k+'" data-textok="'+cid+'"><span>'+escHtml(s.t)+'</span>'+(s.k==='yes'?'<button type="button" class="btn sm" onclick="setTextOk(\''+cid+'\',false)">Turn off texts</button>':s.k==='none'?'':'<button type="button" class="btn sm" onclick="textAsk(\''+cid+'\')">Ask about texts</button>')+'</div>';
+}
+function isShopStock(c){return !!c&&c.first==='Miller Hardware'&&c.last==='Shop Stock';}
+// Asked from a job or customer card: shows the words to say, then records the answer.
+function textAsk(cid){
+  var c=CUSTS[cid];if(!c)return;var old=document.getElementById('text-ask');if(old)old.remove();
+  var bg=document.createElement('div');bg.id='text-ask';bg.innerHTML='<div role="dialog" aria-modal="true" aria-label="Ask about texts"><b>Ask the customer</b><p>“'+escHtml(TEXT_ASK)+'”</p><small>Texts go to '+escHtml(formatPhone(c.phone))+'. Check that it’s a cell phone.</small><div><button type="button" class="btn" data-a="x">Cancel</button><button type="button" class="btn" data-a="n">They said no</button><button type="button" class="btn success" data-a="y">They said yes</button></div></div>';
+  bg.onclick=function(e){var a=e.target.getAttribute('data-a');if(a==='y')setTextOk(cid,true);if(a==='n')setTextOk(cid,false);if(a||e.target===bg)bg.remove();};
+  document.body.appendChild(bg);
+}
+// New job form: the box always starts empty, and is only offered when there isn't a yes on file.
+function renderTextAsk(cid){
+  var el=document.getElementById('m-textok-box');if(!el)return;var c=CUSTS[cid];
+  if(!c||isShopStock(c)){el.style.display='none';el.innerHTML='';return;}
+  var s=textState(cid);el.style.display='';
+  el.innerHTML=(s.k==='yes'||s.k==='none')?'<div class="textok '+s.k+'"><span>'+escHtml(s.t)+'</span></div>'
+    :'<div class="textok form"><label><input type="checkbox" id="m-textok"> <b>Customer said yes to repair texts</b></label><p>Ask: “'+escHtml(TEXT_ASK)+'”</p>'+(s.k==='no'||textRec(cid)?'<small>'+escHtml(s.t)+'</small>':'')+'</div>';
+}
+function saveTextAsk(cid){var b=document.getElementById('m-textok');if(b&&b.checked&&!document.getElementById('m-stock').checked)setTextOk(cid,true);}
+// The box on the printed work order. It always prints empty: the customer checks it and signs.
+function textPrintHTML(c){
+  if(isShopStock(c))return '';
+  var line=function(l,v,w){return '<div style="flex:'+w+'"><div style="border-bottom:1px solid #1a1a1a;height:19px;font-size:13px;font-weight:700">'+(v||'')+'</div><div style="font-size:8.5px;color:#555;padding-top:1px">'+l+'</div></div>';};
+  return '<div id="text-consent" style="border:1.5px solid #1a1a1a;padding:8px 12px;margin:0 0 10px;font-size:10.5px;line-height:1.4">'
+    +'<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:15px;height:15px;border:2px solid #1a1a1a;margin-top:1px"></span><div><strong style="font-size:12px">Yes, text me about my repairs.</strong> I agree to get automated texts from Miller Hardware about equipment I leave for repair, such as when it’s ready or when you have a question. No marketing. Message frequency varies, usually 1 to 5 texts per repair. Message and data rates may apply. Reply STOP to opt out or HELP for help. Saying yes is not required to get a repair. Terms of Service: miller-hardware.github.io/terms.html &nbsp;Privacy Policy: miller-hardware.github.io/privacy.html</div></div>'
+    +'<div style="display:flex;gap:16px;margin-top:6px">'+line('Mobile number',escHtml(c.phone||''),2)+line('Signature','',3)+line('Date','',1.2)+'</div></div>';
 }
 // ── Signatures (drop-off authorization + pickup receipt) ─────────────────
 var SIGNATURES={};
