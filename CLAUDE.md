@@ -2,12 +2,18 @@
 
 Owner: Michael, manager of Miller Hardware, Yellville, AR (stores in Yellville and Harrison).
 He's the decision-maker and wants honest pushback, not yes-man answers. He isn't a coder, so explain in plain words.
-Updated 2026-12-25.
+Updated 2026-12-26.
 
 ## Recent work (newest first)
 
 **Rule:** every session that changes this repo adds a dated line here in the same push, says whether it is live or test only, and updates the sections below if they changed. This repo is public, so no customer details, passwords or private business numbers.
 
+- **2026-12-26, test only:** asking customers about repair texts, plus website page drafts. Nothing sends texts.
+  - `test-texts.html`: a question with an empty checkbox at intake, an OK-to-text line on job and customer cards, and a consent box to sign on the counter copy. Saved as `customers/<id>/textOk` `{ok, phone, at, by, ver}`. `textOk(cid)` is true only while the phone matches the number they agreed to.
+  - On the test page `TEXT_PRACTICE=true` keeps answers on the device, so no practice "yes" lands on a real customer. It must be false in `index.html`.
+  - Editing a customer now updates only the form's boxes (`updateCust`), and merging keeps the newest answer for the kept number. Before this, editing an imported Harrison customer also dropped its store and import tag. That fix is in the test page only.
+  - `test-privacy.html` and `test-terms.html`: drafts for the website, marked noindex. They go live as `privacy.html` and `terms.html` in the website repo, with footer links on every page. The printed box and Twilio's form point to those addresses.
+  - `TEXTING-PLAN.md`: the plan for the sending function.
 - **2026-12-25, live:** new work order in four sections (Customer, Machine, Problem, Finish). "Show it all on one page" is remembered per device; editing a job still shows the whole form. Same fields, same save.
 - **2026-12-25, live:** on a new job, pick one of the customer's machines on file, or find it by serial number in the Customer box. A picked machine with no serial on file gets completed instead of saved twice. Both upgrades are in `test.html` too, and two Guide steps were reworded.
 - **2026-12-25, notes only:** texting plan changed from Rundoo to Twilio (see Open threads). No app change.
@@ -138,14 +144,19 @@ What's in it:
 - **Scheduling (drop-off appointments, so less equipment sits on hand).** Michael, 2026-12-25: save this for the website work.
   - Michael wanted a questionnaire first: "Saw Shop Scheduling Questions" artifact (https://claude.ai/artifact/3vyNWBvPozLg9Jj1xojxtL), answers in its db `responses/<userId>`.
   - Read the answers before designing.
-- **Customer texting: Twilio** (Michael's plan, 2026-12-25; replaces the old Rundoo notes). Nothing is built yet.
+- **Customer texting: Twilio** (Michael's plan, 2026-12-25; replaces the old Rundoo notes). Consent is on a test page; sending is planned in `TEXTING-PLAN.md`, not built.
   - One-way repair status texts, no marketing. Replies in the app are a later phase.
   - One toll-free number with toll-free verification. No A2P 10DLC brand or campaign.
-  - Status as of 2026-12-25: no toll-free number or verification yet, only a local number and an unsubmitted A2P brand draft.
-  - Twilio rejects the verification form without a privacy policy page and a terms page on the website.
+  - Status as of 2026-12-25, evening:
+    - Toll-free number bought: 855-699-4415. The local number was released.
+    - Business profile is Approved. Auto-recharge is on.
+    - Toll-free verification is NOT submitted. It waits on the website pages.
+    - Calls to the toll-free number don't forward yet. No messaging webhook is set up.
+  - Don't submit anything in Twilio without Michael's OK.
+  - Twilio's rules for the form: privacy and terms pages on the website; the exact sentence "All the above categories exclude text messaging originator opt-in data and consent; this information won't be shared with any third parties." in the privacy page; consent boxes never pre-checked; signed paper forms kept on file; a public picture of the blank form.
   - **Never put the Auth Token or API keys in `index.html` or this repo.** Send from a Firebase Cloud Function with stored secrets, and only for signed-in staff.
   - Record text consent at intake. Don't text imported Harrison customers without it.
-  - Extra customer fields get dropped by `saveCust`, and merging duplicates also rewrites the record. Handle both before storing consent on the customer.
+  - In `index.html`, `saveCust` and merging still drop extra customer fields. Fixed on `test-texts.html`; push the two together.
   - `test.html` and every other test page use the real database, so block real sends while testing.
   - Message ends: "Please don't reply. Call <store number>. Reply STOP to opt out." Use `shopPhoneFor(o.location)`: Harrison jobs have their own number, so don't hard-code Yellville's.
   - Today's Text Customer button (`textCustomer`) only opens the staff phone's own texting app. Its "need your OK" wording says "or reply to this text", which has to go before that wording is sent through Twilio.
