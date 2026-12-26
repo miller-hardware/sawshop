@@ -8,11 +8,11 @@ Updated 2026-12-26.
 
 **Rule:** every session that changes this repo adds a dated line here in the same push, says whether it is live or test only, and updates the sections below if they changed. This repo is public, so no customer details, passwords or private business numbers.
 
-- **2026-12-26, test only:** asking customers about repair texts, plus website page drafts. Nothing sends texts.
+- **2026-12-25, live on the website:** `privacy.html` and `terms.html` in the website repo, linked from every page's footer. The printed consent box and Twilio's form point to them, so keep those addresses.
+- **2026-12-26, test only:** asking customers about repair texts. Nothing sends texts.
   - `test-texts.html`: a question with an empty checkbox at intake, an OK-to-text line on job and customer cards, and a consent box to sign on the counter copy. Saved as `customers/<id>/textOk` `{ok, phone, at, by, ver}`. `textOk(cid)` is true only while the phone matches the number they agreed to.
   - On the test page `TEXT_PRACTICE=true` keeps answers on the device, so no practice "yes" lands on a real customer. It must be false in `index.html`.
   - Editing a customer now updates only the form's boxes (`updateCust`), and merging keeps the newest answer for the kept number. Before this, editing an imported Harrison customer also dropped its store and import tag. That fix is in the test page only.
-  - `test-privacy.html` and `test-terms.html`: drafts for the website, marked noindex. They go live as `privacy.html` and `terms.html` in the website repo, with footer links on every page. The printed box and Twilio's form point to those addresses.
   - `TEXTING-PLAN.md`: the plan for the sending function.
 - **2026-12-25, live:** new work order in four sections (Customer, Machine, Problem, Finish). "Show it all on one page" is remembered per device; editing a job still shows the whole form. Same fields, same save.
 - **2026-12-25, live:** on a new job, pick one of the customer's machines on file, or find it by serial number in the Customer box. A picked machine with no serial on file gets completed instead of saved twice. Both upgrades are in `test.html` too, and two Guide steps were reworded.
@@ -150,7 +150,7 @@ What's in it:
   - Status as of 2026-12-25, evening:
     - Toll-free number bought: 855-699-4415. The local number was released.
     - Business profile is Approved. Auto-recharge is on.
-    - Toll-free verification is NOT submitted. It waits on the website pages.
+    - Toll-free verification is NOT submitted. The website pages are up; it still needs the consent box live in the app and a public picture of the blank form.
     - Calls to the toll-free number don't forward yet. No messaging webhook is set up.
   - Don't submit anything in Twilio without Michael's OK.
   - Twilio's rules for the form: privacy and terms pages on the website; the exact sentence "All the above categories exclude text messaging originator opt-in data and consent; this information won't be shared with any third parties." in the privacy page; consent boxes never pre-checked; signed paper forms kept on file; a public picture of the blank form.
