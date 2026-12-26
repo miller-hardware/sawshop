@@ -10,6 +10,7 @@ Updated 2026-12-25.
 
 - **2026-12-25, live:** new work order in four sections (Customer, Machine, Problem, Finish). "Show it all on one page" is remembered per device; editing a job still shows the whole form. Same fields, same save.
 - **2026-12-25, live:** on a new job, pick one of the customer's machines on file, or find it by serial number in the Customer box. A picked machine with no serial on file gets completed instead of saved twice. Both upgrades are in `test.html` too, and two Guide steps were reworded.
+- **2026-12-25, notes only:** texting plan changed from Rundoo to Twilio (see Open threads). No app change.
 - **2026-12-25, live:** Date Completed fills in with today's date when a job goes to Ready, by any route, only if it is blank. `doneAuto` remembers a date the app filled in, so pulling the job back out of Ready clears that one but never a typed one. Straight to Picked Up is left blank.
 - **2026-12-25, live:** code pass over the whole app. Fixed:
   - Adding a machine or a contact-log entry replaced the whole saved list with this device's copy, so it could wipe entries that hadn't loaded yet or that someone else just added. Use `appendEquipment` and `addContactLog` (transactions) to add; never `set` a whole list just to add one thing.
@@ -137,11 +138,17 @@ What's in it:
 - **Scheduling (drop-off appointments, so less equipment sits on hand).** Michael, 2026-12-25: save this for the website work.
   - Michael wanted a questionnaire first: "Saw Shop Scheduling Questions" artifact (https://claude.ai/artifact/3vyNWBvPozLg9Jj1xojxtL), answers in its db `responses/<userId>`.
   - Read the answers before designing.
-- **Customer texting.**
-  - Customers are texted through Rundoo today.
-  - Rundoo's terms offer no API for outside apps, and reverse-engineering is forbidden.
-  - Sent.dm was looked at. It's cheap, but it has no staff inbox and would mean a second number.
-  - Suggestion given: ask Rundoo whether outside apps can trigger texts. Until then, add a "text this customer" reminder in the app, or do one-way status texts with "call us".
+- **Customer texting: Twilio** (Michael's plan, 2026-12-25; replaces the old Rundoo notes). Nothing is built yet.
+  - One-way repair status texts, no marketing. Replies in the app are a later phase.
+  - One toll-free number with toll-free verification. No A2P 10DLC brand or campaign.
+  - Status as of 2026-12-25: no toll-free number or verification yet, only a local number and an unsubmitted A2P brand draft.
+  - Twilio rejects the verification form without a privacy policy page and a terms page on the website.
+  - **Never put the Auth Token or API keys in `index.html` or this repo.** Send from a Firebase Cloud Function with stored secrets, and only for signed-in staff.
+  - Record text consent at intake. Don't text imported Harrison customers without it.
+  - Extra customer fields get dropped by `saveCust`, and merging duplicates also rewrites the record. Handle both before storing consent on the customer.
+  - `test.html` and every other test page use the real database, so block real sends while testing.
+  - Message ends: "Please don't reply. Call <store number>. Reply STOP to opt out." Use `shopPhoneFor(o.location)`: Harrison jobs have their own number, so don't hard-code Yellville's.
+  - Today's Text Customer button (`textCustomer`) only opens the staff phone's own texting app. Its "need your OK" wording says "or reply to this text", which has to go before that wording is sent through Twilio.
 - **Pickup call list:** show each Ready job's next contact date. Cadence: day it's ready, +1 week, day 30, day 60 final notice in writing.
 - **Look-and-feel pass:** keep it separate from data changes. Goals: snappy, simple enough for an 18-year-old, easy on the eyes.
   - Michael wants it super gradual: one small step at a time, about two weeks apart, each on its own test page first. Anything that moves gets a heads-up to the crew, and the old way stays beside it for a while.
