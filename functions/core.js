@@ -2,6 +2,7 @@
 // Settings live in the database under text_config, which no app sign-in can read or change (Firebase console only):
 //   mode: "off" (or missing), "test" or "live" · testNumbers/<10 digits>: true · staff: "all" for every email-and-password login, or a list staff/<sign-in id>: true
 const R = require('./text-rules');
+const STOPPED = [21610, 30630];   // Twilio's two codes for "they replied STOP"
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 const val = async (db, p) => (await db.ref(p).once('value')).val();
 
@@ -47,10 +48,10 @@ async function send({ db, twilio, log = () => {} }, who, ask, now = Date.now()) 
   if (r.sid) rec.sid = r.sid;
   if (r.code) rec.code = r.code;
   await db.ref(slot).set(rec);
-  if (r.code === 21610) await db.ref('text_stop/' + c.to).set({ at: now });
+  if (STOPPED.includes(r.code)) await db.ref('text_stop/' + c.to).set({ at: now });
 
   if (r.state === 'failed') {
-    const why = r.code === 21610 ? 'They replied STOP, so the text was blocked. Call instead.'
+    const why = STOPPED.includes(r.code) ? 'They replied STOP, so the text was blocked. Call instead.'
       : [30006, 21614].includes(r.code) ? 'That number can’t get texts. It may be a landline. Call instead.'
       : `The text didn’t go through${r.code ? ' (Twilio code ' + r.code + ')' : ''}. Call instead.`;
     return no('failed', why);

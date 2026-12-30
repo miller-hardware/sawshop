@@ -59,7 +59,10 @@ test('hours and daily limit', async () => {
 });
 test('Twilio says no, or says nothing', async () => {
   await set(); let r = await go({}, { state: 'failed', code: 30006 }); A.match(r.why, /landline/); A.equal(await get('contactlogs'), null); A.equal((await go()).sent, true, 'can try again after a clear no');
-  await set(); r = await go({}, { state: 'failed', code: 21610 }); A.match(r.why, /STOP/); A.equal((await go()).code, 'stopped');
+  for (const code of [21610, 30630]) {
+    await set(); r = await go({}, { state: 'failed', code }); A.match(r.why, /STOP/); A.equal((await go()).code, 'stopped');
+    await db.ref('customers/c1/textOk/at').set(NOON + 1); A.equal((await go()).sent, true, 'asking again after a STOP lets the same job retry');
+  }
   for (const x of ['throw', { state: 'unsure' }]) { await set(); r = await go({}, x); A.equal(r.code, 'unsure'); out = []; A.equal((await go()).code, 'unsure', 'never retries a maybe'); A.equal(out.length, 0); }
 });
 test('sign-up text goes once per number', async () => {

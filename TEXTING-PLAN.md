@@ -1,6 +1,6 @@
 # Sending "ready for pickup" texts: the plan
 
-Status 2026-12-30: stages 1 to 3 are done, and stage 4 is deployed with the switch `off`. Keys are in Secret Manager. No real text has gone out. Before the crew gets the button: read-only rules for `texts` and `text_stop`. Michael has to OK each stage.
+Status 2026-12-30: stages 1 to 3 are done, and stage 4 is deployed with the switch `off`. Keys are in Secret Manager. Real texts reached Michael's phone in `test` mode on 2026-12-30. Read rules for `texts` and `text_stop` were added the same day. Before the crew gets the button: confirm the STOP test. Michael has to OK each stage.
 
 ## How it works
 
@@ -60,7 +60,7 @@ If the line drops mid-send, the text may or may not have gone out. The job is ma
 
 ## STOP
 
-The carrier blocks further texts to someone who replies STOP, whatever the app thinks. The app has to catch up: when Twilio refuses with error 21610, the function writes `text_stop/<phone>` and the job card says so. If the customer says yes again later, the newer yes counts and it tries again. A webhook that records STOP right away comes with the later replies phase.
+The carrier blocks further texts to someone who replies STOP, whatever the app thinks. The app has to catch up: when Twilio refuses with error 21610 or 30630, the function writes `text_stop/<phone>` and the job card says so. If the customer says yes again later, the newer yes counts and it tries again. A webhook that records STOP right away comes with the later replies phase.
 
 ## Still open
 
