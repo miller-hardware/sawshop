@@ -4759,7 +4759,7 @@ function pgTotals(tb){
 function pgTotalsHTML(no){return '<div class="pg-tot"><label><input type="checkbox"'+(no?' checked':'')+'> No sales tax (exempt)</label><dl></dl><div class="miss" role="status"></div><button type="button" class="btn outline" onclick="dooeyCopy(this)">&#128203; Copy for Dooey</button></div>';}
 // The parts list as plain lines to paste to Dooey, Rundoo's assistant. No customer details, and no tax: Rundoo adds its own.
 function dooeyText(o){
-  var T=window.TextRules;return 'Make a quote for work order #'+(o.woNum||'')+', '+(o.location==='Harrison'?'Harrison':'Yellville')+' store. Use these exact part numbers:\n'+asArr(o.parts).map(function(p){
+  var T=window.TextRules;return 'Make a draft for work order #'+(o.woNum||'')+', '+(o.location==='Harrison'?'Harrison':'Yellville')+' store. Use these exact part numbers:\n'+asArr(o.parts).map(function(p){
     var c=T?T.cents(p.price):null;return [p.pn||'(no part number)','qty '+(p.qty||1),c===null?'use the Rundoo price':T.money(c)+' each',p.desc||''].filter(Boolean).join(' | ');}).join('\n');
 }
 function dooeyCopy(b){
