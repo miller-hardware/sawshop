@@ -601,6 +601,18 @@ var GUIDE_HOWTO=[
 {g:'Customers and calls',t:'Add a new customer',k:'new customer add create',s:[
  'Go to Customers and tap + Add Customer, or tap + New next to the customer box while making a work order.',
  'Enter their name and phone number, then save.']},
+{g:'Customers and calls',t:'Send a ready-for-pickup text',k:'text message sms ready pickup notify let them know send automatic',s:[
+ 'Open a job that’s at Ready, or find it under Call today on 📞 Pickup & Report.',
+ 'Tap 💬 Send ready text. Read the message, then tap Send it.',
+ 'Look for Delivered or Sent. It goes on the contact log for you.',
+ 'If it says anything else, call the customer.'],
+ tip:'Only customers who said yes can get one, once per job, from 8 am to 7 pm. If the button isn’t there, the gray line says why.'},
+{g:'Customers and calls',t:'Ask if we can text a customer',k:'text permission consent ok to text yes no stop unsubscribe start again',s:[
+ 'At drop-off, read them the question on the new work order and check the box only if they say yes.',
+ 'On the printed counter copy, have them check the box, write their cell number, sign and date it. Keep that copy at the register.',
+ 'Forgot to ask? Open the job and tap Ask about texts.',
+ 'They replied STOP and want texts again? Have them text START to the number that texted them, then tap Turn off texts, Ask about texts and They said yes.'],
+ tip:'It’s up to them. We do the repair either way.'},
 {g:'Customers and calls',t:'Text a customer',k:'text sms message update ready notify tell let know done finished call',s:[
  'Open the job and tap 📱 Text Customer.',
  'Pick ready-for-pickup or a general update. It opens a pre-filled text.'],
@@ -617,14 +629,14 @@ var GUIDE_HOWTO=[
  'Open Reminders. It lists customers due for service.',
  'Tap 📣 Text Reminder on each one, or + Work Order if they’re bringing it in.']},
 {g:'Customers and calls',t:'How a customer checks their repair status',k:'track my repair status lookup customer check online',s:[
- 'Every text from the app includes a Track My Repair link.',
+ 'Texts you write with 📱 Text Customer include a Track My Repair link.',
  'The printed Counter Copy has a QR code they can scan.',
  'They can also look it up on the website.']},
 
 // ---------- Finishing up ----------
 {g:'Finishing up',t:'Finish a repair and get it picked up',k:'done finished complete ready pickup picked up close out',s:[
  'Set the status to Ready.',
- 'Tap 📱 Text Customer to let them know.',
+ 'Tap 💬 Send ready text to let them know. If they don’t get texts, call them.',
  'When they come in, tap Capture on “Pickup — Received Equipment” and have them sign.',
  'Print or tap ⬇ Download Invoice if they want a receipt.',
  'Set the status to Picked Up. It moves out of the active lists.']},
@@ -5107,6 +5119,10 @@ function textPrintHTML(c){
 // ── Sending repair texts. A person taps Send; the server looks up the job, checks everything again and writes the text itself.
 // This page only asks. It asks for a real text only at the everyday address, so a test copy can't send one.
 var TEXT_SEND=false,TEXT_FN='https://us-central1-millersawshop-f716a.cloudfunctions.net/sendText';   // false hides all of it
+// Every staff device has the button, for jobs at the stores listed here. ?texts=off hides it on one device; ?texts=on shows it for both stores.
+var TEXT_STORES=['Yellville','Harrison'],_textAll=false;
+try{var _tq=/[?&]texts=(on|off)\b/.exec(location.search);if(_tq)localStorage.setItem('text_trial',_tq[1]==='on'?'1':'0');var _tt=localStorage.getItem('text_trial');_textAll=_tt==='1';TEXT_SEND=!!window.TextRules&&_tt!=='0';}catch(e){TEXT_SEND=!!window.TextRules;}
+function textStore(loc){return _textAll||TEXT_STORES.indexOf(loc==='Harrison'?'Harrison':'Yellville')>=0;}
 var TEXTS={},TEXT_STOP={},_sentPractice={jobs:{},hi:{}};
 function textReal(){return !TEXT_PRACTICE&&location.hostname==='miller-hardware.github.io'&&/^\/sawshop\/(index\.html)?$/.test(location.pathname);}
 function textFacts(kind,id){
@@ -5133,7 +5149,7 @@ function textCall(kind,id){
     .catch(function(){return {ok:false,sent:false,why:'No clear answer came back, so the text may or may not have gone out. Call them to be safe.'};});
 }
 function sendRowHTML(o){
-  if(!TEXT_SEND||!o||o.stock||o.status!=='Ready')return '';
+  if(!TEXT_SEND||!o||o.stock||o.status!=='Ready'||!textStore(o.location))return '';
   var r=textCheck('ready',o.id),p=textFacts('ready',o.id).prior,when=p&&p.at?new Date(p.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
   if(r.ok)return '<div class="sendtx" data-send="'+o.id+'"><button type="button" class="btn success" onclick="event.stopPropagation();sendTextAsk(\''+o.id+'\')">&#128172; Send ready text</button><span>You see it before it goes.</span></div>';
   return '<div class="sendtx off" data-send="'+o.id+'"><span>'+(r.code==='already'?'&#10003; '+(textReal()?'Ready text sent ':'Practice text sent ')+escHtml(when):'<b>No ready text:</b> '+escHtml(r.why))+'</span></div>';
@@ -5155,13 +5171,14 @@ function sendTextAsk(id){
     var go=this,x=bg.querySelector('[data-x]'),res=bg.querySelector('.res');if(bg._busy)return;bg._busy=true;go.disabled=x.disabled=true;res.className='res';res.textContent=real?'Sending...':'';
     textCall('ready',id).then(function(a){
       bg._busy=false;go.remove();x.disabled=false;x.textContent='Close';res.className='res '+(a.ok?'good':'bad');
+      if(real&&a.sent)TEXTS[id]={ready:{state:'sent',at:Date.now()}};
       res.textContent=a.why+(a.practice&&!real?' A real one would go on the contact log and take this job off today\u2019s call list.':'');sendRowsRefresh();
     });
   };
 }
 // Twilio expects one sign-up text when someone says yes. Once per number, ever.
 function sendWelcome(cid){
-  if(!TEXT_SEND)return;var r=textCheck('welcome',cid);if(!r.ok)return;
+  if(!TEXT_SEND||!textStore(custHomeStore(cid)))return;var r=textCheck('welcome',cid);if(!r.ok)return;
   textCall('welcome',cid).then(function(a){
     if(a.practice)sendBox('<h3>Sign-up text</h3><p>When someone says yes, they get this once:</p><div class="bub">'+escHtml(a.body)+'</div><p class="res good">'+escHtml(a.why)+'</p><div class="ft"><button type="button" class="btn" data-x="1">Close</button></div>');
   });
@@ -5950,12 +5967,12 @@ function renderInstallBox(){
 </script>
 <script>
 trackerLink=function(id){return location.origin+location.pathname.replace(/[^\/]*$/,'')+'?track='+id;};   // customers must get the everyday link, not this page
-TEXT_PRACTICE=true;TEXT_SEND=true;try{_textPractice=JSON.parse(localStorage.getItem('text_practice')||'{}')||{};var _sp=JSON.parse(localStorage.getItem('text_practice_sent')||'null');if(_sp&&_sp.jobs&&_sp.hi)_sentPractice=_sp;}catch(e){}
+TEXT_PRACTICE=true;TEXT_SEND=true;_textAll=true;try{_textPractice=JSON.parse(localStorage.getItem('text_practice')||'{}')||{};var _sp=JSON.parse(localStorage.getItem('text_practice_sent')||'null');if(_sp&&_sp.jobs&&_sp.hi)_sentPractice=_sp;}catch(e){}
 textRec=function(cid){return _textPractice[cid]||(CUSTS[cid]||{}).textOk||null;};   // real answers show here; new ones stay on this device
 textReal=function(){return false;};
 function practiceOver(){_textPractice={};_sentPractice={jobs:{},hi:{}};try{localStorage.removeItem('text_practice');localStorage.removeItem('text_practice_sent');}catch(e){}location.reload();}
 (function(){var b=document.createElement('div');b.style.cssText='background:#7a4b00;color:#fff;text-align:center;font:600 14px/1.45 sans-serif;padding:7px 10px';
-b.innerHTML='TEST COPY: sending ready texts. Texts and text answers are practice, and this page can\u2019t send a real one. Everything else is REAL: jobs, stages and customers. <a href="#" onclick="practiceOver();return false" style="color:#fff;text-decoration:underline">Start practice over</a> &middot; <a href="./" style="color:#fff;text-decoration:underline">Everyday app</a>';
+b.innerHTML='TEST COPY: how texting will look for the crew. Texts and text answers are practice, and this page can\u2019t send a real one. Everything else is REAL: jobs, stages and customers. <a href="#" onclick="practiceOver();return false" style="color:#fff;text-decoration:underline">Start practice over</a> &middot; <a href="./" style="color:#fff;text-decoration:underline">Everyday app</a>';
 document.body.insertBefore(b,document.body.firstChild);document.title='TEST \u00b7 '+(document.title||'Saw Shop');})();
 </script>
 </body>
