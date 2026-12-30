@@ -767,7 +767,7 @@ body{font-family:'Barlow',sans-serif;font-size:16px;color:var(--dark);background
 @media(min-width:860px){#wo-modal>.modal{width:min(98vw,1360px)}#det-modal>.modal{width:min(96vw,1080px)}.wo-cols{grid-template-columns:1fr 1fr}}
 .modal-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;margin-bottom:16px}
 .mfoot{display:flex;gap:7px;justify-content:flex-end;margin-top:14px;padding-top:12px;border-top:1.5px solid var(--silver);flex-wrap:wrap}
-.sect-lbl{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin:14px 0 8px;padding-bottom:4px;border-bottom:1.5px solid var(--red)}
+.sect-lbl{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dark);margin:14px 0 8px;padding-bottom:4px;border-bottom:1.5px solid #bbb}
 hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
 .pt{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
 .pt th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:4px 6px;border-bottom:1.5px solid var(--silver)}
@@ -850,17 +850,17 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
 .board{display:flex;gap:12px;min-width:max-content;align-items:flex-start}
 .board-col{width:210px;flex-shrink:0}
 .board-col-hdr{background:var(--dark);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;border-radius:3px 3px 0 0;display:flex;justify-content:space-between;align-items:center}
-.board-col-hdr .col-count{background:var(--red);color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:1px 7px}
-.board-col-hdr.overloaded{background:var(--red)}
+.board-col-hdr .col-count{background:#555;color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:1px 7px}
+.board-col-hdr.overloaded .col-count{background:var(--red)}   /* 4 or more jobs: only the count turns red (Michael wants the names on black) */
 .board-col-body{background:var(--white);border:1.5px solid var(--silver);border-top:none;border-radius:0 0 3px 3px;min-height:80px;padding:8px}
 .board-card{background:var(--off);border:1.5px solid var(--silver);border-radius:3px;padding:8px 10px;margin-bottom:7px;cursor:pointer;transition:border-color .15s}
 .board-card:hover{border-color:var(--red)}
 .board-card.urgent{border-left:3px solid var(--red)}
-.board-card.waiting{border-left:3px solid #b84e00}
-.board-card.custwait{border-left:3px solid #ffd21f}
+.board-card.waiting{border-left:3px solid #a0643c}
+.board-card.custwait{border-left:3px solid #e6cd76}
 .b-custwait{background:#EEE6F7;color:#4B2A7B;border:1px solid #A98BD6}
 .stage-age{font-size:12px;font-weight:700;padding:2px 6px;border-radius:2px;background:var(--off);border:1px solid var(--silver);color:var(--muted);white-space:nowrap}
-.stage-age.late{background:var(--red);color:#fff;border-color:var(--red)}
+.stage-age.late{background:var(--white);color:var(--red-dk);border-color:var(--red-dk)}
 .chip-auth{font-size:12px;font-weight:700;padding:2px 6px;border-radius:2px;background:#eaf3de;color:#1a5c0a;border:1px solid #9cc68a;white-space:nowrap}
 .chip-quick{font-size:12px;font-weight:700;padding:2px 6px;border-radius:2px;background:#FFF4CC;color:#6b5200;border:1px solid #E8C84A;white-space:nowrap}
 .diag-chip{font-size:12px;font-weight:600;padding:5px 10px;border-radius:14px;border:1.5px solid var(--silver);background:var(--white);color:var(--dark);cursor:pointer;font-family:Barlow,sans-serif}
@@ -912,13 +912,13 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
 @media(max-width:540px){#wo-modal>.modal.stepped{width:100vw;min-height:100vh;min-height:100dvh;margin:0}.stepped .g2,.stepped .g3,.stepped .g4{grid-template-columns:1fr}.stepped .mfoot{flex-wrap:nowrap}.stepped #ws-next,.stepped #wo-save-btn{flex:1}}
 /* Stage colors: one each, none alike. Red is kept for priority and late. */
 .stg{border:0}
-.stg.b-intake{background:#1d5fa8;color:#fff}
-.stg.b-diag{background:#6a3aa6;color:#fff}
-.stg.b-custwait{background:#ffd21f;color:#1a1a1a}
-.stg.b-repair{background:#0b6b70;color:#fff}
-.stg.b-waiting{background:#b84e00;color:#fff}
-.stg.b-ready{background:#2d7d1e;color:#fff}
-.stg.b-complete{background:#5c5c5c;color:#fff}
+.stg.b-intake{background:#4a6f96;color:#fff}
+.stg.b-diag{background:#75638f;color:#fff}
+.stg.b-custwait{background:#e6cd76;color:#1a1a1a}
+.stg.b-repair{background:#3f7376;color:#fff}
+.stg.b-waiting{background:#a0643c;color:#fff}
+.stg.b-ready{background:#4d7a43;color:#fff}
+.stg.b-complete{background:#6b6b6b;color:#fff}
 .tag-loc{font-size:12px;font-weight:700;color:var(--gray2);background:var(--off);padding:2px 6px;border-radius:2px;border:1px solid var(--silver);white-space:nowrap}
 /* Labels on the narrow Shop Load cards: normal letters so the long ones fit, and never wider than the card */
 .board-card .badge{font-size:13px;letter-spacing:0;text-transform:none;padding:3px 7px}
@@ -931,7 +931,7 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
 #bt-counts{display:flex;flex-wrap:wrap;gap:6px 18px;padding-top:7px}
 .bn{font-size:15px;color:var(--gray2);font-weight:600;white-space:nowrap}.bn b{font-size:19px;color:var(--dark)}.bn i{font-style:normal}.bn u{display:none;text-decoration:none}
 .bn.hot b{color:var(--red)}.bn[class*=n-]::before{content:'';display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}
-.bn.n-cust::before{background:#ffd21f}.bn.n-parts::before{background:#b84e00}.bn.n-ready::before{background:#2d7d1e}.bn.zero b{color:var(--muted)}
+.bn.n-cust::before{background:#e6cd76}.bn.n-parts::before{background:#a0643c}.bn.n-ready::before{background:#4d7a43}.bn.zero b{color:var(--muted)}
 #bt{position:relative;flex-shrink:0}
 #bt-tab{background:var(--white);border:1.5px solid var(--silver);border-radius:4px;min-height:38px;padding:6px 12px;font:600 15px 'Barlow',sans-serif;color:var(--dark);cursor:pointer}
 #bt.on #bt-tab{background:var(--dark);color:#fff;border-color:var(--dark)}
@@ -969,7 +969,7 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
 .status-btns .sbtn{min-height:54px;font-size:17px;white-space:normal;text-align:left;color:var(--dark);padding:6px 10px 6px 20px;border-width:2px;background:linear-gradient(90deg,var(--c) 9px,var(--white) 9px)}
 .status-btns .sbtn:hover{border-color:var(--c);color:var(--dark)}
 .status-btns .sbtn.active{background:var(--c);border-color:var(--c);color:#fff}.status-btns .sbtn.active:nth-child(3){color:#1a1a1a}
-.status-btns .sbtn:nth-child(1){--c:#1d5fa8}.status-btns .sbtn:nth-child(2){--c:#6a3aa6}.status-btns .sbtn:nth-child(3){--c:#ffd21f}.status-btns .sbtn:nth-child(4){--c:#0b6b70}.status-btns .sbtn:nth-child(5){--c:#b84e00}.status-btns .sbtn:nth-child(6){--c:#2d7d1e}.status-btns .sbtn:nth-child(7){--c:#5c5c5c}
+.status-btns .sbtn:nth-child(1){--c:#4a6f96}.status-btns .sbtn:nth-child(2){--c:#75638f}.status-btns .sbtn:nth-child(3){--c:#e6cd76}.status-btns .sbtn:nth-child(4){--c:#3f7376}.status-btns .sbtn:nth-child(5){--c:#a0643c}.status-btns .sbtn:nth-child(6){--c:#4d7a43}.status-btns .sbtn:nth-child(7){--c:#6b6b6b}
 @media(max-width:700px){.status-btns{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .board-empty{font-size:13px;color:var(--muted);font-style:italic;text-align:center;padding:16px 0}
 
@@ -5226,15 +5226,18 @@ function partHistoryHtml(id){
   var list=modelPartHistory(o).slice(0,12);_histCache[id]=list;
   var name=[o.brand,o.model].filter(Boolean).join(' ');
   if(!list.length)return '<div style="font-size:12px;color:var(--muted);font-style:italic;margin-bottom:10px">No part numbers recorded on a '+escHtml(name)+' yet. They will show up here as techs enter part numbers on jobs for this model.</div>';
-  return '<div style="font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:4px">Parts used on a '+escHtml(name)+' before &mdash; tap to fill the Add Part box</div>'
+  return '<div style="font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:4px">Parts used on a '+escHtml(name)+' before &mdash; tap to add it to Parts &amp; Labor</div>'
     +'<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px">'
     +list.map(function(h,i){return '<button type="button" class="hist-chip" onclick="useHistPart(\''+id+'\','+i+')"><b>'+escHtml(h.pn)+'</b> '+escHtml(h.desc||'')+(h.count>1?' <span style="color:var(--muted)">&times;'+h.count+'</span>':'')+'</button>';}).join('')
     +'</div>';
 }
 function useHistPart(id,i){
   var h=(_histCache[id]||[])[i];if(!h)return;
-  var pn=document.getElementById('ql-pn-'+id),ds=document.getElementById('ql-note-'+id);
-  if(pn)pn.value=h.pn;if(ds){ds.value=h.desc||'';ds.focus();ds.scrollIntoView({block:'center',behavior:'smooth'});}
+  // Goes straight onto the parts list and saves; the price is next.
+  var tb=document.getElementById('det-parts');if(!tb||tb.getAttribute('data-wo')!==id)return;
+  var tr=tb.lastElementChild,set=function(c,v){tr.querySelector('[data-c="'+c+'"]').value=v;};
+  set('pn',h.pn);set('desc',h.desc||'');pgAuto(tr,'pn');pgDraw(tr);pgRow(tb);pgSave(tb,tr);pgTotals(tb);
+  var pr=tr.querySelector('[data-c="price"]');pr.focus();pr.scrollIntoView({block:'center',behavior:'smooth'});
 }
 function openPartsLookup(id,kind){
   var o=ORDERS[id];if(!o)return;
