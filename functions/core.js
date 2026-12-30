@@ -1,6 +1,6 @@
 // Decides and sends one text. The database and Twilio are handed in, so tests can use a practice database and a fake Twilio.
 // Settings live in the database under text_config, which no app sign-in can read or change (Firebase console only):
-//   mode: "off" (or missing), "test" or "live" · testNumbers/<10 digits>: true · staff: "all" for every email-and-password login, or a list staff/<sign-in id>: true
+//   mode: "off" (or missing), "test" or "live" · testNumbers/<10 digits>: true · dailyLimit: 1 to 500 (missing or odd means 40) · staff: "all" for every email-and-password login, or a list staff/<sign-in id>: true
 const R = require('./text-rules');
 const STOPPED = [21610, 30630];   // Twilio's two codes for "they replied STOP"
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
@@ -36,9 +36,10 @@ async function send({ db, twilio, log = () => {} }, who, ask, now = Date.now()) 
   const claim = { state: 'sending', at: now, by, id: me };
   const got = await db.ref(slot).transaction(cur => (cur && cur.state !== 'failed') ? undefined : claim);
   if (!got.committed) return no('already', 'Someone else just sent this text.');
+  const limit = Number.isInteger(cfg.dailyLimit) && cfg.dailyLimit >= 1 && cfg.dailyLimit <= 500 ? cfg.dailyLimit : R.DAILY;
   const day = R.central(now).day;
-  const n = await db.ref('text_count/' + day).transaction(cur => (cur || 0) >= R.DAILY ? undefined : (cur || 0) + 1);
-  if (!n.committed) { await db.ref(slot).set(prior); return no('limit', `The daily limit of ${R.DAILY} texts is used up. Call instead.`); }
+  const n = await db.ref('text_count/' + day).transaction(cur => (cur || 0) >= limit ? undefined : (cur || 0) + 1);
+  if (!n.committed) { await db.ref(slot).set(prior); return no('limit', `The daily limit of ${limit} texts is used up. Call instead.`); }
 
   let r;
   try { r = await twilio({ to: '+1' + c.to, body: c.body }); }

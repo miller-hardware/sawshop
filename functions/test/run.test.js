@@ -56,6 +56,9 @@ test('hours and daily limit', async () => {
   A.equal((await go({}, null, who, Date.parse('2026-12-30T13:59:00Z'))).code, 'hours'); A.equal((await go({}, null, who, Date.parse('2026-12-31T01:00:00Z'))).code, 'hours');
   A.equal((await go({}, null, who, Date.parse('2026-07-01T13:01:00Z'))).sent, true, 'summer time');
   await set({ more: { text_count: { '2026-12-30': 40 } } }); A.equal((await go()).code, 'limit'); A.equal(await get('texts'), null); A.equal(out.length, 0);
+  const at = async (dailyLimit, n) => { await set({ cfg: { dailyLimit }, more: { text_count: { '2026-12-30': n } } }); return (await go()).code || 'sent'; };
+  A.equal(await at(100, 99), 'sent'); A.equal(await at(100, 100), 'limit');
+  for (const odd of ['100', 0, -5, 9999, 2.5, true]) { A.equal(await at(odd, 39), 'sent'); A.equal(await at(odd, 40), 'limit'); }
 });
 test('Twilio says no, or says nothing', async () => {
   await set(); let r = await go({}, { state: 'failed', code: 30006 }); A.match(r.why, /landline/); A.equal(await get('contactlogs'), null); A.equal((await go()).sent, true, 'can try again after a clear no');

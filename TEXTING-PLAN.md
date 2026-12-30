@@ -19,7 +19,7 @@ A tap first, not automatic. A stray tap on Ready must not text a customer. Autom
 - That number hasn't opted out under any customer record (`text_stop/<phone>`), since two records can share a phone.
 - No ready text for this job already. A database transaction claims `texts/<orderId>/ready` first, so two people tapping at once send one text.
 - Between 8 am and 7 pm Central.
-- Under a daily limit (start at 40) so a bug can't run up a bill.
+- Under a daily limit so a bug can't run up a bill: 40, or `text_config/dailyLimit` (1 to 500) if set. It counts both stores and sign-up texts.
 
 ## The wording
 
