@@ -508,10 +508,17 @@ var GUIDE_HOWTO=[
  'Open the job and tap what you found (Carburetor, Fuel system, Tune-up and so on).',
  'It fills in the note and the usual parts, with part numbers from past jobs on the same model.',
  'Edit anything, check Order it for parts you need to order, then tap Add to Work Order.']},
-{g:'Working a repair',t:'Add parts and labor to a job',k:'part parts labor add line item',s:[
- 'Open the job.',
- 'Type the part number and description, then tap + Add Part.',
- 'If it needs ordering, check Needs to be ordered first. It also shows up in 🔧 Parts to Order.']},
+{g:'Working a repair',t:'Add parts, labor and prices to a job',k:'part parts labor add line item price pricing cost total tax spreadsheet sheet exempt',s:[
+ 'Open the job. Parts & Labor works like a spreadsheet: type in the empty bottom row and a new one appears.',
+ 'Fill in the part, quantity and price each. Put labor on its own line.',
+ 'On a computer, Tab goes across. Enter goes down.',
+ 'It saves each time you leave a box. The subtotal, tax and total add up below.',
+ 'If the part needs ordering, use Add a part that needs to be ordered, right under the total. It also shows up in 🔧 Parts to Order.'],
+ tip:'Tax goes by the job’s location. No charge? Type 0. A blank price means it still needs one, and the ready text goes out without a total.'},
+{g:'Working a repair',t:'Set which store a tech works at',k:'tech technician store location harrison yellville assign list',s:[
+ 'Go to Settings and find Technician Management.',
+ 'Pick Yellville, Harrison or Both stores beside the tech’s name.'],
+ tip:'Shop Load shows the techs for the store picked in its filter. A tech from the other store shows up only if they have one of your jobs.'},
 {g:'Working a repair',t:'Find a part number',k:'part number lookup diagram partstree google which part',s:[
  'Open the job and tap 🔎 Parts Diagrams (PartsTree) for that model’s diagrams.',
  'Or tap one of the “Parts used on this model before” buttons.',
@@ -760,6 +767,21 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
 .pt th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:4px 6px;border-bottom:1.5px solid var(--silver)}
 .pt td{padding:5px 4px;border-bottom:1px solid var(--off);vertical-align:top}
 .pt tr:last-child td{border-bottom:none}
+.pt.pg{table-layout:fixed;margin:0}.pg th.r,.pg td.r{text-align:right}.pg td{padding:3px;vertical-align:middle}
+.pg input{width:100%;box-sizing:border-box;border:1.5px solid var(--silver);border-radius:3px;padding:7px 6px;font-size:14px;font-family:Barlow,sans-serif;background:var(--white);color:var(--dark)}
+.pg input:focus{outline:2px solid #1f5fa8;outline-offset:-1px;border-color:#1f5fa8}.pg .c-price input,.pg .c-qty input{text-align:right}.pg .bad input{border-color:var(--red);background:#fdeaea}
+.pg .c-amt{font-weight:700;font-size:14px;text-align:right;white-space:nowrap}.pg .c-x button{width:100%;min-height:32px;background:none;border:none;cursor:pointer;color:var(--red);font-size:15px;font-weight:700}
+.pg tr.blank .c-x button{visibility:hidden}
+.pg-tot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 20px;margin:8px 0 12px;padding:10px 12px;background:var(--off);border-radius:4px;font-size:15px}
+.pg-tot label{display:flex;align-items:center;gap:7px;cursor:pointer;min-height:28px}.pg-tot input{width:17px;height:17px;accent-color:var(--red)}
+.pg-tot dl{display:grid;grid-template-columns:auto auto;gap:3px 18px;margin:0 0 0 auto}.pg-tot dt,.pg-tot dd{margin:0}.pg-tot dd{text-align:right}.pg-tot .big{font-size:20px;font-weight:800}
+.pg-tot .miss{flex-basis:100%;color:#8a3b00;font-weight:600;font-size:14px}
+.ord-more{margin:0 0 12px}.ord-more>summary{cursor:pointer;font-weight:700;font-size:14px;padding:8px 0}
+.tech-chip select{border:1.5px solid var(--silver);border-radius:3px;padding:4px;font-size:14px;background:var(--white);color:var(--dark)}
+@media(max-width:700px){.pg thead{display:none}.pg,.pg tbody{display:block}.pg tr{display:grid;grid-template-columns:1.25fr .7fr 1fr 1fr;gap:4px;padding:8px 0;border-bottom:1.5px solid var(--silver)}
+.pg td,.pt.pg tr:last-child td{display:block;width:auto!important;padding:0;border:0}.pg input{font-size:16px;padding:8px 6px}
+.pg .c-desc{grid-area:1/1/2/4}.pg .c-x{grid-area:1/4/2/5;text-align:right}.pg .c-x button{width:44px;min-height:40px}.pg .c-pn{grid-area:2/1}.pg .c-qty{grid-area:2/2}.pg .c-price{grid-area:2/3}.pg .c-amt{grid-area:2/4;align-self:center;font-size:15px}
+.pg .c-note{grid-area:3/1/4/5}.pg.det tr:not(.noted) .c-note{display:none}}
 .empty{color:var(--muted);font-size:15px;text-align:center;padding:28px 0;font-style:italic}
 .status-btns{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
 .sbtn{padding:7px 13px;border-radius:3px;border:1.5px solid var(--silver);background:var(--white);font-size:15px;font-weight:700;cursor:pointer;color:var(--gray2);font-family:'Barlow',sans-serif;white-space:nowrap}
@@ -1179,7 +1201,7 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
         <option>Waiting on Parts</option><option>Ready</option><option>Picked Up</option>
       </select>
       <select id="wo-tf" onchange="renderOrders()" style="min-width:120px"><option value="">All Techs</option></select>
-      <select id="wo-lf" onchange="renderOrders()" style="min-width:130px">
+      <select id="wo-lf" onchange="populateTechSels();renderOrders()" style="min-width:130px">
         <option value="">All Locations</option>
         <option value="Yellville">Yellville</option>
         <option value="Harrison">Harrison</option>
@@ -1305,6 +1327,7 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
     </div>
     <div class="card">
       <div class="card-hdr">Technician Management</div>
+      <div style="font-size:14px;color:var(--muted);margin-bottom:8px">Pick the store each tech works at. Shop Load and work orders show only that store’s techs.</div>
       <div id="tech-chips" style="margin-bottom:10px"></div>
       <div style="display:flex;gap:7px;flex-wrap:wrap">
         <input type="text" id="new-tech" placeholder="Tech name..." style="padding:7px 10px;border:1.5px solid var(--silver);border-radius:3px;font-size:13px;font-family:'Barlow',sans-serif;min-width:180px">
@@ -1534,12 +1557,12 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
   <hr>
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
     <div style="font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Parts &amp; Labor</div>
-    <button class="btn sm" onclick="addPRow()">+ Add Line</button>
   </div>
-  <table class="pt">
-    <thead><tr><th style="width:40%">Description</th><th style="width:12%">Qty</th><th style="width:48%">Notes / Comments</th></tr></thead>
+  <table class="pt pg">
+    <thead><tr><th style="width:17%">Part #</th><th>Description</th><th class="r" style="width:9%">Qty</th><th class="r" style="width:13%">Price each</th><th class="r" style="width:13%">Amount</th><th style="width:18%">Notes</th><th style="width:34px"></th></tr></thead>
     <tbody id="pt-body"></tbody>
   </table>
+  <div class="pg-tot"><label><input type="checkbox" id="m-notax"> No sales tax (exempt)</label><dl></dl><div class="miss" role="status"></div></div>
   <div id="wo-req-msg"></div>
   <div class="mfoot">
     <button class="btn" onclick="askClose('wo-modal')">Cancel</button>
@@ -1816,9 +1839,32 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
     if(full.length<=room)return full;
     return t.length<=room?t:'equipment';
   }
+  // Money is counted in whole cents. Tax is in hundredths of a percent, by the job's store. A line with no price is "missing", not free: type 0 for no charge.
+  var TAX={Yellville:975,Harrison:950};
+  function cents(v){
+    if(typeof v==='number')return isFinite(v)?Math.round(v*100):null;
+    var t=String(v==null?'':v).replace(/[$\s]/g,'');
+    return /^-?(\d+|\d{1,3}(,\d{3})+)?(\.\d{0,2})?$/.test(t)&&/\d/.test(t)?Math.round(parseFloat(t.replace(/,/g,''))*100):null;
+  }
+  function line(p){var c=cents(p&&p.price),q=parseFloat(p&&p.qty)||1;return c===null?null:Math.round(Math.round(q*1000)*c/1000);}
+  function money(c){return (c<0?'-':'')+'$'+(Math.abs(c)/100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+  function bill(o){
+    var L=o.parts||[],b={count:0,missing:0,sub:0,rate:o.noTax?0:TAX[o.location==='Harrison'?'Harrison':'Yellville']};
+    (Array.isArray(L)?L:Object.keys(L).map(function(k){return L[k];})).forEach(function(p){if(!p)return;b.count++;var c=line(p);if(c===null)b.missing++;else b.sub+=c;});
+    b.tax=Math.round(b.sub*b.rate/10000);b.total=b.sub+b.tax;return b;
+  }
+  // Why a ready text goes without a total, or '' when it has one.
+  function noTotal(o){
+    var b=bill(o);
+    if(o.paid)return 'the job is marked paid';
+    if(!b.count)return 'no parts or labor are listed';
+    if(b.missing)return b.missing+' line'+(b.missing===1?' has':'s have')+' no price';
+    return b.total>0?'':'the total is zero';
+  }
+  function totalText(o){return noTotal(o)?'':' Total '+money(bill(o).total)+(o.noTax?'':' with tax')+(o.deposit?', before deposit':'')+'.';}
   function message(kind,o){
     if(kind==='welcome')return "Miller Hardware: You're signed up for repair texts. Msg frequency varies. Msg & data rates may apply. Reply HELP for help, STOP to opt out.";
-    var a='Miller Hardware: Your ',z=" is ready for pickup. Please don't reply. Call "+shopPhone(o.location)+'. Reply STOP to opt out.';
+    var a='Miller Hardware: Your ',z=" is ready for pickup."+totalText(o)+" Please don't reply. Call "+shopPhone(o.location)+'. Reply STOP to opt out.';
     return a+machine(o,MAX-a.length-z.length)+z;
   }
   function central(ms){
@@ -1848,7 +1894,7 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
     if(t.hour<OPEN||t.hour>=CLOSE)return no('hours','Texts only go out from 8 am to 7 pm.');
     return {ok:true,to:d,body:message(f.kind,o||{})};
   }
-  return {check:check,message:message,digits:digits,central:central,DAILY:DAILY,MAX:MAX};
+  return {check:check,message:message,cents:cents,line:line,money:money,bill:bill,noTotal:noTotal,digits:digits,central:central,DAILY:DAILY,MAX:MAX};
 });
 
 </script>
@@ -2175,7 +2221,7 @@ function startDataSync(){
   DB.ref('contactlogs').on('value',function(s){CONTACTLOGS={};s.forEach(function(ch){CONTACTLOGS[ch.key]=asArr(ch.val());});LOGS_IN=true;refreshAll();});
   // Live: a setting changed on one device shows up on every device right away.
   var _cfgSynced=false;
-  DB.ref('settings').on('value',function(s){var v=s.val();if(v){SETTINGS=Object.assign(SETTINGS,v);}loadAgeInputs();if(!_cfgSynced&&isAdmin()){_cfgSynced=true;DB.ref('public_config/trackerOn').set(SETTINGS.trackerOn!==false);}});
+  DB.ref('settings').on('value',function(s){var v=s.val();if(v){delete SETTINGS.techStores;SETTINGS=Object.assign(SETTINGS,v);}loadAgeInputs();renderTechs();populateTechSels();renderBoard();if(!_cfgSynced&&isAdmin()){_cfgSynced=true;DB.ref('public_config/trackerOn').set(SETTINGS.trackerOn!==false);}});
   DB.ref('svcIntervals').on('value',function(s){var v=s.val();if(v){SVC_INTERVALS=Object.assign(SVC_INTERVALS,v);loadIntervalInputs();renderReminders();}});
   DB.ref('partorders').on('value',function(s){
     var n={stihl:[],other:[]};
@@ -2278,7 +2324,7 @@ function appendOrderParts(o,newParts){
   DB.ref('orders/'+o.id+'/parts').transaction(function(cur){return asArr(cur).concat(newParts);});
 }
 // Remove one part (matched by its contents, not its position) — safe if the list changed on another device meanwhile.
-function samePart(a,b){return (a.pn||'')===(b.pn||'')&&(a.desc||'')===(b.desc||'')&&String(a.qty||'')===String(b.qty||'')&&(a.note||'')===(b.note||'');}
+function samePart(a,b){return (a.pn||'')===(b.pn||'')&&(a.desc||'')===(b.desc||'')&&String(a.qty||'')===String(b.qty||'')&&(a.note||'')===(b.note||'')&&String(a.price==null?'':a.price)===String(b.price==null?'':b.price);}
 function removeOrderPart(o,part){
   var arr=asArr(o.parts);for(var i=0;i<arr.length;i++){if(samePart(arr[i],part)){arr.splice(i,1);break;}}o.parts=arr;
   if(!DB){ORDERS[o.id]=o;saveLocal();refreshAll();return;}
@@ -2354,13 +2400,19 @@ function poRemove(cat,p){
 
 function addTech(){var n=document.getElementById('new-tech').value.trim();if(!n||TECHS.indexOf(n)>=0)return;TECHS.push(n);writeTechs();renderTechs();populateTechSels();document.getElementById('new-tech').value='';}
 function removeTech(n){dangerConfirm('Remove technician?','Remove '+n+' from the technician list?\n\nTheir open jobs will move to the Unassigned column on Shop Load (tagged with their name) until you reassign them.','Yes, remove',function(){TECHS=TECHS.filter(function(t){return t!==n;});writeTechs();renderTechs();populateTechSels();renderBoard();});}
-function renderTechs(){var el=document.getElementById('tech-chips');if(!el)return;el.innerHTML='';TECHS.forEach(function(t){var chip=document.createElement('span');chip.className='tech-chip';chip.appendChild(document.createTextNode(t));var btn=document.createElement('button');btn.innerHTML='&#x2715;';btn.onclick=function(){removeTech(t);};chip.appendChild(btn);el.appendChild(chip);});}
+function renderTechs(){var el=document.getElementById('tech-chips');if(!el)return;el.innerHTML='';TECHS.forEach(function(t){var chip=document.createElement('span');chip.className='tech-chip';chip.appendChild(document.createTextNode(t));
+  var st=document.createElement('select');st.setAttribute('aria-label','Store for '+t);['','Yellville','Harrison'].forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v||'Both stores';st.appendChild(o);});st.value=techStore(t);st.onchange=function(){setTechStore(t,st.value);};chip.appendChild(st);
+  var btn=document.createElement('button');btn.innerHTML='&#x2715;';btn.setAttribute('aria-label','Remove '+t);btn.onclick=function(){removeTech(t);};chip.appendChild(btn);el.appendChild(chip);});}
 
 function writeVendors(){if(DB){DB.ref('vendors').set(VENDORS);}else{saveLocal();}}
 function addVendor(){var n=document.getElementById('new-vendor').value.trim();if(!n||VENDORS.indexOf(n)>=0)return;VENDORS.push(n);writeVendors();renderVendors();renderPartOrders();document.getElementById('new-vendor').value='';}
 function removeVendor(n){dangerConfirm('Remove vendor?','Remove '+n+' from the vendor list?','Yes, remove',function(){VENDORS=VENDORS.filter(function(v){return v!==n;});writeVendors();renderVendors();renderPartOrders();});}
 function renderVendors(){var el=document.getElementById('vendor-chips');if(!el)return;if(!VENDORS.length){el.innerHTML='<div style="font-size:12px;color:var(--muted);font-style:italic">No vendors yet — add your suppliers below.</div>';return;}el.innerHTML='';VENDORS.forEach(function(v){var chip=document.createElement('span');chip.className='tech-chip';chip.appendChild(document.createTextNode(v));var btn=document.createElement('button');btn.innerHTML='&#x2715;';btn.onclick=function(){removeVendor(v);};chip.appendChild(btn);el.appendChild(chip);});}
-function populateTechSels(){['m-tech','wo-tf'].forEach(function(id){var sel=document.getElementById(id);if(!sel)return;var cur=sel.value;sel.innerHTML=id==='m-tech'?'<option>Unassigned</option>':'<option value="">All Techs</option>';TECHS.forEach(function(t){var o=document.createElement('option');o.value=t;o.textContent=t;sel.appendChild(o);});if(cur)sel.value=cur;});}
+function populateTechSels(){
+  techSel(document.getElementById('m-tech').value);
+  var sel=document.getElementById('wo-tf'),lf=document.getElementById('wo-lf').value,cur=sel.value,L=techsAt(lf);if(cur&&TECHS.indexOf(cur)>=0&&L.indexOf(cur)<0)cur='';
+  sel.innerHTML='<option value="">All Techs</option>'+L.map(function(t){return '<option value="'+escHtml(t)+'">'+escHtml(t)+'</option>';}).join('');sel.value=cur;
+}
 function vendorOptionListHTML(){
   var list=['Stihl'].concat(VENDORS.filter(function(v){return v!=='Stihl';}));
   return '<option value="">None</option>'+list.map(function(v){return '<option value="'+escHtml(v)+'">'+escHtml(v)+'</option>';}).join('');
@@ -3039,7 +3091,7 @@ function startWOFromWebReq(id){
   var pre=window.INTAKE?INTAKE.decode(r.problem):null;
   if(pre){IQ.prefill=pre;IQ.prefill.sentence=INTAKE.strip(r.problem).split('\n\n')[0];var nAns=Object.keys(pre.answers).length;document.getElementById('iq-note').innerHTML='<b>The customer answered '+nAns+' question'+(nAns===1?'':'s')+' online.</b> Ask the questions to confirm them and do the hands-on checks.';}
   document.getElementById('m-notes').value='From website request'+(r.dropoff?' ('+r.dropoff+')':'')+', '+webReqWhen(r.createdAt)+'.';
-  if(r.store==='Yellville'||r.store==='Harrison')document.getElementById('m-location').value=r.store;
+  if(r.store==='Yellville'||r.store==='Harrison'){document.getElementById('m-location').value=r.store;techSel(document.getElementById('m-tech').value);pgTotals(document.getElementById('pt-body'));}
   // Existing customer with the same phone number? Pick them. Otherwise open New Customer already filled in.
   var d=webReqDigits(r.phone),match=null;
   if(d.length>=7)Object.keys(CUSTS).some(function(k){if(webReqDigits(CUSTS[k].phone)===d){match=k;return true;}return false;});
@@ -3112,7 +3164,7 @@ function stockWOFromWebReq(id){
   document.getElementById('m-brand').value=r.brand||'';document.getElementById('m-model').value=r.model||'';
   document.getElementById('m-year').value=r.year||'';document.getElementById('m-hours').value=r.hours||'';
   document.getElementById('m-notes').value='Trade-in from '+(r.name||'')+(r.phone?' ('+r.phone+')':'')+', website request '+webReqWhen(r.createdAt)+'.';
-  if(r.store==='Yellville'||r.store==='Harrison')document.getElementById('m-location').value=r.store;
+  if(r.store==='Yellville'||r.store==='Harrison'){document.getElementById('m-location').value=r.store;techSel(document.getElementById('m-tech').value);pgTotals(document.getElementById('pt-body'));}
 }
 // Tune-up reminder sign-ups from the website: add the person (or match them by phone) and log their machine,
 // so it shows up in Reminders when its season comes around.
@@ -3193,14 +3245,15 @@ function renderBoard(){
   var mine=myOn();el.classList.toggle('mine',mine);
   [['my-all',!mine],['my-me',mine]].forEach(function(b){var e=document.getElementById(b[0]);e.classList.toggle('on',b[1]);e.setAttribute('aria-pressed',b[1]);});
   if(mine){el.innerHTML=myJobsHTML(open);return;}
-  var allTechs=['Unassigned'].concat(TECHS);
+  // Only this store's techs get a column. Another store's tech shows up only while holding one of these jobs, so no job disappears.
+  var here=techsAt(locF),allTechs=['Unassigned'].concat(TECHS.filter(function(t){return here.indexOf(t)>=0||open.some(function(o){return o.tech===t;});}));
   el.innerHTML=allTechs.map(function(tech){
     // Quick jobs keep their place in line (urgent first, then date in); they just carry a ⚡ Quick label.
     // A job whose tech was removed from the list lands under Unassigned (with a "was: name" tag) instead of vanishing.
     var jobs=open.filter(function(o){var t=o.tech&&TECHS.indexOf(o.tech)>=0?o.tech:'Unassigned';return t===tech;});
     var overloaded=jobs.length>=4;
     var cards=jobs.length?jobs.map(boardCard).join(''):'<div class="board-empty">No open orders</div>';
-    return '<div class="board-col"><div class="board-col-hdr'+(overloaded?' overloaded':'')+'"><span>'+escHtml(tech)+'</span><span class="col-count">'+jobs.length+'</span></div><div class="board-col-body">'+cards+'</div></div>';
+    return '<div class="board-col"><div class="board-col-hdr'+(overloaded?' overloaded':'')+'"><span>'+escHtml(techLabel(tech,locF))+'</span><span class="col-count">'+jobs.length+'</span></div><div class="board-col-body">'+cards+'</div></div>';
   }).join('');
 }
 
@@ -3378,7 +3431,7 @@ function openNewWO(){
   document.getElementById('m-tech').value='Unassigned';document.getElementById('m-etype').value='Chainsaw';
   document.getElementById('m-status').value='Intake';document.getElementById('m-datein').value=today();
   document.getElementById('m-urg').checked=false;document.getElementById('m-quick').checked=false;document.getElementById('m-stock').checked=false;document.getElementById('m-auth').value='';document.getElementById('m-deposit').checked=false;document.getElementById('m-paid').checked=false;document.getElementById('m-notes-ts').textContent='';
-  document.getElementById('pt-body').innerHTML='';document.getElementById('waiting-parts-row').style.display='none';
+  document.getElementById('m-notax').checked=false;techSel();pgFill(document.getElementById('pt-body'),[]);document.getElementById('waiting-parts-row').style.display='none';
   renderEstSuggest();woLayout(1);
   document.getElementById('wo-modal').classList.add('open');
 }
@@ -3400,25 +3453,20 @@ function openEditWO(id){
   document.getElementById('m-ticket').value=o.ticket||'';
   document.getElementById('m-location').value=o.location||'Yellville';
   document.getElementById('waiting-parts-row').style.display=o.status==='Waiting on Parts'?'block':'none';
-  var pb=document.getElementById('pt-body');pb.innerHTML='';(o.parts||[]).forEach(function(p){appPR(p);});
+  document.getElementById('m-notax').checked=!!o.noTax;techSel(o.tech);pgFill(document.getElementById('pt-body'),o.parts);
   closeM('det-modal');renderEstSuggest();woLayout(1);document.getElementById('wo-modal').classList.add('open');
 }
 function quickStatus(id,s){var o=ORDERS[id];if(!o)return;setStatus(o,s);if(s!=='Waiting on Parts')o.partsWaiting='';writeOrderFields(o,['status','statusTs','partsWaiting','dateOut','doneAuto']);openDet(id);}
-
-function addPRow(){appPR({desc:'',qty:1,note:''});}
-// Values are set as DOM properties (never pasted into HTML) so inch marks like 18" chain survive an edit + save.
-function appPR(p){var tr=document.createElement('tr');tr.setAttribute('data-pn',p.pn||'');var si='border:1.5px solid var(--silver);border-radius:3px;padding:4px 6px;font-size:12px;background:var(--white);color:var(--dark);width:100%;font-family:Barlow,sans-serif';tr.innerHTML='<td style="width:40%"><input type="text" placeholder="e.g. Air filter, Labor — rebuild" style="'+si+'"></td><td style="width:12%"><input type="number" min="1" style="'+si+'"></td><td style="display:flex;gap:4px;padding:0"><input type="text" placeholder="Optional notes..." style="'+si+';flex:1"><button class="btn sm del" onclick="this.closest(\'tr\').remove()" style="padding:3px 7px;flex-shrink:0">&#x2715;</button></td>';var ins=tr.querySelectorAll('input');ins[0].value=p.desc||'';ins[1].value=p.qty||1;ins[2].value=p.note||'';document.getElementById('pt-body').appendChild(tr);}
-function getParts(){var parts=[];document.querySelectorAll('#pt-body tr').forEach(function(r){var ins=r.querySelectorAll('input');if(ins[0]&&ins[0].value.trim())parts.push({pn:r.getAttribute('data-pn')||'',desc:ins[0].value,qty:parseFloat(ins[1].value)||1,note:ins[2]?ins[2].value:''});});return parts;}
 
 var _editBase=null,_woSaving=false;
 // Every field the work order form owns.
 function readWOForm(){
   var g=function(id){return document.getElementById(id).value;};
-  return {custId:g('m-cust'),tag:g('m-tag'),ticket:g('m-ticket'),location:g('m-location'),tech:g('m-tech'),equipType:g('m-etype'),brand:g('m-brand'),year:g('m-year'),product:g('m-product'),model:g('m-model'),serial:g('m-serial'),engine:g('m-engine'),hours:g('m-hours'),complaint:g('m-complaint'),notes:g('m-notes'),status:g('m-status'),quick:document.getElementById('m-quick').checked,stock:document.getElementById('m-stock').checked,authAmt:g('m-auth').trim(),dateIn:g('m-datein'),estDate:g('m-estdate'),dateOut:g('m-dateout'),urgent:document.getElementById('m-urg').checked,deposit:document.getElementById('m-deposit').checked,paid:document.getElementById('m-paid').checked,partsWaiting:g('m-parts-waiting'),parts:getParts()};
+  return {custId:g('m-cust'),tag:g('m-tag'),ticket:g('m-ticket'),location:g('m-location'),tech:g('m-tech'),equipType:g('m-etype'),brand:g('m-brand'),year:g('m-year'),product:g('m-product'),model:g('m-model'),serial:g('m-serial'),engine:g('m-engine'),hours:g('m-hours'),complaint:g('m-complaint'),notes:g('m-notes'),status:g('m-status'),quick:document.getElementById('m-quick').checked,stock:document.getElementById('m-stock').checked,authAmt:g('m-auth').trim(),dateIn:g('m-datein'),estDate:g('m-estdate'),dateOut:g('m-dateout'),urgent:document.getElementById('m-urg').checked,deposit:document.getElementById('m-deposit').checked,paid:document.getElementById('m-paid').checked,partsWaiting:g('m-parts-waiting'),noTax:document.getElementById('m-notax').checked,parts:pgParts(document.getElementById('pt-body'))};
 }
 // Compare two field values, treating blank/unset/false the same and ignoring number-vs-text differences in parts.
 function woFieldKey(f,v){
-  if(f==='parts')return JSON.stringify(asArr(v).map(function(p){return [p.pn||'',p.desc||'',String(p.qty||''),p.note||''];}));
+  if(f==='parts')return JSON.stringify(asArr(v).map(function(p){return [p.pn||'',p.desc||'',String(p.qty||''),p.note||'',p.price==null?'':String(p.price)];}));
   if(v===undefined||v===null||v===false)return '';
   return String(v);
 }
@@ -3439,6 +3487,7 @@ function saveWO(){
   var cid=document.getElementById('m-cust').value;
   if(!cid&&document.getElementById('m-stock').checked){cid=stockCustomerId();document.getElementById('m-cust').value=cid;}
   if(!cid){if(document.querySelector('.modal.stepped'))woNeedCust();else alert('Please select a customer.');return;}
+  if([].some.call(document.getElementById('pt-body').rows,pgBad)){alert('A price in the parts list isn’t a number. Fix it, or clear it, then save.');return;}
   var f=readWOForm(),stamp=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
   if(!editWOid&&!woReqCheck())return;
   if(!editWOid){
@@ -3463,7 +3512,7 @@ function saveWO(){
     conflicts.push(k);
   });
   if(conflicts.length){
-    var LBL={custId:'Customer',tech:'Tech',status:'Status',notes:'Notes',parts:'Parts list',complaint:'Complaint',estDate:'Est. completion',dateOut:'Date completed',partsWaiting:'Parts being waited on',authAmt:'Approved amount'};
+    var LBL={custId:'Customer',tech:'Tech',status:'Status',notes:'Notes',parts:'Parts list',noTax:'Sales tax',complaint:'Complaint',estDate:'Est. completion',dateOut:'Date completed',partsWaiting:'Parts being waited on',authAmt:'Approved amount'};
     var names=conflicts.map(function(k){return LBL[k]||k;}).join(', ');
     if(!confirm('While you had this job open, someone else changed: '+names+'.\n\nOK = save YOUR version of those (replaces theirs).\nCancel = keep THEIR version of those. Your other changes still save.')){
       changed=changed.filter(function(k){return conflicts.indexOf(k)<0;});
@@ -4024,7 +4073,6 @@ function iqDetailHtml(o){
 function openDet(id){
   var o=ORDERS[id];if(!o)return;var typed=detNote(),keepNote=(typed&&typed.id==='ql-gen-note-'+id)?typed.value:'';   // a half-typed note survives a redraw
   var c=CUSTS[o.custId]||{};
-  var prows=(o.parts||[]).map(function(p,pi){return '<tr><td style="padding:5px 8px;border-bottom:1px solid var(--off);font-family:monospace;font-size:11px;color:var(--gray2)">'+escHtml(p.pn||'')+'</td><td style="padding:5px 8px;border-bottom:1px solid var(--off)">'+escHtml(p.desc)+'</td><td style="padding:5px 8px;border-bottom:1px solid var(--off);text-align:center">'+p.qty+'</td><td style="padding:5px 8px;border-bottom:1px solid var(--off);color:var(--gray2)">'+escHtml(p.note||'')+'</td><td style="padding:3px 4px;border-bottom:1px solid var(--off)"><button onclick="deletePart(\''+id+'\','+pi+')" style="background:none;border:none;cursor:pointer;color:var(--red);font-size:13px;padding:2px 5px;font-weight:700">&#x2715;</button></td></tr>';}).join('');
   var stats=STATUS_LIST;
   var sbtns=stats.map(function(s){var isW=s==='Waiting on Parts';return '<button class="sbtn'+(isW?' waiting-btn':'')+(o.status===s?' active':'')+'" onclick="quickStatus(\''+id+'\',\''+s+'\')">'+s+'</button>';}).join('');
   var eqf=[['Type',o.equipType],['Brand',o.brand],['Year',o.year],['Product #',o.product],['Model',o.model],['Serial #',o.serial||(o.noSerial?'No plate / unreadable':'')],['Engine',o.engine],['Hrs / Condition',o.hours]].filter(function(f){return f[1];});
@@ -4062,15 +4110,16 @@ function openDet(id){
     +'</div>'
     +diagHtml
     +'<hr>'
-    +(o.parts&&o.parts.length?'<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:4px 8px;border-bottom:1.5px solid var(--silver)">Part #</th><th style="text-align:left;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:4px 8px;border-bottom:1.5px solid var(--silver)">Description</th><th style="text-align:center;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:4px 8px;border-bottom:1.5px solid var(--silver)">Qty</th><th style="text-align:left;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:4px 8px;border-bottom:1.5px solid var(--silver)">Notes</th></tr></thead><tbody>'+prows+'</tbody></table>':'<div style="font-size:12px;color:var(--muted);padding:6px 0;font-style:italic">No parts or labor logged.</div>')
+    +'<div class="sect-lbl">Parts &amp; Labor</div><table class="pt pg det"><thead><tr><th style="width:17%">Part #</th><th>Description</th><th class="r" style="width:9%">Qty</th><th class="r" style="width:13%">Price each</th><th class="r" style="width:13%">Amount</th><th style="width:18%">Notes</th><th style="width:34px"></th></tr></thead><tbody id="det-parts" data-wo="'+id+'"></tbody></table>'+pgTotalsHTML(o.noTax)+'<details class="ord-more"><summary>Add a part that needs to be ordered</summary>'
     +'<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;padding:8px;background:var(--off);border-radius:3px;border:1.5px solid var(--silver);margin-top:6px">'
     +'<div style="width:96px"><div style="font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:3px">Part #</div><input type="text" id="ql-pn-'+id+'" placeholder="optional" style="width:100%;padding:6px 9px;border:1.5px solid var(--silver);border-radius:3px;font-size:13px;font-family:Barlow,sans-serif;background:var(--white);color:var(--dark)"></div>'
     +'<div style="flex:2;min-width:120px"><div style="font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:3px">Description</div><input type="text" id="ql-note-'+id+'" placeholder="e.g. Air filter, Labor..." style="width:100%;padding:6px 9px;border:1.5px solid var(--silver);border-radius:3px;font-size:13px;font-family:Barlow,sans-serif;background:var(--white);color:var(--dark)"></div>'
     +'<div style="width:60px"><div style="font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:3px">Qty</div><input type="number" id="ql-qty-'+id+'" value="1" min="1" style="width:100%;padding:6px 9px;border:1.5px solid var(--silver);border-radius:3px;font-size:13px;font-family:Barlow,sans-serif;background:var(--white);color:var(--dark)"></div>'
+    +'<div style="width:80px"><div style="font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:3px">Price each</div><input type="text" inputmode="decimal" id="ql-price-'+id+'" placeholder="optional" style="width:100%;padding:6px 9px;border:1.5px solid var(--silver);border-radius:3px;font-size:13px;font-family:Barlow,sans-serif;background:var(--white);color:var(--dark)"></div>'
     +'<div style="width:120px"><div style="font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:3px">Order From</div><select id="ql-vendor-'+id+'" style="width:100%;padding:6px 9px;border:1.5px solid var(--silver);border-radius:3px;font-size:13px;font-family:Barlow,sans-serif;background:var(--white);color:var(--dark)">'+vendorOptionListHTML()+'</select></div>'
-    +'<label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--gray2);align-self:flex-end;padding:6px 0;white-space:nowrap"><input type="checkbox" id="ql-order-'+id+'" style="width:15px;height:15px;accent-color:var(--red)"> Needs to be ordered</label>'
+    +'<label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--gray2);align-self:flex-end;padding:6px 0;white-space:nowrap"><input type="checkbox" id="ql-order-'+id+'" checked style="width:15px;height:15px;accent-color:var(--red)"> Needs to be ordered</label>'
     +'<button class="btn sm primary" onclick="quickAddPart(\''+id+'\')" style="align-self:flex-end">+ Add Part</button>'
-    +'</div>'
+    +'</div></details>'
     +'<div class="sect-lbl">Customer Contact Log</div>'+logHtml
     +'<button class="btn sm outline" onclick="openContactLog(\''+id+'\')" style="margin-top:8px">+ Log Contact</button>'
     +'<div id="sig-section-'+id+'">'+sigSectionHtml(id)+'</div>'
@@ -4080,6 +4129,7 @@ function openDet(id){
     +'<input type="file" id="att-file-'+id+'" accept="image/*,application/pdf" multiple style="display:none" onchange="handleAttach(\''+id+'\',this)">'
     +'<div style="padding:8px 0 4px;font-size:15px;display:flex;gap:8px;flex-wrap:wrap">'+(o.paid?'<span class="b-paid">Paid in Full</span>':o.deposit?'<span class="b-deposit">Deposit Taken</span>':'<span style="color:var(--muted)">No payment recorded</span>')+'</div>'+textRowHTML(o.custId)+'<div class="mfoot"><button class="btn" onclick="askClose(\'det-modal\')">Close</button><button class="btn" onclick="leaveDet(function(){openEditWO(\''+id+'\');},true)">Edit</button>'+(c.phone?'<button class="btn success" style="padding:6px 12px" onclick="textCustomer(\''+id+'\')">📱 Text from Cell Phone</button>':'')+'<button class="btn success" onclick="printWO(\''+id+'\')">Print Work Order</button><button class="btn" onclick="downloadInvoice(\''+id+'\')">&#x2B07; Download Invoice</button></div>';
   if(keepNote)document.getElementById('ql-gen-note-'+id).value=keepNote;
+  pgFill(document.getElementById('det-parts'),o.parts);
   detShow('job:'+id);
   loadSignatures(id,function(){var el=document.getElementById('sig-section-'+id);if(el)el.innerHTML=sigSectionHtml(id);});
 }
@@ -4201,10 +4251,13 @@ function printWO(id){
       +'<td style="padding:5px 7px;border:1px solid #ccc">'+(p.pn?'<strong>'+escHtml(p.pn)+'</strong> — ':'')+escHtml(p.desc)+(p.note?' <span style="color:#888;font-size:10px">('+escHtml(p.note)+')</span>':'')+'</td>'
       +'<td style="padding:5px 7px;border:1px solid #ccc;text-align:center"></td>'
       +'<td style="padding:5px 7px;border:1px solid #ccc;text-align:center">'+p.qty+'</td>'
+      +(priced?tdr+(TextRules.line(p)===null?'':TextRules.money(TextRules.cents(p.price)))+'</td>'+tdr+(TextRules.line(p)===null?'':TextRules.money(TextRules.line(p)))+'</td>':'')
       +'</tr>';
   }).join('');
-  var blanks=Math.max(0,5-existParts);var blankPRows='';
-  for(var bi=0;bi<blanks;bi++){blankPRows+='<tr><td style="padding:5px 7px;border:1px solid #ccc;height:24px"></td><td style="padding:5px 7px;border:1px solid #ccc"></td><td style="padding:5px 7px;border:1px solid #ccc"></td></tr>';}
+  var pb=window.TextRules?TextRules.bill(o):{count:0,missing:0},priced=pb.count>pb.missing,tdr='<td style="padding:5px 7px;border:1px solid #ccc;text-align:right">';
+  var blanks=Math.max(0,(priced?4:5)-existParts);var blankPRows='';
+  for(var bi=0;bi<blanks;bi++){blankPRows+='<tr><td style="padding:5px 7px;border:1px solid #ccc;height:24px"></td><td style="padding:5px 7px;border:1px solid #ccc"></td><td style="padding:5px 7px;border:1px solid #ccc"></td>'+(priced?tdr+'</td>'+tdr+'</td>':'')+'</tr>';}
+  if(priced)blankPRows+='<tr><td colspan="5" style="padding:5px 7px;border:1px solid #ccc;text-align:right">'+(pb.missing?'<span style="float:left">'+pb.missing+' not priced</span>':'')+'Subtotal '+TextRules.money(pb.sub)+' &nbsp; '+(o.noTax?'No sales tax':'Tax '+(pb.rate/100)+'% '+TextRules.money(pb.tax))+' &nbsp; <strong>Total '+TextRules.money(pb.total)+'</strong></td></tr>';
   // ── PAGE 1: COUNTER COPY ─────────────────────────────────────────────────
   var page1=''
     +'<div style="font-family:Arial,sans-serif;max-width:720px;margin:0 auto;padding:18px 22px;color:#1a1a1a">'
@@ -4338,6 +4391,7 @@ function printWO(id){
     +'<th style="padding:4px 7px;text-align:left;font-size:9px;letter-spacing:.05em;text-transform:uppercase">Description</th>'
     +'<th style="padding:4px 7px;text-align:center;font-size:9px;letter-spacing:.05em;text-transform:uppercase;width:100px">Part #</th>'
     +'<th style="padding:4px 7px;text-align:center;font-size:9px;letter-spacing:.05em;text-transform:uppercase;width:55px">Qty</th>'
+    +(priced?['Price','Amount'].map(function(h){return '<th style="padding:4px 7px;text-align:right;font-size:9px;letter-spacing:.05em;text-transform:uppercase;width:72px">'+h+'</th>';}).join(''):'')
     +'</tr></thead>'
     +'<tbody>'+prows+blankPRows+'</tbody>'
     +'</table>'
@@ -4653,6 +4707,88 @@ function callListHTML(){
   return h+'</div>';
 }
 function callNextLine(o){var p=callPlan(o);return !p?'':'<div class="cl-next">'+(p.done?'Final notice mailed':p.due?'Due for a call today':'Next call: '+dayText(p.day))+'</div>';}
+// ── Parts & labor sheet: the same rows on the job card (saves as you leave each box) and on the work order form (saves with the form).
+// There is always one empty row at the bottom. Money math is in functions/text-rules.js, so the text and the screen can't disagree.
+var PG_COLS=[['pn','Part #','Part #'],['desc','Description','Part or labor'],['qty','Quantity','Qty'],['price','Price each','Price'],['amt'],['note','Notes','Notes']];
+function pgRow(tb,p){
+  var tr=document.createElement('tr');tr._was=p||null;p=p||{};
+  PG_COLS.forEach(function(c){
+    var td=document.createElement('td');td.className='c-'+c[0];tr.appendChild(td);if(c[0]==='amt')return;
+    var i=document.createElement('input');i.type='text';i.setAttribute('aria-label',c[1]);i.placeholder=c[2];i.autocomplete='off';i.setAttribute('data-c',c[0]);
+    if(c[0]==='qty'||c[0]==='price')i.inputMode='decimal';
+    var v=p[c[0]];i.value=c[0]==='price'?pgPrice(v):v==null?'':v;td.appendChild(i);
+  });
+  var x=document.createElement('td');x.className='c-x';x.innerHTML='<button type="button" tabindex="-1" aria-label="Remove this line">&#x2715;</button>';tr.appendChild(x);
+  tb.appendChild(tr);pgDraw(tr);return tr;
+}
+function pgPrice(v){var c=window.TextRules?TextRules.cents(v):null;return c===null?(v==null?'':String(v)):(c/100).toFixed(2);}
+function pgVal(tr,c){return tr.querySelector('[data-c="'+c+'"]').value.trim();}
+// What a row holds, or null if it's empty.
+function pgRead(tr){
+  var pr=pgVal(tr,'price'),c=window.TextRules?TextRules.cents(pr):null,p={pn:pgVal(tr,'pn'),desc:pgVal(tr,'desc'),qty:parseFloat(pgVal(tr,'qty'))||1,note:pgVal(tr,'note')};
+  if(!p.pn&&!p.desc&&!p.note&&!pr)return null;
+  if(c!==null)p.price=c/100;return p;
+}
+function pgBad(tr){var v=pgVal(tr,'price');return !!v&&(!window.TextRules||TextRules.cents(v)===null);}
+function pgDraw(tr){
+  var p=pgRead(tr),c=p&&window.TextRules?TextRules.line(p):null;
+  tr.querySelector('.c-amt').textContent=c===null?'':TextRules.money(c);tr.classList.toggle('blank',!p);tr.classList.toggle('noted',!!(p&&p.note));
+  tr.querySelector('.c-price').classList.toggle('bad',pgBad(tr));
+}
+function pgParts(tb){return [].map.call(tb.rows,pgRead).filter(Boolean);}
+function pgTotals(tb){
+  var box=tb.closest('table').nextElementSibling,id=tb.getAttribute('data-wo'),o=id?ORDERS[id]||{}:{location:document.getElementById('m-location').value};if(!window.TextRules||!box)return;
+  var no=box.querySelector('input').checked,R=TextRules,b=R.bill({location:o.location,noTax:no,parts:pgParts(tb)}),bad=[].some.call(tb.rows,pgBad),store=o.location==='Harrison'?'Harrison':'Yellville';
+  box.querySelector('dl').innerHTML='<dt>Subtotal</dt><dd>'+R.money(b.sub)+'</dd><dt>'+(no?'No sales tax':store+' tax '+(b.rate/100)+'%')+'</dt><dd>'+R.money(b.tax)+'</dd><dt class="big">Total</dt><dd class="big">'+R.money(b.total)+'</dd>';
+  box.querySelector('.miss').textContent=bad?'A price isn’t a number. Fix it, or clear it.':b.missing?b.missing+' line'+(b.missing===1?' has':'s have')+' no price yet. Type 0 for no charge.':'';
+}
+function pgTotalsHTML(no){return '<div class="pg-tot"><label><input type="checkbox"'+(no?' checked':'')+'> No sales tax (exempt)</label><dl></dl><div class="miss" role="status"></div></div>';}
+function pgFill(tb,parts){tb.innerHTML='';asArr(parts).forEach(function(p){pgRow(tb,p);});pgRow(tb);pgTotals(tb);}
+// Job card: one row goes to the database when someone leaves a box. Matched by what the row held before, so another device's lines survive.
+function pgSave(tb,tr){
+  var id=tb.getAttribute('data-wo'),o=ORDERS[id],was=tr._was,now=pgRead(tr);if(!id||!o||!now||pgBad(tr)||(was&&samePart(was,now)))return;
+  var put=function(cur){var a=asArr(cur);for(var i=0;was&&i<a.length;i++)if(samePart(a[i],was)){a[i]=now;return a;}a.push(now);return a;};
+  tr._was=now;o.parts=put(o.parts);
+  if(!DB){ORDERS[id]=o;saveLocal();return;}
+  DB.ref('orders/'+id+'/parts').transaction(put);
+}
+(function(){
+  var sheet=function(e){var t=e.target;return t.closest&&t.closest('.pg tbody');};
+  document.addEventListener('input',function(e){var tb=sheet(e);if(!tb)return;var tr=e.target.closest('tr');pgDraw(tr);if(tr===tb.lastElementChild&&pgRead(tr))pgRow(tb);pgTotals(tb);});
+  document.addEventListener('change',function(e){
+    var tb=sheet(e);
+    if(tb){var tr=e.target.closest('tr');if(e.target.getAttribute('data-c')==='price')e.target.value=pgPrice(e.target.value);pgDraw(tr);pgSave(tb,tr);pgTotals(tb);return;}
+    var box=e.target.closest&&e.target.closest('.pg-tot');if(!box)return;
+    tb=box.previousElementSibling.tBodies[0];var o=ORDERS[tb.getAttribute('data-wo')];
+    if(o){o.noTax=e.target.checked;writeOrderFields(o,['noTax']);}pgTotals(tb);
+  });
+  // Enter and the up/down arrows move like a spreadsheet; Tab goes across.
+  document.addEventListener('keydown',function(e){
+    var tb=sheet(e),d=e.key==='Enter'||e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0;if(!tb||!d||e.isComposing||!e.target.getAttribute('data-c'))return;
+    e.preventDefault();var tr=e.target.closest('tr'),to=d>0?tr.nextElementSibling:tr.previousElementSibling;if(to){var i=to.querySelector('[data-c="'+e.target.getAttribute('data-c')+'"]');i.focus();i.select();}
+  });
+  document.addEventListener('click',function(e){
+    var tb=sheet(e);if(!tb||!e.target.closest('.c-x button'))return;var tr=e.target.closest('tr'),id=tb.getAttribute('data-wo'),o=ORDERS[id];
+    if(id&&o&&tr._was){var i=-1;asArr(o.parts).some(function(p,n){if(samePart(p,tr._was)){i=n;return true;}return false;});if(i>=0){o.parts=asArr(o.parts);deletePart(id,i);return;}}
+    tr.remove();if(!tb.rows.length||pgRead(tb.lastElementChild))pgRow(tb);pgTotals(tb);
+  });
+  document.getElementById('m-location').addEventListener('change',function(){
+    var s=document.getElementById('m-tech'),st=techStore(s.value);techSel(st&&st!==this.value?'Unassigned':s.value);pgTotals(document.getElementById('pt-body'));});
+})();
+// ── Which store a tech works at. Saved as settings/techStores [{name,store}]; a tech with no store shows at both.
+function techStore(t){var r=asArr(SETTINGS.techStores).filter(function(x){return x.name===t;})[0];return r&&(r.store==='Yellville'||r.store==='Harrison')?r.store:'';}
+function techsAt(loc){return TECHS.filter(function(t){var s=techStore(t);return !loc||!s||s===loc;});}
+function techLabel(t,loc){var s=techStore(t);return t+(loc&&s&&s!==loc?' ('+s+')':'');}
+function setTechStore(t,v){
+  var L=TECHS.map(function(n){return {name:n,store:n===t?v:techStore(n)};}).filter(function(x){return x.store;});
+  SETTINGS.techStores=L;if(DB)DB.ref('settings/techStores').set(L);else saveLocal();populateTechSels();renderBoard();
+}
+// The tech box on the form: this store's techs, plus whoever already has the job so an edit can't drop them.
+function techSel(want){
+  var s=document.getElementById('m-tech'),loc=document.getElementById('m-location').value,L=techsAt(loc);
+  if(want&&want!=='Unassigned'&&L.indexOf(want)<0)L=L.concat(want);
+  s.innerHTML='<option>Unassigned</option>'+L.map(function(t){return '<option value="'+escHtml(t)+'">'+escHtml(techLabel(t,loc))+'</option>';}).join('');s.value=want||'Unassigned';
+}
 // ── My jobs: one tech's own work, in order. The name is remembered on this device for whoever is signed in.
 var MY={on:null,pick:false};
 function myKey(k){return 'my_'+k+'_'+((CURRENT_USER&&CURRENT_USER.uid)||'x');}
@@ -4664,7 +4800,7 @@ function myShow(v){MY.on=v;MY.pick=false;mySet('on',v?'1':'');renderBoard();}
 function myPick(i){mySet('tech',TECHS[i]);MY.pick=false;renderBoard();}
 function myJobsHTML(open){
   var me=myName();
-  if(!me||MY.pick)return '<div class="my-pick"><b>Which one are you?</b><div>'+TECHS.map(function(t,i){return '<button class="btn" onclick="myPick('+i+')">'+escHtml(t)+'</button>';}).join('')+'</div></div>';
+  if(!me||MY.pick)return '<div class="my-pick"><b>Which one are you?</b><div>'+techsAt((document.getElementById('board-loc-f')||{}).value).map(function(t){return '<button class="btn" onclick="myPick('+TECHS.indexOf(t)+')">'+escHtml(t)+'</button>';}).join('')+'</div></div>';
   var mine=open.filter(function(o){return o.tech===me;}),free=open.filter(function(o){return !o.tech||TECHS.indexOf(o.tech)<0;}).length;
   var by=function(L){return mine.filter(function(o){return L.indexOf(o.status||'Intake')>=0;}).sort(function(a,b){return (b.urgent?1:0)-(a.urgent?1:0)||String(a.dateIn||'9').localeCompare(String(b.dateIn||'9'))||(a.woNum||0)-(b.woNum||0);});};
   var col=function(t,L,none){return '<div class="board-col"><div class="board-col-hdr"><span>'+t+'</span><span class="col-count">'+L.length+'</span></div><div class="board-col-body">'+(L.length?L.map(boardCard).join(''):'<div class="board-empty">'+none+'</div>')+'</div></div>';};
@@ -4809,7 +4945,7 @@ var WO_AT=0,WO_STEP=1,WO_STEPS=['Customer','Machine','Problem','Finish'],WO_ASK=
   tag(2,['m-year','m-product','m-engine','m-hours'].map(f),true);
   tag(3,[f('m-auth'),el('iq-start').closest('.iq-launch'),el('iq-panel'),f('m-complaint'),ph.previousElementSibling.previousElementSibling,ph.previousElementSibling,ph,ph.nextElementSibling]);
   tag(4,[f('m-tech'),lab('m-urg'),f('m-location'),f('m-tag'),f('m-ticket'),f('m-estdate'),el('m-deposit').closest('.g2'),el('wo-save-btn')]);
-  tag(4,[f('m-datein'),f('m-notes'),el('waiting-parts-row'),f('m-status'),f('m-dateout'),tbl.previousElementSibling,tbl,tbl.previousElementSibling.previousElementSibling],true);
+  tag(4,[f('m-datein'),f('m-notes'),el('waiting-parts-row'),f('m-status'),f('m-dateout'),tbl.previousElementSibling,tbl,tbl.nextElementSibling,tbl.previousElementSibling.previousElementSibling],true);
   f('m-auth').classList.add('ws-late');
   var head=document.createElement('div');head.id='wo-steps';
   head.innerHTML='<div class="ws-bar">'+WO_STEPS.map(function(n,i){return '<button type="button" id="ws-'+(i+1)+'" onclick="woStep('+(i+1)+')"><i>'+(i+1)+'</i>'+n+'</button>';}).join('')+'</div><div id="ws-sum"></div><div id="ws-ask"></div>';
@@ -4890,8 +5026,7 @@ function cardState(id){
     out.push(e.id+'='+(e.type==='checkbox'?e.checked:e.value));
   });
   if(id==='wo-modal'){
-    document.querySelectorAll('#pt-body tr').forEach(function(r){var i=r.querySelectorAll('input');   // an empty added line is not a change
-      if((i[0]&&i[0].value.trim())||(i[2]&&i[2].value.trim()))out.push([i[0].value,i[1].value,i[2]?i[2].value:''].join('|'));});
+    out.push('parts='+JSON.stringify(pgParts(document.getElementById('pt-body'))));   // an empty line is not a change
     out.push('files='+FORM_ATTS.length,'iqlog='+JSON.stringify(IQ.log.length?IQ.log:''),'iqpick='+IQ.multi.join('|'));
   }
   if(id==='sig-modal')out.push('ink='+_sigHasInk);
@@ -4985,19 +5120,22 @@ function downloadInvoice(id){
   if(equipLine)ref.push(['Equipment',equipLine]);
   ref.forEach(function(r){doc.setFont('helvetica','bold');doc.text(r[0]+':',M,y);doc.setFont('helvetica','normal');doc.text(String(r[1]),M+100,y);y+=15;});
   y+=10;
-  var body=parts.map(function(p){return [p.pn||'',p.desc||'',String(p.qty||'')];});
+  var R=window.TextRules,b=R?R.bill(o):{count:0,missing:0},priced=b.count>b.missing;
+  var body=parts.map(function(p){return [p.pn||'',p.desc||'',String(p.qty||'')].concat(priced?(R.line(p)===null?['','']:[R.money(R.cents(p.price)),R.money(R.line(p))]):[]);});
   doc.autoTable({
     startY:y,margin:{left:M,right:M},
-    head:[['Part #','Description','Qty']],
+    head:[['Part #','Description','Qty'].concat(priced?['Price','Amount']:[])],
     body:body,
+    foot:priced?[['Subtotal',R.money(b.sub)],[o.noTax?'No sales tax':'Tax '+(b.rate/100)+'%',R.money(b.tax)],['Total',R.money(b.total)]].map(function(r){return [{content:r[0],colSpan:4,styles:{halign:'right'}},{content:r[1],styles:{halign:'right'}}];}):[],
+    showFoot:'lastPage',footStyles:{fillColor:[245,245,245],textColor:[26,26,26]},
     theme:'grid',
     styles:{font:'helvetica',fontSize:10,cellPadding:6,lineColor:[200,200,200],lineWidth:0.5,textColor:[26,26,26]},
     headStyles:{fillColor:[26,26,26],textColor:255,fontStyle:'bold'},
-    columnStyles:{0:{cellWidth:120},2:{cellWidth:50,halign:'center'}}
+    columnStyles:{0:{cellWidth:priced?100:120},2:{cellWidth:50,halign:'center'},3:{cellWidth:70,halign:'right'},4:{cellWidth:75,halign:'right'}}
   });
   var endY=(doc.lastAutoTable&&doc.lastAutoTable.finalY)||y;
   doc.setFontSize(9);doc.setTextColor(130);
-  doc.text('Parts list for quote generation — prices set by point of sale.',M,endY+22);
+  doc.text(priced?(b.missing?b.missing+' line'+(b.missing===1?' is':'s are')+' not priced yet, so this is not the full total.':'Final price is set at the register.'):'Parts list for quote generation — prices set by point of sale.',M,endY+22);
   doc.save('Miller-Parts-Invoice-WO'+(o.woNum||'')+'.pdf');
 }
 // ── Parts lookup + "parts used on this model before" (learned from our own work order history) ──
@@ -5180,9 +5318,11 @@ function quickAddPart(woid){
   var qty=parseFloat(document.getElementById('ql-qty-'+woid).value)||1;
   var o=ORDERS[woid];if(!o)return;
   var pn=(document.getElementById('ql-pn-'+woid)||{}).value;pn=pn?pn.trim():'';
+  var pr=document.getElementById('ql-price-'+woid).value.trim(),pc=window.TextRules?TextRules.cents(pr):null;if(pr&&pc===null){alert('That price isn’t a number.');return;}
   var needsOrder=!!(document.getElementById('ql-order-'+woid)||{}).checked;
   var vendor=(document.getElementById('ql-vendor-'+woid)||{}).value||'';
-  appendOrderParts(o,[{pn:pn,desc:desc,qty:qty,note:needsOrder?'On order':''}]);
+  var line={pn:pn,desc:desc,qty:qty,note:needsOrder?'On order':''};if(pc!==null)line.price=pc/100;
+  appendOrderParts(o,[line]);
   if(needsOrder){
     var equip=[o.brand,o.equipType,o.product?'P#'+o.product:'',o.model?'— '+o.model:'',o.serial?'SN:'+o.serial:''].filter(Boolean).join(' ');
     poAdd('other',{pn:pn,desc:desc,qty:qty,equip:equip,notes:'',
@@ -5269,14 +5409,14 @@ function textCheck(kind,id){
   return r;
 }
 function savePractice(){try{localStorage.setItem('text_practice_sent',JSON.stringify(_sentPractice));}catch(e){}}
-function textCall(kind,id){
+function textCall(kind,id,see){   // see = the exact words the person looked at; the server won't send different ones
   if(!textReal()){
     var r=textCheck(kind,id);if(!r.ok)return Promise.resolve({ok:false,sent:false,why:r.why});
     var rec={state:'sent',at:Date.now()};if(kind==='ready')_sentPractice.jobs[id]=rec;else _sentPractice.hi[r.to]=rec;savePractice();
     return Promise.resolve({ok:true,sent:false,practice:true,body:r.body,why:'Practice only. Nothing was sent.'});
   }
   var u=firebase.auth().currentUser;if(!u)return Promise.resolve({ok:false,sent:false,why:'Sign in first.'});
-  return u.getIdToken().then(function(t){return fetch(TEXT_FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({data:kind==='ready'?{kind:kind,orderId:id,real:true}:{kind:kind,custId:id,real:true}})});})
+  return u.getIdToken().then(function(t){return fetch(TEXT_FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({data:kind==='ready'?{kind:kind,orderId:id,real:true,see:see}:{kind:kind,custId:id,real:true}})});})
     .then(function(r){return r.json();}).then(function(j){if(!j||!j.result)throw 0;return j.result;})
     .catch(function(){return {ok:false,sent:false,why:'No clear answer came back, so the text may or may not have gone out. Call them to be safe.'};});
 }
@@ -5297,11 +5437,11 @@ function sendTextAsk(id){
   var o=ORDERS[id],r=textCheck('ready',id);if(!o)return;
   if(!r.ok){sendBox('<h3>Can&rsquo;t text them</h3><p>'+escHtml(r.why)+'</p><div class="ft"><button type="button" class="btn" data-x="1">Close</button></div>');return;}
   var c=CUSTS[o.custId]||{},real=textReal();
-  var bg=sendBox('<h3>Text '+escHtml(((c.first||'')+' '+(c.last||'')).trim()||'customer')+'</h3><div>To '+escHtml(formatPhone(c.phone))+' &middot; Work order #'+escHtml(o.woNum)+'</div><div class="bub">'+escHtml(r.body)+'</div>'
+  var bg=sendBox('<h3>Text '+escHtml(((c.first||'')+' '+(c.last||'')).trim()||'customer')+'</h3><div>To '+escHtml(formatPhone(c.phone))+' &middot; Work order #'+escHtml(o.woNum)+'</div><div class="bub">'+escHtml(r.body)+'</div>'+(TextRules.noTotal(o)?'<p>No total in this text, because '+escHtml(TextRules.noTotal(o))+'.</p>':'<p>Check the total against the register before you send it.</p>')
     +(r.late?'<p>Real texts only go out from 8 am to 7 pm, so this one would be held back right now.</p>':'')+'<p class="res" role="status"></p><div class="ft"><button type="button" class="btn" data-x="1">Cancel</button><button type="button" class="btn success" id="send-go">'+(real?'Send it':'Practice send')+'</button></div>');
   bg.querySelector('#send-go').onclick=function(){
     var go=this,x=bg.querySelector('[data-x]'),res=bg.querySelector('.res');if(bg._busy)return;bg._busy=true;go.disabled=x.disabled=true;res.className='res';res.textContent=real?'Sending...':'';
-    textCall('ready',id).then(function(a){
+    textCall('ready',id,r.body).then(function(a){
       bg._busy=false;go.remove();x.disabled=false;x.textContent='Close';res.className='res '+(a.ok?'good':'bad');
       if(real&&a.sent)TEXTS[id]={ready:{state:'sent',at:Date.now()}};
       res.textContent=a.why+(a.practice&&!real?' A real one would go on the contact log and take this job off today\u2019s call list.':'');sendRowsRefresh();

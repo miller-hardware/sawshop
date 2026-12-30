@@ -8,13 +8,15 @@ Updated 2026-12-26.
 
 **Rule:** every session that changes this repo adds a dated line here in the same push, says whether it is live or test only, and updates the sections below if they changed. This repo is public, so no customer details, passwords or private business numbers.
 
-- **2026-12-30, test only (`test-pricing.html`):** parts list as a spreadsheet with prices, tax and total, the total in the ready text, and techs by store.
-  - Tax: Yellville 9.75%, Harrison 9.5%, by the job's location, on every line including labor (Michael confirmed labor is taxed). `noTax` on a job turns it off. `parts[].price` is dollars; blank means not priced, 0 means no charge.
-  - The text gets a total only when every line has a price and the job isn't marked paid. The server refuses to send if its wording differs from what the person saw.
-  - Techs' stores: `settings/techStores` `[{name, store}]`; no store means both. The test page writes it to the live database; the everyday app ignores it for now.
-  - The everyday app drops prices from a job if its parts list is edited there, until this goes live.
+- **2026-12-30, test only (`test-pricing.html`), waiting on Michael's OK:**
   - Saved prices: LABOR $100, SHOPLABOR $100, ENVIRO FEE $5 fill in by part number. Edited in Settings, saved as `settings/priceList` `[{pn, desc, price}]`; `PRICE_START` is only the starting list.
-  - Michael OK'd the push for both stores on 2026-12-30. The `functions/` part is pushed and waiting on his deploy. Going live: `functions/` first, then the app, so the preview never promises a total the server won't send.
+  - Copy for Dooey button (`dooeyText`): part numbers, quantities and prices as plain lines to paste to Dooey, Rundoo's assistant. No customer details and no tax. Lines without a Rundoo part number get a reminder.
+- **2026-12-30, live at both stores:** parts list as a spreadsheet with prices, tax and total, the total in the ready text, and techs by store.
+  - Techs get part numbers from Rundoo, so the list can go back into Rundoo through Dooey. Keep `pn` exactly as typed.
+  - Tax: Yellville 9.75%, Harrison 9.5%, by the job's location, on every line including labor and the enviro fee (Michael confirmed both). `noTax` on a job turns it off. `parts[].price` is dollars; blank means not priced, 0 means no charge. The money math is in `functions/text-rules.js`.
+  - The text gets a total only when every line has a price and the job isn't marked paid. The app sends the server the words the person saw (`see`), and the server refuses if its own differ. No `see` means no total.
+  - Techs' stores: `settings/techStores` `[{name, store}]`; no store means both.
+  - A device still running the older version drops prices if someone edits that job's parts there.
 - **2026-12-30, live for the crew at both stores:** Send ready text on Ready jobs and the Call today list, for customers who said yes. When the gray line says to ask first, the ask button is beside it. The old Text Customer button is now "Text from Cell Phone" everywhere. Two new Guide answers. `?texts=off` hides sending on one device. Michael flipped the server switch (`text_config/mode`) to `live` the same day, so **customers can get real texts now**, and set the daily limit to 100 (`text_config/dailyLimit`). STOP test passed on his phone.
   - `functions/text-rules.js` holds the wording and the checks, used by both the app and the server. Change them there only. `core.js` decides and sends, `twilio.js` talks to Twilio, `index.js` is the one function (`sendText`).
   - Test it: start the Firebase database emulator, then `FIREBASE_DATABASE_EMULATOR_HOST=127.0.0.1:9000 npm test` in `functions/`. It refuses to run without a practice database.

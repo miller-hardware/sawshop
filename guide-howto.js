@@ -97,10 +97,17 @@ var GUIDE_HOWTO=[
  'Open the job and tap what you found (Carburetor, Fuel system, Tune-up and so on).',
  'It fills in the note and the usual parts, with part numbers from past jobs on the same model.',
  'Edit anything, check Order it for parts you need to order, then tap Add to Work Order.']},
-{g:'Working a repair',t:'Add parts and labor to a job',k:'part parts labor add line item',s:[
- 'Open the job.',
- 'Type the part number and description, then tap + Add Part.',
- 'If it needs ordering, check Needs to be ordered first. It also shows up in 🔧 Parts to Order.']},
+{g:'Working a repair',t:'Add parts, labor and prices to a job',k:'part parts labor add line item price pricing cost total tax spreadsheet sheet exempt',s:[
+ 'Open the job. Parts & Labor works like a spreadsheet: type in the empty bottom row and a new one appears.',
+ 'Fill in the part, quantity and price each. Put labor on its own line.',
+ 'On a computer, Tab goes across. Enter goes down.',
+ 'It saves each time you leave a box. The subtotal, tax and total add up below.',
+ 'If the part needs ordering, use Add a part that needs to be ordered, right under the total. It also shows up in 🔧 Parts to Order.'],
+ tip:'Tax goes by the job’s location. No charge? Type 0. A blank price means it still needs one, and the ready text goes out without a total.'},
+{g:'Working a repair',t:'Set which store a tech works at',k:'tech technician store location harrison yellville assign list',s:[
+ 'Go to Settings and find Technician Management.',
+ 'Pick Yellville, Harrison or Both stores beside the tech’s name.'],
+ tip:'Shop Load shows the techs for the store picked in its filter. A tech from the other store shows up only if they have one of your jobs.'},
 {g:'Working a repair',t:'Find a part number',k:'part number lookup diagram partstree google which part',s:[
  'Open the job and tap 🔎 Parts Diagrams (PartsTree) for that model’s diagrams.',
  'Or tap one of the “Parts used on this model before” buttons.',
