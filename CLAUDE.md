@@ -8,7 +8,7 @@ Updated 2026-12-26.
 
 **Rule:** every session that changes this repo adds a dated line here in the same push, says whether it is live or test only, and updates the sections below if they changed. This repo is public, so no customer details, passwords or private business numbers.
 
-- **2026-12-30, test only (`test.html`), waiting on Michael's OK:** calmer colors (his ask): tech names always on black, with only the job count turning red at 4 or more; muted but still solid stage colors; outlined late tags; black section headings. Also: Copy for Dooey asks for a "draft" (works better than "quote"), and tapping a past part adds it straight to the parts list (it was filling a box that got folded away earlier that day).
+- **2026-12-30, live at both stores:** calmer colors (his ask): tech names always on black, with only the job count turning red at 4 or more; muted but still solid stage colors; outlined late tags; black section headings. Also: Copy for Dooey asks for a "draft" (works better than "quote"), and tapping a past part adds it straight to the parts list (it was filling a box that got folded away earlier that day).
 - **2026-12-30, live at both stores:** saved prices and a copy button for Dooey.
   - Saved prices: LABOR $100, SHOPLABOR $100, ENVIRO FEE $5 fill in by part number. Edited in Settings, saved as `settings/priceList` `[{pn, desc, price}]`; `PRICE_START` is only the starting list.
   - Copy for Dooey button (`dooeyText`): part numbers, quantities and prices as plain lines to paste to Dooey, Rundoo's assistant. No customer details and no tax. Lines without a Rundoo part number get a reminder.
@@ -179,7 +179,7 @@ What's in it:
 - **Pickup call list:** show each Ready job's next contact date. Cadence: day it's ready, +1 week, day 30, day 60 final notice in writing.
 - **Look-and-feel pass:** keep it separate from data changes. Goals: snappy, simple enough for an 18-year-old, easy on the eyes.
   - Michael wants it super gradual: one small step at a time, about two weeks apart, each on its own test page first. Anything that moves gets a heads-up to the crew, and the old way stays beside it for a while.
-  - Proposed order: 1 labels that fit (done as bold stage colors, live 2026-12-25), 2 less clutter above the jobs (live), 3 calmer color (tried, Michael kept bold), 4 bigger stage buttons (live), 5 next call date on ready jobs (live), 6 "next step" button on the job card (live), 7 fold away rarely used sections, 8 "By stage" switch, 9 fewer tabs, 10 one question at a time at drop-off (done early as the four-section form, live 2026-12-25). Steps 7 to 9 are not approved.
+  - Proposed order: 1 labels that fit (done as bold stage colors, live 2026-12-25), 2 less clutter above the jobs (live), 3 calmer color (a pale set was turned down; a muted but solid set is live 2026-12-30), 4 bigger stage buttons (live), 5 next call date on ready jobs (live), 6 "next step" button on the job card (live), 7 fold away rarely used sections, 8 "By stage" switch, 9 fewer tabs, 10 one question at a time at drop-off (done early as the four-section form, live 2026-12-25). Steps 7 to 9 are not approved.
   - Pictures: "Saw Shop slow refresh" artifact (https://claude.ai/artifact/8kbkvU1c1ZqaHHxCiNnaRv).
 - **Read a serial plate from a photo:** tabled for later (2026-12-25).
 - **Completion date:** live. Jobs already at Ready or Picked Up without a date were not backfilled. Suggested finish dates switch from a flat 7 days to real turnaround once 5 jobs from the last 90 days have dates.
