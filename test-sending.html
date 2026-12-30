@@ -610,12 +610,12 @@ var GUIDE_HOWTO=[
 {g:'Customers and calls',t:'Ask if we can text a customer',k:'text permission consent ok to text yes no stop unsubscribe start again',s:[
  'At drop-off, read them the question on the new work order and check the box only if they say yes.',
  'On the printed counter copy, have them check the box, write their cell number, sign and date it. Keep that copy at the register.',
- 'Forgot to ask? Open the job and tap Ask about texts.',
+ 'Forgot to ask? Tap Ask about texts, right beside the gray line on the job.',
  'They replied STOP and want texts again? Have them text START to the number that texted them, then tap Turn off texts, Ask about texts and They said yes.'],
  tip:'It’s up to them. We do the repair either way.'},
-{g:'Customers and calls',t:'Text a customer',k:'text sms message update ready notify tell let know done finished call',s:[
- 'Open the job and tap 📱 Text Customer.',
- 'Pick ready-for-pickup or a general update. It opens a pre-filled text.'],
+{g:'Customers and calls',t:'Write your own text from a cell phone',k:'text sms message update ready notify tell let know done finished call',s:[
+ 'Open the job and tap 📱 Text from Cell Phone.',
+ 'It opens the texting app on the phone you’re holding, with the message started for you. Change what you want, then send it.'],
  tip:'The text includes a Track My Repair link so they can check status without calling.'},
 {g:'Customers and calls',t:'Log a call or contact',k:'call phone log contact voicemail called',s:[
  'Open the job and tap + Log Contact.',
@@ -629,7 +629,7 @@ var GUIDE_HOWTO=[
  'Open Reminders. It lists customers due for service.',
  'Tap 📣 Text Reminder on each one, or + Work Order if they’re bringing it in.']},
 {g:'Customers and calls',t:'How a customer checks their repair status',k:'track my repair status lookup customer check online',s:[
- 'Texts you write with 📱 Text Customer include a Track My Repair link.',
+ 'Texts you write with 📱 Text from Cell Phone include a Track My Repair link.',
  'The printed Counter Copy has a QR code they can scan.',
  'They can also look it up on the website.']},
 
@@ -3188,9 +3188,9 @@ function guideSections(){return [
 ['5. Ordering parts',
  '<p>When a part needs ordering it shows up in <strong>&#128295; Parts to Order</strong>, grouped by vendor. Pick the vendor from the dropdown, place the order, and tap <strong>Order &rarr; Received</strong> when it arrives. When you close a vendor list, enter the <strong>Expected arrival</strong> date &mdash; it shows on the work order and on Pickup &amp; Report, and turns <strong>LATE</strong> if the parts do not show up on time. Need a new vendor? Add one right there or in Settings.</p>'],
 ['6. Keeping the customer informed',
- '<p>From any job:</p><ul><li><strong>&#128241; Text Customer</strong> &mdash; opens a pre-filled text (ready-for-pickup or a general update).</li><li>The text includes a <strong>Track My Repair</strong> link &mdash; the customer taps it to watch their status any time, no phone calls.</li><li><strong>Log Contact</strong> &mdash; jot down when you called or texted so everyone&rsquo;s on the same page.</li></ul>'],
+ '<p>From any job:</p><ul><li><strong>&#128241; Text from Cell Phone</strong> &mdash; opens a pre-filled text (ready-for-pickup or a general update).</li><li>The text includes a <strong>Track My Repair</strong> link &mdash; the customer taps it to watch their status any time, no phone calls.</li><li><strong>Log Contact</strong> &mdash; jot down when you called or texted so everyone&rsquo;s on the same page.</li></ul>'],
 ['7. Finishing up (pickup)',
- '<ol><li>Set the status to <strong>Ready</strong>.</li><li>Tap <strong>&#128241; Text Customer</strong> to let them know.</li><li>When they arrive, tap <strong>Capture</strong> on &ldquo;Pickup &mdash; Received Equipment&rdquo; and have them sign.</li><li><strong>Print</strong> if they want a receipt.</li><li>Set the status to <strong>Picked Up</strong> &mdash; it moves out of the active lists.</li></ol>'],
+ '<ol><li>Set the status to <strong>Ready</strong>.</li><li>Tap <strong>&#128241; Text from Cell Phone</strong> to let them know.</li><li>When they arrive, tap <strong>Capture</strong> on &ldquo;Pickup &mdash; Received Equipment&rdquo; and have them sign.</li><li><strong>Print</strong> if they want a receipt.</li><li>Set the status to <strong>Picked Up</strong> &mdash; it moves out of the active lists.</li></ol>'],
 ['8. Your daily rhythm',
  '<p>Start the day on <strong>Shop Load</strong> to see what&rsquo;s open. Check <strong>&#128222; Pickup &amp; Report</strong> for who to call and who&rsquo;s been waiting. Glance at <strong>Reminders</strong> for customers due for seasonal service. A couple of quick texts each morning keeps work flowing.</p>'],
 ['9. Handy tips',
@@ -3966,7 +3966,7 @@ function openDet(id){
     +'<div class="att-btns"><div class="upload-zone" onclick="document.getElementById(\'att-cam-'+id+'\').click()">&#128247; Take photo</div><div class="upload-zone" onclick="document.getElementById(\'att-file-'+id+'\').click()">&#128206; Choose photos or files</div></div>'
     +'<input type="file" id="att-cam-'+id+'" accept="image/*" capture="environment" style="display:none" onchange="handleAttach(\''+id+'\',this)">'
     +'<input type="file" id="att-file-'+id+'" accept="image/*,application/pdf" multiple style="display:none" onchange="handleAttach(\''+id+'\',this)">'
-    +'<div style="padding:8px 0 4px;font-size:15px;display:flex;gap:8px;flex-wrap:wrap">'+(o.paid?'<span class="b-paid">Paid in Full</span>':o.deposit?'<span class="b-deposit">Deposit Taken</span>':'<span style="color:var(--muted)">No payment recorded</span>')+'</div>'+textRowHTML(o.custId)+'<div class="mfoot"><button class="btn" onclick="askClose(\'det-modal\')">Close</button><button class="btn" onclick="leaveDet(function(){openEditWO(\''+id+'\');},true)">Edit</button>'+(c.phone?'<button class="btn success" style="padding:6px 12px" onclick="textCustomer(\''+id+'\')">📱 Text Customer</button>':'')+'<button class="btn success" onclick="printWO(\''+id+'\')">Print Work Order</button><button class="btn" onclick="downloadInvoice(\''+id+'\')">&#x2B07; Download Invoice</button></div>';
+    +'<div style="padding:8px 0 4px;font-size:15px;display:flex;gap:8px;flex-wrap:wrap">'+(o.paid?'<span class="b-paid">Paid in Full</span>':o.deposit?'<span class="b-deposit">Deposit Taken</span>':'<span style="color:var(--muted)">No payment recorded</span>')+'</div>'+textRowHTML(o.custId)+'<div class="mfoot"><button class="btn" onclick="askClose(\'det-modal\')">Close</button><button class="btn" onclick="leaveDet(function(){openEditWO(\''+id+'\');},true)">Edit</button>'+(c.phone?'<button class="btn success" style="padding:6px 12px" onclick="textCustomer(\''+id+'\')">📱 Text from Cell Phone</button>':'')+'<button class="btn success" onclick="printWO(\''+id+'\')">Print Work Order</button><button class="btn" onclick="downloadInvoice(\''+id+'\')">&#x2B07; Download Invoice</button></div>';
   if(keepNote)document.getElementById('ql-gen-note-'+id).value=keepNote;
   detShow('job:'+id);
   loadSignatures(id,function(){var el=document.getElementById('sig-section-'+id);if(el)el.innerHTML=sigSectionHtml(id);});
@@ -4516,7 +4516,7 @@ function callListHTML(){
       +'<div class="cl-why'+(x.p.step===60?' hot':'')+'">'+callWhy(x.p)+'</div>'+(x.p.step===60?'':sendRowHTML(o))+'<div class="cl-btns">'
       +(x.p.step===60?'<button class="btn sm primary" onclick="callLog('+id+',\''+CALL_FINAL+'\')">Final notice mailed</button>':'')
       +'<button class="btn sm" onclick="callLog('+id+',\'Called customer\')">Talked to them</button><button class="btn sm" onclick="callLog('+id+',\'Left voicemail\')">Left a message</button>'
-      +(c.phone?'<button class="btn sm" onclick="textCustomer('+id+')">Write a text</button><button class="btn sm" onclick="callLog('+id+',\'Sent text\')">Text sent</button>':'')+'</div></div>';}).join('')+'</div>';
+      +(c.phone?'<button class="btn sm" onclick="textCustomer('+id+')">Text from cell phone</button><button class="btn sm" onclick="callLog('+id+',\'Sent text\')">Text sent</button>':'')+'</div></div>';}).join('')+'</div>';
   if(done.length)h+='<div class="cl-done"><b>Done today</b>'+done.map(function(x){return '<div>&#10003; '+nm(x.o)+': '+escHtml(x.l.type)+'. '+(x.p.done?'No more calls due.':'Next: '+dayText(x.p.day)+'.')+(x.l.quick?' <button class="btn sm" onclick="callUndo(\''+x.o.id+'\')">Undo</button>':'')+'</div>';}).join('')+'</div>';
   return h+'</div>';
 }
@@ -5152,7 +5152,7 @@ function sendRowHTML(o){
   if(!TEXT_SEND||!o||o.stock||o.status!=='Ready'||!textStore(o.location))return '';
   var r=textCheck('ready',o.id),p=textFacts('ready',o.id).prior,when=p&&p.at?new Date(p.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
   if(r.ok)return '<div class="sendtx" data-send="'+o.id+'"><button type="button" class="btn success" onclick="event.stopPropagation();sendTextAsk(\''+o.id+'\')">&#128172; Send ready text</button><span>You see it before it goes.</span></div>';
-  return '<div class="sendtx off" data-send="'+o.id+'"><span>'+(r.code==='already'?'&#10003; '+(textReal()?'Ready text sent ':'Practice text sent ')+escHtml(when):'<b>No ready text:</b> '+escHtml(r.why))+'</span></div>';
+  return '<div class="sendtx off" data-send="'+o.id+'"><span>'+(r.code==='already'?'&#10003; '+(textReal()?'Ready text sent ':'Practice text sent ')+escHtml(when):'<b>No ready text:</b> '+escHtml(r.why))+'</span>'+(r.code==='not-asked'||r.code==='phone-changed'?'<button type="button" class="btn" onclick="event.stopPropagation();textAsk(\''+o.custId+'\')">Ask about texts</button>':'')+'</div>';
 }
 function sendRowsRefresh(cid){document.querySelectorAll('[data-send]').forEach(function(e){var o=ORDERS[e.getAttribute('data-send')];if(o&&(!cid||o.custId===cid))e.outerHTML=sendRowHTML(o);});}
 function sendBox(html){
@@ -5739,7 +5739,7 @@ function renderDaily(){
     if(c.phone){
       var textBtn=document.createElement('button');
       textBtn.className='btn sm success';
-      textBtn.textContent='📱 Text Customer';
+      textBtn.textContent='📱 Text from Cell Phone';
       textBtn.style.marginTop='6px';
       textBtn.onclick=function(e){e.stopPropagation();textCustomer(o.id);};
       info.appendChild(textBtn);
@@ -5814,7 +5814,7 @@ function renderDaily(){
       +(d!==null?'<span style="font-size:11px;margin-left:6px;'+(stageLate(o)?'color:var(--red);font-weight:700':'color:var(--muted)')+'">waiting '+(d===0?'since today':d+' day'+(d!==1?'s':''))+'</span>':'')
       +(c.phone?'<div><a href="tel:'+escHtml(c.phone)+'" onclick="event.stopPropagation()" style="color:var(--red);font-weight:700;font-size:13px;text-decoration:none">&#128222; '+escHtml(c.phone)+'</a></div>':'');
     if(c.phone){
-      var tb=document.createElement('button');tb.className='btn sm success';tb.textContent='📱 Text Customer';tb.style.marginTop='4px';
+      var tb=document.createElement('button');tb.className='btn sm success';tb.textContent='📱 Text from Cell Phone';tb.style.marginTop='4px';
       tb.onclick=function(ev){ev.stopPropagation();textCustomer(o.id);};
       row.appendChild(tb);
     }
