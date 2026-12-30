@@ -86,3 +86,14 @@ test('the part that talks to Twilio', async () => {
   A.deepEqual(await T([201, { sid: 'SM1' }]), { state: 'sent', sid: 'SM1' }); A.deepEqual(await T([400, { code: 21610 }]), { state: 'failed', code: 21610 });
   A.deepEqual(await T([503, {}]), { state: 'unsure' }); A.deepEqual(await T(), { state: 'unsure' });
 });
+test('totals: only the words the person saw, by the job\'s store', async () => {
+  const order = { parts: [{ desc: 'Chain', qty: 1, price: 24.99 }, { desc: 'Labor', qty: 1.5, price: 60 }] };
+  const words = (h, t) => `Miller Hardware: Your Stihl chainsaw is ready for pickup.${t} Please don't reply. Call ${h ? '870-741-3493' : '870-449-5234'}. Reply STOP to opt out.`;
+  await set({ order }); A.equal((await go({ see: words(0, ' Total $126.20 with tax.') })).sent, true); A.equal(out[0].body, words(0, ' Total $126.20 with tax.'));
+  await set({ order: { ...order, location: 'Harrison' } }); A.equal((await go({ see: words(1, ' Total $125.91 with tax.') })).sent, true);
+  await set({ order }); const r = await go({ see: words(0, ' Total $99.00 with tax.') }); A.equal(r.code, 'changed'); A.equal(out.length, 0); A.equal(await get('texts'), null); A.equal(await get('text_count'), null);
+  await set({ order }); A.equal((await go()).sent, true); A.equal(out[0].body, words(0, ''));   // an older page shows no total, so none is sent
+  for (const x of [{ paid: true }, { parts: [{ desc: 'a' }, { desc: 'b', price: 5 }] }, { parts: [] }]) A.equal(R.message('ready', { brand: 'Stihl', equipType: 'Chainsaw', ...order, ...x }), words(0, ''));
+  for (const location of ['Yellville', 'Harrison']) for (const deposit of [false, true]) A.ok(R.message('ready', { brand: 'Husqvarna', equipType: 'Mower — Riding', location, deposit, parts: [{ desc: 'x', price: 98765.43 }] }).length <= 160);
+  A.deepEqual(['$1,200', '.5', '0', '', 'abc', '1,2', 12.5].map(R.cents), [120000, 50, 0, null, null, null, 1250]);
+});

@@ -15,7 +15,10 @@ async function send({ db, twilio, log = () => {} }, who, ask, now = Date.now()) 
   const cfg = (await val(db, 'text_config')) || {};
   if (cfg.staff !== 'all' && !(cfg.staff && cfg.staff[who.uid] === true)) return no('not-staff', 'This sign-in isn’t allowed to send texts.');
 
-  const order = ready ? await val(db, 'orders/' + orderId) : null;
+  let order = ready ? await val(db, 'orders/' + orderId) : null;
+  // The page sends back the exact words the person saw. An older page doesn't, so its text goes without a total nobody looked at.
+  const saw = typeof ask.see === 'string';
+  if (order && !saw) order = { ...order, parts: null };
   const cid = ready ? order && order.custId : custId;
   const cust = cid && ID.test(cid) ? await val(db, 'customers/' + cid) : null;
   const phone = R.digits(cust && cust.phone);
@@ -24,6 +27,7 @@ async function send({ db, twilio, log = () => {} }, who, ask, now = Date.now()) 
   const prior = ready || phone ? await val(db, slot) : null;
   const c = R.check({ kind, order, cust, stop, prior, now });
   if (!c.ok) return no(c.code, c.why);
+  if (ready && saw && ask.see !== c.body) return no('changed', 'This job changed since you opened the text, so nothing was sent. Close this and tap Send ready text again.');
 
   // Locks: the page must clearly ask for a real send, the switch must be on, and in "test" the number must be on the short list.
   const mode = cfg.mode === 'live' || cfg.mode === 'test' ? cfg.mode : 'off';

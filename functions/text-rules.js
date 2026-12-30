@@ -17,9 +17,32 @@
     if(full.length<=room)return full;
     return t.length<=room?t:'equipment';
   }
+  // Money is counted in whole cents. Tax is in hundredths of a percent, by the job's store. A line with no price is "missing", not free: type 0 for no charge.
+  var TAX={Yellville:975,Harrison:950};
+  function cents(v){
+    if(typeof v==='number')return isFinite(v)?Math.round(v*100):null;
+    var t=String(v==null?'':v).replace(/[$\s]/g,'');
+    return /^-?(\d+|\d{1,3}(,\d{3})+)?(\.\d{0,2})?$/.test(t)&&/\d/.test(t)?Math.round(parseFloat(t.replace(/,/g,''))*100):null;
+  }
+  function line(p){var c=cents(p&&p.price),q=parseFloat(p&&p.qty)||1;return c===null?null:Math.round(Math.round(q*1000)*c/1000);}
+  function money(c){return (c<0?'-':'')+'$'+(Math.abs(c)/100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+  function bill(o){
+    var L=o.parts||[],b={count:0,missing:0,sub:0,rate:o.noTax?0:TAX[o.location==='Harrison'?'Harrison':'Yellville']};
+    (Array.isArray(L)?L:Object.keys(L).map(function(k){return L[k];})).forEach(function(p){if(!p)return;b.count++;var c=line(p);if(c===null)b.missing++;else b.sub+=c;});
+    b.tax=Math.round(b.sub*b.rate/10000);b.total=b.sub+b.tax;return b;
+  }
+  // Why a ready text goes without a total, or '' when it has one.
+  function noTotal(o){
+    var b=bill(o);
+    if(o.paid)return 'the job is marked paid';
+    if(!b.count)return 'no parts or labor are listed';
+    if(b.missing)return b.missing+' line'+(b.missing===1?' has':'s have')+' no price';
+    return b.total>0?'':'the total is zero';
+  }
+  function totalText(o){return noTotal(o)?'':' Total '+money(bill(o).total)+(o.noTax?'':' with tax')+(o.deposit?', before deposit':'')+'.';}
   function message(kind,o){
     if(kind==='welcome')return "Miller Hardware: You're signed up for repair texts. Msg frequency varies. Msg & data rates may apply. Reply HELP for help, STOP to opt out.";
-    var a='Miller Hardware: Your ',z=" is ready for pickup. Please don't reply. Call "+shopPhone(o.location)+'. Reply STOP to opt out.';
+    var a='Miller Hardware: Your ',z=" is ready for pickup."+totalText(o)+" Please don't reply. Call "+shopPhone(o.location)+'. Reply STOP to opt out.';
     return a+machine(o,MAX-a.length-z.length)+z;
   }
   function central(ms){
@@ -49,5 +72,5 @@
     if(t.hour<OPEN||t.hour>=CLOSE)return no('hours','Texts only go out from 8 am to 7 pm.');
     return {ok:true,to:d,body:message(f.kind,o||{})};
   }
-  return {check:check,message:message,digits:digits,central:central,DAILY:DAILY,MAX:MAX};
+  return {check:check,message:message,cents:cents,line:line,money:money,bill:bill,noTotal:noTotal,digits:digits,central:central,DAILY:DAILY,MAX:MAX};
 });
