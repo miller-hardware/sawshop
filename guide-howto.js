@@ -99,11 +99,17 @@ var GUIDE_HOWTO=[
  'Edit anything, check Order it for parts you need to order, then tap Add to Work Order.']},
 {g:'Working a repair',t:'Add parts, labor and prices to a job',k:'part parts labor add line item price pricing cost total tax spreadsheet sheet exempt',s:[
  'Open the job. Parts & Labor works like a spreadsheet: type in the empty bottom row and a new one appears.',
- 'Fill in the part, quantity and price each. Put labor on its own line.',
+ 'Look the part up in Rundoo and use its exact part number. Then fill in the quantity and price each. Put labor on its own line.',
+ 'LABOR, SHOPLABOR and ENVIRO FEE fill in their own price. For labor, the quantity is the hours.',
  'On a computer, Tab goes across. Enter goes down.',
  'It saves each time you leave a box. The subtotal, tax and total add up below.',
+ 'To ring it up, tap 📋 Copy for Dooey and paste it to Dooey in Rundoo.',
  'If the part needs ordering, use Add a part that needs to be ordered, right under the total. It also shows up in 🔧 Parts to Order.'],
  tip:'Tax goes by the job’s location. No charge? Type 0. A blank price means it still needs one, and the ready text goes out without a total.'},
+{g:'Working a repair',t:'Change the labor rate or a saved price',k:'labor rate price shoplabor enviro environmental fee saved pricing default',s:[
+ 'Go to Settings and find Saved Prices.',
+ 'Change the price, or tap + Add another for a new part number.',
+ 'Tap Save Prices. Jobs already priced stay as they are.']},
 {g:'Working a repair',t:'Set which store a tech works at',k:'tech technician store location harrison yellville assign list',s:[
  'Go to Settings and find Technician Management.',
  'Pick Yellville, Harrison or Both stores beside the tech’s name.'],

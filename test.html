@@ -510,11 +510,17 @@ var GUIDE_HOWTO=[
  'Edit anything, check Order it for parts you need to order, then tap Add to Work Order.']},
 {g:'Working a repair',t:'Add parts, labor and prices to a job',k:'part parts labor add line item price pricing cost total tax spreadsheet sheet exempt',s:[
  'Open the job. Parts & Labor works like a spreadsheet: type in the empty bottom row and a new one appears.',
- 'Fill in the part, quantity and price each. Put labor on its own line.',
+ 'Look the part up in Rundoo and use its exact part number. Then fill in the quantity and price each. Put labor on its own line.',
+ 'LABOR, SHOPLABOR and ENVIRO FEE fill in their own price. For labor, the quantity is the hours.',
  'On a computer, Tab goes across. Enter goes down.',
  'It saves each time you leave a box. The subtotal, tax and total add up below.',
+ 'To ring it up, tap 📋 Copy for Dooey and paste it to Dooey in Rundoo.',
  'If the part needs ordering, use Add a part that needs to be ordered, right under the total. It also shows up in 🔧 Parts to Order.'],
  tip:'Tax goes by the job’s location. No charge? Type 0. A blank price means it still needs one, and the ready text goes out without a total.'},
+{g:'Working a repair',t:'Change the labor rate or a saved price',k:'labor rate price shoplabor enviro environmental fee saved pricing default',s:[
+ 'Go to Settings and find Saved Prices.',
+ 'Change the price, or tap + Add another for a new part number.',
+ 'Tap Save Prices. Jobs already priced stay as they are.']},
 {g:'Working a repair',t:'Set which store a tech works at',k:'tech technician store location harrison yellville assign list',s:[
  'Go to Settings and find Technician Management.',
  'Pick Yellville, Harrison or Both stores beside the tech’s name.'],
@@ -777,6 +783,7 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
 .pg-tot dl{display:grid;grid-template-columns:auto auto;gap:3px 18px;margin:0 0 0 auto}.pg-tot dt,.pg-tot dd{margin:0}.pg-tot dd{text-align:right}.pg-tot .big{font-size:20px;font-weight:800}
 .pg-tot .miss{flex-basis:100%;color:#8a3b00;font-weight:600;font-size:14px}
 .ord-more{margin:0 0 12px}.ord-more>summary{cursor:pointer;font-weight:700;font-size:14px;padding:8px 0}
+.pl-row{display:grid;grid-template-columns:1fr 1.4fr 90px 40px;gap:6px;margin-bottom:6px;max-width:620px}.pl-row input{width:100%;box-sizing:border-box;border:1.5px solid var(--silver);border-radius:3px;padding:8px 6px;font-size:16px;font-family:Barlow,sans-serif;background:var(--white);color:var(--dark)}.pl-row input:last-of-type{text-align:right}@media(max-width:700px){.pl-row{grid-template-columns:1fr 90px 40px;padding-bottom:8px;border-bottom:1px solid var(--silver)}.pl-row input:nth-of-type(2){grid-area:2/1/3/3}}.pl-row button{background:none;border:none;color:var(--red);font-size:16px;font-weight:700;cursor:pointer}
 .tech-chip select{border:1.5px solid var(--silver);border-radius:3px;padding:4px;font-size:14px;background:var(--white);color:var(--dark)}
 @media(max-width:700px){.pg thead{display:none}.pg,.pg tbody{display:block}.pg tr{display:grid;grid-template-columns:1.25fr .7fr 1fr 1fr;gap:4px;padding:8px 0;border-bottom:1.5px solid var(--silver)}
 .pg td,.pt.pg tr:last-child td{display:block;width:auto!important;padding:0;border:0}.pg input{font-size:16px;padding:8px 6px}
@@ -1333,6 +1340,12 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
         <input type="text" id="new-tech" placeholder="Tech name..." style="padding:7px 10px;border:1.5px solid var(--silver);border-radius:3px;font-size:13px;font-family:'Barlow',sans-serif;min-width:180px">
         <button class="btn primary" onclick="addTech()">Add Tech</button>
       </div>
+    </div>
+    <div class="card" id="price-card">
+      <div class="card-hdr">Saved Prices</div>
+      <div style="font-size:14px;color:var(--muted);margin-bottom:8px">Type one of these part numbers on a job and its description and price fill in. Changing a price here doesn’t change jobs already priced.</div>
+      <div id="price-rows"></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><button class="btn" onclick="plRow()">+ Add another</button><button class="btn primary" onclick="plSave()">Save Prices</button><span id="price-msg" role="status" style="font-size:14px;font-weight:600"></span></div>
     </div>
     <!-- EXPORT — visible to everyone -->
     <div class="card">
@@ -2221,7 +2234,7 @@ function startDataSync(){
   DB.ref('contactlogs').on('value',function(s){CONTACTLOGS={};s.forEach(function(ch){CONTACTLOGS[ch.key]=asArr(ch.val());});LOGS_IN=true;refreshAll();});
   // Live: a setting changed on one device shows up on every device right away.
   var _cfgSynced=false;
-  DB.ref('settings').on('value',function(s){var v=s.val();if(v){delete SETTINGS.techStores;SETTINGS=Object.assign(SETTINGS,v);}loadAgeInputs();renderTechs();populateTechSels();renderBoard();if(!_cfgSynced&&isAdmin()){_cfgSynced=true;DB.ref('public_config/trackerOn').set(SETTINGS.trackerOn!==false);}});
+  DB.ref('settings').on('value',function(s){var v=s.val();if(v){delete SETTINGS.techStores;delete SETTINGS.priceList;SETTINGS=Object.assign(SETTINGS,v);}loadAgeInputs();renderTechs();renderPriceList();populateTechSels();renderBoard();if(!_cfgSynced&&isAdmin()){_cfgSynced=true;DB.ref('public_config/trackerOn').set(SETTINGS.trackerOn!==false);}});
   DB.ref('svcIntervals').on('value',function(s){var v=s.val();if(v){SVC_INTERVALS=Object.assign(SVC_INTERVALS,v);loadIntervalInputs();renderReminders();}});
   DB.ref('partorders').on('value',function(s){
     var n={stihl:[],other:[]};
@@ -2280,7 +2293,7 @@ function applyRole(){
   var owner=isAdmin();
   if(rl){rl.textContent=owner?'OWNER':'STAFF';rl.style.color=owner?'var(--red)':'var(--gray2)';}
 }
-function boot(){refreshAll();renderTechs();renderVendors();populateTechSels();renderReminders();loadIntervalInputs();renderPartOrders();loadAgeInputs();loadDeviceLocation();syncBoardLoc();}
+function boot(){refreshAll();renderTechs();renderPriceList();renderVendors();populateTechSels();renderReminders();loadIntervalInputs();renderPartOrders();loadAgeInputs();loadDeviceLocation();syncBoardLoc();}
 // Location for new work orders. Priority: this-device override (if set) -> your account's home store (MY_STORE) -> Yellville.
 var MY_STORE=null;
 function getDeviceOverride(){try{return localStorage.getItem('sawshop_device_location')||'';}catch(e){return '';}}
@@ -4709,12 +4722,12 @@ function callListHTML(){
 function callNextLine(o){var p=callPlan(o);return !p?'':'<div class="cl-next">'+(p.done?'Final notice mailed':p.due?'Due for a call today':'Next call: '+dayText(p.day))+'</div>';}
 // ── Parts & labor sheet: the same rows on the job card (saves as you leave each box) and on the work order form (saves with the form).
 // There is always one empty row at the bottom. Money math is in functions/text-rules.js, so the text and the screen can't disagree.
-var PG_COLS=[['pn','Part #','Part #'],['desc','Description','Part or labor'],['qty','Quantity','Qty'],['price','Price each','Price'],['amt'],['note','Notes','Notes']];
+var PG_COLS=[['pn','Rundoo part number','Rundoo #'],['desc','Description','Part or labor'],['qty','Quantity','Qty'],['price','Price each','Price'],['amt'],['note','Notes','Notes']];
 function pgRow(tb,p){
-  var tr=document.createElement('tr');tr._was=p||null;p=p||{};
+  var tr=document.createElement('tr');tr._was=p||null;p=p||{};tr._auto=plFind(p.pn);
   PG_COLS.forEach(function(c){
     var td=document.createElement('td');td.className='c-'+c[0];tr.appendChild(td);if(c[0]==='amt')return;
-    var i=document.createElement('input');i.type='text';i.setAttribute('aria-label',c[1]);i.placeholder=c[2];i.autocomplete='off';i.setAttribute('data-c',c[0]);
+    var i=document.createElement('input');i.type='text';i.setAttribute('aria-label',c[1]);i.placeholder=c[2];i.autocomplete='off';i.setAttribute('data-c',c[0]);if(c[0]==='pn')i.setAttribute('list','pl-hints');
     if(c[0]==='qty'||c[0]==='price')i.inputMode='decimal';
     var v=p[c[0]];i.value=c[0]==='price'?pgPrice(v):v==null?'':v;td.appendChild(i);
   });
@@ -4741,8 +4754,20 @@ function pgTotals(tb){
   var no=box.querySelector('input').checked,R=TextRules,b=R.bill({location:o.location,noTax:no,parts:pgParts(tb)}),bad=[].some.call(tb.rows,pgBad),store=o.location==='Harrison'?'Harrison':'Yellville';
   box.querySelector('dl').innerHTML='<dt>Subtotal</dt><dd>'+R.money(b.sub)+'</dd><dt>'+(no?'No sales tax':store+' tax '+(b.rate/100)+'%')+'</dt><dd>'+R.money(b.tax)+'</dd><dt class="big">Total</dt><dd class="big">'+R.money(b.total)+'</dd>';
   box.querySelector('.miss').textContent=bad?'A price isn’t a number. Fix it, or clear it.':b.missing?b.missing+' line'+(b.missing===1?' has':'s have')+' no price yet. Type 0 for no charge.':'';
+  var nn=pgParts(tb).filter(function(p){return !p.pn;}).length;if(nn&&!bad)box.querySelector('.miss').textContent+=(b.missing?' ':'')+nn+' line'+(nn===1?' has':'s have')+' no Rundoo part number.';
 }
-function pgTotalsHTML(no){return '<div class="pg-tot"><label><input type="checkbox"'+(no?' checked':'')+'> No sales tax (exempt)</label><dl></dl><div class="miss" role="status"></div></div>';}
+function pgTotalsHTML(no){return '<div class="pg-tot"><label><input type="checkbox"'+(no?' checked':'')+'> No sales tax (exempt)</label><dl></dl><div class="miss" role="status"></div><button type="button" class="btn outline" onclick="dooeyCopy(this)">&#128203; Copy for Dooey</button></div>';}
+// The parts list as plain lines to paste to Dooey, Rundoo's assistant. No customer details, and no tax: Rundoo adds its own.
+function dooeyText(o){
+  var T=window.TextRules;return 'Make a quote for work order #'+(o.woNum||'')+', '+(o.location==='Harrison'?'Harrison':'Yellville')+' store. Use these exact part numbers:\n'+asArr(o.parts).map(function(p){
+    var c=T?T.cents(p.price):null;return [p.pn||'(no part number)','qty '+(p.qty||1),c===null?'use the Rundoo price':T.money(c)+' each',p.desc||''].filter(Boolean).join(' | ');}).join('\n');
+}
+function dooeyCopy(b){
+  var o=ORDERS[b.closest('.pg-tot').previousElementSibling.tBodies[0].getAttribute('data-wo')],was='\uD83D\uDCCB Copy for Dooey',say=function(t){b.textContent=t;setTimeout(function(){b.textContent=was;},2500);};
+  if(!o||!asArr(o.parts).length){say('Nothing to copy yet');return;}
+  var t=dooeyText(o),old=function(){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}a.remove();say(ok?'Copied. Paste it to Dooey':'Couldn\u2019t copy');};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){say('Copied. Paste it to Dooey');},old);else old();
+}
 function pgFill(tb,parts){tb.innerHTML='';asArr(parts).forEach(function(p){pgRow(tb,p);});pgRow(tb);pgTotals(tb);}
 // Job card: one row goes to the database when someone leaves a box. Matched by what the row held before, so another device's lines survive.
 function pgSave(tb,tr){
@@ -4757,7 +4782,7 @@ function pgSave(tb,tr){
   document.addEventListener('input',function(e){var tb=sheet(e);if(!tb)return;var tr=e.target.closest('tr');pgDraw(tr);if(tr===tb.lastElementChild&&pgRead(tr))pgRow(tb);pgTotals(tb);});
   document.addEventListener('change',function(e){
     var tb=sheet(e);
-    if(tb){var tr=e.target.closest('tr');if(e.target.getAttribute('data-c')==='price')e.target.value=pgPrice(e.target.value);pgDraw(tr);pgSave(tb,tr);pgTotals(tb);return;}
+    if(tb){var tr=e.target.closest('tr');if(e.target.getAttribute('data-c')==='price')e.target.value=pgPrice(e.target.value);pgAuto(tr,e.target.getAttribute('data-c'));pgDraw(tr);pgSave(tb,tr);pgTotals(tb);return;}
     var box=e.target.closest&&e.target.closest('.pg-tot');if(!box)return;
     tb=box.previousElementSibling.tBodies[0];var o=ORDERS[tb.getAttribute('data-wo')];
     if(o){o.noTax=e.target.checked;writeOrderFields(o,['noTax']);}pgTotals(tb);
@@ -4775,6 +4800,37 @@ function pgSave(tb,tr){
   document.getElementById('m-location').addEventListener('change',function(){
     var s=document.getElementById('m-tech'),st=techStore(s.value);techSel(st&&st!==this.value?'Unassigned':s.value);pgTotals(document.getElementById('pt-body'));});
 })();
+// ── Saved prices: part numbers that always cost the same. Settings > Saved Prices writes settings/priceList [{pn,desc,price}]; these are the starting ones.
+var PRICE_START=[{pn:'LABOR',desc:'Labor',price:100},{pn:'SHOPLABOR',desc:'Shop labor',price:100},{pn:'ENVIRO FEE',desc:'Environmental fee',price:5}];
+function priceList(){var L=asArr(SETTINGS.priceList);return L.length?L:PRICE_START;}
+function plFind(v){var k=normKey(v);return k?priceList().filter(function(x){return normKey(x.pn)===k;})[0]||null:null;}
+// Fills blanks only. A price someone typed is never replaced; one this filled in is, if the part number changes to another saved one.
+function pgAuto(tr,col){
+  var get=function(c){return tr.querySelector('[data-c="'+c+'"]');},old=tr._auto,hit=col==='pn'?plFind(pgVal(tr,'pn')):col==='desc'&&!pgVal(tr,'pn')?plFind(pgVal(tr,'desc')):null;if(!hit||hit===old)return;
+  var free=function(c,was){var v=pgVal(tr,c);return !v||(old&&v===was);};
+  if(col==='desc'||free('desc',old&&old.desc))get('desc').value=hit.desc||hit.pn;
+  if(free('price',old&&pgPrice(old.price)))get('price').value=pgPrice(hit.price);
+  get('pn').value=hit.pn;tr._auto=hit;
+}
+function plHints(){var d=document.getElementById('pl-hints');if(!d){d=document.createElement('datalist');d.id='pl-hints';document.body.appendChild(d);}d.innerHTML=priceList().map(function(x){return '<option value="'+escHtml(x.pn)+'">'+escHtml((x.desc||'')+' '+TextRules.money(TextRules.cents(x.price)))+'</option>';}).join('');}
+function plRow(x){
+  var r=document.createElement('div');r.className='pl-row';x=x||{};
+  [['Part #',x.pn],['Description',x.desc],['Price',x.price==null?'':pgPrice(x.price)]].forEach(function(f,i){var e=document.createElement('input');e.type='text';e.placeholder=f[0];e.setAttribute('aria-label',f[0]);e.value=f[1]||'';if(i===2)e.inputMode='decimal';r.appendChild(e);});
+  var b=document.createElement('button');b.type='button';b.innerHTML='&#x2715;';b.setAttribute('aria-label','Remove '+(x.pn||'this line'));b.onclick=function(){r.remove();plDirty();};r.appendChild(b);r.oninput=plDirty;
+  document.getElementById('price-rows').appendChild(r);
+}
+function plDirty(){document.getElementById('price-rows').setAttribute('data-dirty','1');var m=document.getElementById('price-msg');m.style.color='#8a3b00';m.textContent='Not saved yet. Tap Save Prices.';}
+function renderPriceList(){var el=document.getElementById('price-rows');if(!window.TextRules)return;plHints();if(el.getAttribute('data-dirty'))return;el.innerHTML='';priceList().forEach(plRow);}
+function plSave(){
+  var out=[],bad='',seen={},m=document.getElementById('price-msg'),el=document.getElementById('price-rows');
+  [].forEach.call(el.children,function(r){var v=[].map.call(r.querySelectorAll('input'),function(i){return i.value.trim();}),c=TextRules.cents(v[2]),k=normKey(v[0]);if(!v[0]&&!v[1]&&!v[2])return;
+    if(!k)bad=bad||'Every line needs a part number.';else if(c===null)bad=bad||v[0]+' needs a price.';else if(seen[k])bad=bad||v[0]+' is listed twice.';seen[k]=1;out.push({pn:v[0],desc:v[1],price:c===null?0:c/100});});
+  if(!bad&&!out.length)bad='Keep at least one line.';
+  if(bad){m.style.color='var(--red)';m.textContent=bad;return;}
+  var ok=function(){el.removeAttribute('data-dirty');renderPriceList();m.style.color='#1a7a1a';m.textContent='Saved.';};
+  SETTINGS.priceList=out;if(!DB){saveLocal();ok();return;}
+  DB.ref('settings/priceList').set(out,function(e){if(e){m.style.color='var(--red)';m.textContent='Could not save.';}else ok();});
+}
 // ── Which store a tech works at. Saved as settings/techStores [{name,store}]; a tech with no store shows at both.
 function techStore(t){var r=asArr(SETTINGS.techStores).filter(function(x){return x.name===t;})[0];return r&&(r.store==='Yellville'||r.store==='Harrison')?r.store:'';}
 function techsAt(loc){return TECHS.filter(function(t){var s=techStore(t);return !loc||!s||s===loc;});}

@@ -8,7 +8,7 @@ Updated 2026-12-26.
 
 **Rule:** every session that changes this repo adds a dated line here in the same push, says whether it is live or test only, and updates the sections below if they changed. This repo is public, so no customer details, passwords or private business numbers.
 
-- **2026-12-30, test only (`test-pricing.html`), waiting on Michael's OK:**
+- **2026-12-30, live at both stores:** saved prices and a copy button for Dooey.
   - Saved prices: LABOR $100, SHOPLABOR $100, ENVIRO FEE $5 fill in by part number. Edited in Settings, saved as `settings/priceList` `[{pn, desc, price}]`; `PRICE_START` is only the starting list.
   - Copy for Dooey button (`dooeyText`): part numbers, quantities and prices as plain lines to paste to Dooey, Rundoo's assistant. No customer details and no tax. Lines without a Rundoo part number get a reminder.
 - **2026-12-30, live at both stores:** parts list as a spreadsheet with prices, tax and total, the total in the ready text, and techs by store.
