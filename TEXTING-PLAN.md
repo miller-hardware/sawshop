@@ -1,6 +1,6 @@
 # Sending "ready for pickup" texts: the plan
 
-Status 2026-12-30: stages 1 to 3 are done. The function is written and tested (`functions/`) but not deployed, and nothing sends a text. Michael has to OK each stage.
+Status 2026-12-30: stages 1 to 3 are done, and stage 4 is deployed with the switch `off`. Keys are in Secret Manager. No real text has gone out. Before the crew gets the button: read-only rules for `texts` and `text_stop`. Michael has to OK each stage.
 
 ## How it works
 

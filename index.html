@@ -6,6 +6,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="functions/text-rules.js"></script>
 <script src="intake-trees.js"></script>
 <script src="guide-howto.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -452,6 +453,15 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
 #text-ask{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
 #text-ask>div{background:#fff;color:#1a1a1a;border-radius:10px;max-width:500px;width:100%;padding:22px;font-family:Barlow,sans-serif}
 #text-ask b{font-size:19px}#text-ask p{font-size:17px;line-height:1.5;margin:10px 0}#text-ask small{font-size:14px;color:#444}#text-ask>div>div{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:18px}
+/* Repair texts: send button and preview */
+.sendtx{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:11px 13px;border-left:5px solid #1a7a1a;background:#eef7ee;color:#1a1a1a;border-radius:4px;font-size:15px}
+.sendtx.off{border-left-color:#8a8a8a;background:#f1f1f1}.sendtx .btn{min-height:42px}
+#send-tx{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+#send-tx>div{background:#fff;color:#1a1a1a;border-radius:10px;max-width:480px;width:100%;max-height:92vh;overflow:auto;padding:22px;font-family:Barlow,sans-serif}
+#send-tx h3{margin:0 0 4px;font-size:21px}#send-tx p{margin:10px 0;font-size:15px;line-height:1.45}
+#send-tx .bub{background:#e3f1e3;border-radius:16px 16px 16px 4px;padding:13px 15px;font-size:17px;line-height:1.45;margin:12px 0;overflow-wrap:anywhere}
+#send-tx .res{font-weight:700;font-size:17px}#send-tx .res.bad{color:#b00020}#send-tx .res.good{color:#146314}
+#send-tx .ft{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}#send-tx .ft .btn{min-height:44px}
 </style>
 
 <h2 class="sr-only">Miller Hardware Saw Shop — work order system v8</h2>
@@ -1478,6 +1488,7 @@ function startDataSync(){
   DB.ref('vendors').on('value',function(s){var v=s.val();if(v&&Array.isArray(v))VENDORS=v;renderVendors();renderPartOrders();});
   DB.ref('equipment').on('value',function(s){EQUIPMENT={};s.forEach(function(ch){EQUIPMENT[ch.key]=asArr(ch.val());});refreshAll();});
   DB.ref('attachments').on('value',function(s){ATTACHMENTS={};s.forEach(function(ch){ATTACHMENTS[ch.key]=ch.val();});});
+  if(TEXT_SEND&&textReal()){DB.ref('texts').on('value',function(s){TEXTS=s.val()||{};sendRowsRefresh();},function(){});DB.ref('text_stop').on('value',function(s){TEXT_STOP=s.val()||{};sendRowsRefresh();},function(){});}
   DB.ref('contactlogs').on('value',function(s){CONTACTLOGS={};s.forEach(function(ch){CONTACTLOGS[ch.key]=asArr(ch.val());});LOGS_IN=true;refreshAll();});
   // Live: a setting changed on one device shows up on every device right away.
   var _cfgSynced=false;
@@ -3274,7 +3285,7 @@ function openDet(id){
   var lookupHtml='<div style="display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 8px"><button type="button" class="btn sm outline" onclick="openPartsLookup(\''+id+'\',\'pt\')">&#128270; Parts Diagrams (PartsTree)</button><button type="button" class="btn sm outline" onclick="openPartsLookup(\''+id+'\',\'g\')">&#128270; Search Google</button></div>'+partHistoryHtml(id);
   document.getElementById('det-body').innerHTML=
     '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px"><div><div style="font-family:\'Barlow Condensed\',sans-serif;font-size:16px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)">Work Order #'+o.woNum+(o.urgent?' &nbsp;<span class="badge b-urgent">Urgent</span>':'')+' &nbsp;'+stageAgeChip(o)+' '+quickChip(o)+'</div>'+(o.tag||o.ticket?'<div style="margin-top:3px">'+(o.tag?'<span style="font-size:17px;font-weight:800;color:var(--dark)">Tag: '+escHtml(o.tag)+'</span>':'')+(o.tag&&o.ticket?'&nbsp;&nbsp;&middot;&nbsp;&nbsp;':'')+(o.ticket?'<span style="font-size:17px;font-weight:800;color:var(--dark)">Ticket #'+escHtml(o.ticket)+'</span>':'')+'</div>':'')+'<div style="font-size:21px;font-weight:800;margin-top:4px">'+(escHtml(c.first||'')+' '+escHtml(c.last||'')).trim()+'</div>'+(c.phone?'<div style="font-size:20px;font-weight:700;color:var(--dark);margin-top:3px">'+escHtml(c.phone)+'</div>':'')+'</div><div style="text-align:right">'+(o.dateIn?'<div style="font-size:14px;font-weight:600;color:var(--gray2)">In: '+o.dateIn+'</div>':'')+(o.estDate?'<div style="font-size:14px;font-weight:600;color:var(--gray2)">Est: '+o.estDate+'</div>':'')+(o.dateOut?'<div style="font-size:14px;font-weight:600;color:var(--gray2)">Done: '+o.dateOut+'</div>':'')+(o.location||o.intakeBy?'<div style="font-size:14px;font-weight:700;color:var(--dark);margin-top:4px">'+(o.location||'')+(o.intakeBy?(o.location?' &middot; ':'')+'Taken in by '+escHtml(o.intakeBy):'')+'</div>':'')+'<div style="font-size:17px;font-weight:800;margin-top:3px">'+escHtml(o.tech||'')+'</div></div></div>'
-    +custAlert+authHtml+wStatus+poHtml+stockPanelHTML(id,o)+nextStepHtml(id,o)+'<div class="sect-lbl" style="margin-top:0">Quick Status</div><div class="status-btns">'+sbtns+'</div><hr>'
+    +custAlert+authHtml+wStatus+poHtml+stockPanelHTML(id,o)+nextStepHtml(id,o)+sendRowHTML(o)+'<div class="sect-lbl" style="margin-top:0">Quick Status</div><div class="status-btns">'+sbtns+'</div><hr>'
     +'<div class="sect-lbl">Equipment</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px 14px;margin-bottom:12px">'+eqf.map(function(f){return '<div><div class="df-lbl">'+f[0]+'</div><div class="df-val">'+escHtml(f[1])+'</div></div>';}).join('')+'</div>'
     +lookupHtml
     +(o.complaint?'<div style="margin-bottom:8px"><div class="df-lbl">Customer Complaint</div><div class="df-val">'+escHtml(o.complaint)+'</div></div>':'')
@@ -3843,7 +3854,7 @@ function callUndo(id){var L=asArr(CONTACTLOGS[id]);if(!L[0]||!L[0].quick)return;
 function callListHTML(){
   if(DB&&!LOGS_IN)return '<div class="daily-section cl"><div class="daily-hdr"><span>Call today</span></div><div class="cl-none">Loading the contact log...</div></div>';
   var now=dayNum(Date.now()),due=[],done=[];
-  orderArr().forEach(function(o){var p=callPlan(o);if(!p)return;if(p.due)due.push({o:o,p:p});var l=asArr(CONTACTLOGS[o.id])[0];if(!p.due&&l&&l.quick&&logDay(l)===now)done.push({o:o,p:p,l:l});});
+  orderArr().forEach(function(o){var p=callPlan(o);if(!p)return;if(p.due)due.push({o:o,p:p});var l=asArr(CONTACTLOGS[o.id])[0];if(!p.due&&l&&(l.quick||l.auto)&&logDay(l)===now)done.push({o:o,p:p,l:l});});
   due.sort(function(a,b){return b.p.late-a.p.late||(a.o.woNum||0)-(b.o.woNum||0);});
   var nm=function(o){var c=CUSTS[o.custId]||{};return escHtml(((c.first||'')+' '+(c.last||'')).trim()||'No name');};
   var h='<div class="daily-section cl"><div class="daily-hdr"><span>Call today ('+due.length+')</span></div>';
@@ -3851,11 +3862,11 @@ function callListHTML(){
   h+='<div class="pickup-grid">'+due.map(function(x){var o=x.o,c=CUSTS[o.custId]||{},id="'"+o.id+"'";
     return '<div class="cl-row"><div class="cl-top" onclick="openDet('+id+')"><b>'+nm(o)+'</b> <span>#'+o.woNum+' &middot; '+escHtml([o.brand,o.equipType].filter(Boolean).join(' '))+' &middot; '+escHtml(o.location||'Yellville')+'</span></div>'
       +(c.phone?'<a class="cl-ph" href="tel:'+escHtml(c.phone)+'">&#128222; '+escHtml(c.phone)+'</a>':'<span class="cl-none">No phone number on file</span>')
-      +'<div class="cl-why'+(x.p.step===60?' hot':'')+'">'+callWhy(x.p)+'</div><div class="cl-btns">'
+      +'<div class="cl-why'+(x.p.step===60?' hot':'')+'">'+callWhy(x.p)+'</div>'+(x.p.step===60?'':sendRowHTML(o))+'<div class="cl-btns">'
       +(x.p.step===60?'<button class="btn sm primary" onclick="callLog('+id+',\''+CALL_FINAL+'\')">Final notice mailed</button>':'')
       +'<button class="btn sm" onclick="callLog('+id+',\'Called customer\')">Talked to them</button><button class="btn sm" onclick="callLog('+id+',\'Left voicemail\')">Left a message</button>'
       +(c.phone?'<button class="btn sm" onclick="textCustomer('+id+')">Write a text</button><button class="btn sm" onclick="callLog('+id+',\'Sent text\')">Text sent</button>':'')+'</div></div>';}).join('')+'</div>';
-  if(done.length)h+='<div class="cl-done"><b>Done today</b>'+done.map(function(x){return '<div>&#10003; '+nm(x.o)+': '+escHtml(x.l.type)+'. '+(x.p.done?'No more calls due.':'Next: '+dayText(x.p.day)+'.')+' <button class="btn sm" onclick="callUndo(\''+x.o.id+'\')">Undo</button></div>';}).join('')+'</div>';
+  if(done.length)h+='<div class="cl-done"><b>Done today</b>'+done.map(function(x){return '<div>&#10003; '+nm(x.o)+': '+escHtml(x.l.type)+'. '+(x.p.done?'No more calls due.':'Next: '+dayText(x.p.day)+'.')+(x.l.quick?' <button class="btn sm" onclick="callUndo(\''+x.o.id+'\')">Undo</button>':'')+'</div>';}).join('')+'</div>';
   return h+'</div>';
 }
 function callNextLine(o){var p=callPlan(o);return !p?'':'<div class="cl-next">'+(p.done?'Final notice mailed':p.due?'Due for a call today':'Next call: '+dayText(p.day))+'</div>';}
@@ -4411,10 +4422,11 @@ function textRec(cid){if(TEXT_PRACTICE)return _textPractice[cid]||null;return (C
 function textOk(cid){var c=CUSTS[cid],r=textRec(cid),d=c?phoneDigits(c.phone):'';return !!(r&&r.ok===true&&d.length===10&&r.phone===d);}
 function setTextOk(cid,yes){
   var c=CUSTS[cid];if(!c)return;var d=phoneDigits(c.phone);if(yes&&d.length!==10)return;
-  var r={ok:!!yes,phone:d,at:Date.now(),by:myDisplayName()||'',ver:TEXT_VER};
+  var r={ok:!!yes,phone:d,at:Date.now(),by:myDisplayName()||'',ver:TEXT_VER},saved=null;
   if(TEXT_PRACTICE){_textPractice[cid]=r;try{localStorage.setItem('text_practice',JSON.stringify(_textPractice));}catch(e){}}
-  else{c.textOk=r;if(DB)DB.ref('customers/'+cid+'/textOk').set(r);else saveLocal();}
+  else{c.textOk=r;if(DB)saved=DB.ref('customers/'+cid+'/textOk').set(r);else saveLocal();}
   document.querySelectorAll('[data-textok="'+cid+'"]').forEach(function(e){e.outerHTML=textRowHTML(cid);});
+  sendRowsRefresh(cid);if(yes)Promise.resolve(saved).then(function(){sendWelcome(cid);}).catch(function(){});
 }
 function textState(cid){
   var c=CUSTS[cid]||{},r=textRec(cid),d=phoneDigits(c.phone),when=r&&r.at?new Date(r.at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
@@ -4452,6 +4464,71 @@ function textPrintHTML(c){
   return '<div id="text-consent" style="border:1.5px solid #1a1a1a;padding:8px 12px;margin:0 0 10px;font-size:10.5px;line-height:1.4">'
     +'<div style="display:flex;gap:9px;align-items:flex-start"><span style="flex:none;width:15px;height:15px;border:2px solid #1a1a1a;margin-top:1px"></span><div><strong style="font-size:12px">Yes, text me about my repairs.</strong> I agree to get automated texts from Miller Hardware about equipment I leave for repair, such as when it’s ready or when you have a question. No marketing. Message frequency varies, usually 1 to 5 texts per repair. Message and data rates may apply. Reply STOP to opt out or HELP for help. Saying yes is not required to get a repair. Terms of Service: miller-hardware.github.io/terms.html &nbsp;Privacy Policy: miller-hardware.github.io/privacy.html</div></div>'
     +'<div style="display:flex;gap:16px;margin-top:6px">'+line('Mobile number',escHtml(c.phone||''),2)+line('Signature','',3)+line('Date','',1.2)+'</div></div>';
+}
+// ── Sending repair texts. A person taps Send; the server looks up the job, checks everything again and writes the text itself.
+// This page only asks. It asks for a real text only at the everyday address, so a test copy can't send one.
+var TEXT_SEND=false,TEXT_FN='https://us-central1-millersawshop-f716a.cloudfunctions.net/sendText';   // false hides all of it
+// Trial: the button shows only on a device that opened the everyday address with ?texts=on (?texts=off hides it again).
+try{var _tq=/[?&]texts=(on|off)\b/.exec(location.search);if(_tq){if(_tq[1]==='on')localStorage.setItem('text_trial','1');else localStorage.removeItem('text_trial');}TEXT_SEND=!!window.TextRules&&localStorage.getItem('text_trial')==='1';}catch(e){}
+var TEXTS={},TEXT_STOP={},_sentPractice={jobs:{},hi:{}};
+function textReal(){return !TEXT_PRACTICE&&location.hostname==='miller-hardware.github.io'&&/^\/sawshop\/(index\.html)?$/.test(location.pathname);}
+function textFacts(kind,id){
+  var o=kind==='ready'?ORDERS[id]:null,cid=o?o.custId:id,c=CUSTS[cid],d=c?phoneDigits(c.phone):'',real=textReal();
+  var prior=kind==='ready'?(real?(TEXTS[id]||{}).ready:_sentPractice.jobs[id]):(real?null:_sentPractice.hi[d]);
+  return {kind:kind,order:o,cust:c?Object.assign({},c,{textOk:textRec(cid)}):null,stop:TEXT_STOP[d]||null,prior:prior||null,now:Date.now()};
+}
+// Same checks and wording as the server. On a test page the hour is only mentioned, so it can be tried in the evening.
+function textCheck(kind,id){
+  var f=textFacts(kind,id),r=TextRules.check(f);
+  if(r.code==='hours'&&!textReal())r={ok:true,to:phoneDigits(f.cust.phone),body:TextRules.message(kind,f.order||{}),late:true};
+  return r;
+}
+function savePractice(){try{localStorage.setItem('text_practice_sent',JSON.stringify(_sentPractice));}catch(e){}}
+function textCall(kind,id){
+  if(!textReal()){
+    var r=textCheck(kind,id);if(!r.ok)return Promise.resolve({ok:false,sent:false,why:r.why});
+    var rec={state:'sent',at:Date.now()};if(kind==='ready')_sentPractice.jobs[id]=rec;else _sentPractice.hi[r.to]=rec;savePractice();
+    return Promise.resolve({ok:true,sent:false,practice:true,body:r.body,why:'Practice only. Nothing was sent.'});
+  }
+  var u=firebase.auth().currentUser;if(!u)return Promise.resolve({ok:false,sent:false,why:'Sign in first.'});
+  return u.getIdToken().then(function(t){return fetch(TEXT_FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({data:kind==='ready'?{kind:kind,orderId:id,real:true}:{kind:kind,custId:id,real:true}})});})
+    .then(function(r){return r.json();}).then(function(j){if(!j||!j.result)throw 0;return j.result;})
+    .catch(function(){return {ok:false,sent:false,why:'No clear answer came back, so the text may or may not have gone out. Call them to be safe.'};});
+}
+function sendRowHTML(o){
+  if(!TEXT_SEND||!o||o.stock||o.status!=='Ready')return '';
+  var r=textCheck('ready',o.id),p=textFacts('ready',o.id).prior,when=p&&p.at?new Date(p.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+  if(r.ok)return '<div class="sendtx" data-send="'+o.id+'"><button type="button" class="btn success" onclick="event.stopPropagation();sendTextAsk(\''+o.id+'\')">&#128172; Send ready text</button><span>You see it before it goes.</span></div>';
+  return '<div class="sendtx off" data-send="'+o.id+'"><span>'+(r.code==='already'?'&#10003; '+(textReal()?'Ready text sent ':'Practice text sent ')+escHtml(when):'<b>No ready text:</b> '+escHtml(r.why))+'</span></div>';
+}
+function sendRowsRefresh(cid){document.querySelectorAll('[data-send]').forEach(function(e){var o=ORDERS[e.getAttribute('data-send')];if(o&&(!cid||o.custId===cid))e.outerHTML=sendRowHTML(o);});}
+function sendBox(html){
+  var old=document.getElementById('send-tx');if(old)old.remove();
+  var bg=document.createElement('div');bg.id='send-tx';bg.innerHTML='<div role="dialog" aria-modal="true" aria-label="Repair text">'+html+'</div>';
+  bg.onclick=function(e){if(!bg._busy&&(e.target===bg||e.target.getAttribute('data-x')))bg.remove();};
+  document.body.appendChild(bg);return bg;
+}
+function sendTextAsk(id){
+  var o=ORDERS[id],r=textCheck('ready',id);if(!o)return;
+  if(!r.ok){sendBox('<h3>Can&rsquo;t text them</h3><p>'+escHtml(r.why)+'</p><div class="ft"><button type="button" class="btn" data-x="1">Close</button></div>');return;}
+  var c=CUSTS[o.custId]||{},real=textReal();
+  var bg=sendBox('<h3>Text '+escHtml(((c.first||'')+' '+(c.last||'')).trim()||'customer')+'</h3><div>To '+escHtml(formatPhone(c.phone))+' &middot; Work order #'+escHtml(o.woNum)+'</div><div class="bub">'+escHtml(r.body)+'</div>'
+    +(r.late?'<p>Real texts only go out from 8 am to 7 pm, so this one would be held back right now.</p>':'')+'<p class="res" role="status"></p><div class="ft"><button type="button" class="btn" data-x="1">Cancel</button><button type="button" class="btn success" id="send-go">'+(real?'Send it':'Practice send')+'</button></div>');
+  bg.querySelector('#send-go').onclick=function(){
+    var go=this,x=bg.querySelector('[data-x]'),res=bg.querySelector('.res');if(bg._busy)return;bg._busy=true;go.disabled=x.disabled=true;res.className='res';res.textContent=real?'Sending...':'';
+    textCall('ready',id).then(function(a){
+      bg._busy=false;go.remove();x.disabled=false;x.textContent='Close';res.className='res '+(a.ok?'good':'bad');
+      if(real&&a.sent)TEXTS[id]={ready:{state:'sent',at:Date.now()}};
+      res.textContent=a.why+(a.practice&&!real?' A real one would go on the contact log and take this job off today\u2019s call list.':'');sendRowsRefresh();
+    });
+  };
+}
+// Twilio expects one sign-up text when someone says yes. Once per number, ever.
+function sendWelcome(cid){
+  if(!TEXT_SEND)return;var r=textCheck('welcome',cid);if(!r.ok)return;
+  textCall('welcome',cid).then(function(a){
+    if(a.practice)sendBox('<h3>Sign-up text</h3><p>When someone says yes, they get this once:</p><div class="bub">'+escHtml(a.body)+'</div><p class="res good">'+escHtml(a.why)+'</p><div class="ft"><button type="button" class="btn" data-x="1">Close</button></div>');
+  });
 }
 // ── Signatures (drop-off authorization + pickup receipt) ─────────────────
 var SIGNATURES={};

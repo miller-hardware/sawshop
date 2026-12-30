@@ -8,10 +8,10 @@ Updated 2026-12-26.
 
 **Rule:** every session that changes this repo adds a dated line here in the same push, says whether it is live or test only, and updates the sections below if they changed. This repo is public, so no customer details, passwords or private business numbers.
 
-- **2026-12-30, test only:** sending ready texts. `test-sending.html` shows the Send ready text button, the exact message and a practice send. The sender is written and tested in `functions/` but NOT deployed, and nothing sends a text.
+- **2026-12-30, live but hidden:** sending ready texts. The Send ready text button shows only on a device that opened the everyday address with `?texts=on` (`?texts=off` hides it). The sender (`functions/`) is deployed with the switch `off`; `test` mode reaches only Michael's cell. No real text has gone out yet. `test-sending.html` is the practice-only version.
   - `functions/text-rules.js` holds the wording and the checks, used by both the app and the server. Change them there only. `core.js` decides and sends, `twilio.js` talks to Twilio, `index.js` is the one function (`sendText`).
   - Test it: start the Firebase database emulator, then `FIREBASE_DATABASE_EMULATOR_HOST=127.0.0.1:9000 npm test` in `functions/`. It refuses to run without a practice database.
-  - In the app, `TEXT_SEND=false` hides all of it. `textReal()` is true only at the everyday address.
+  - In the app, `TEXT_SEND` is false unless that device's trial flag is on; false hides all of it. `textReal()` is true only at the everyday address.
 - **2026-12-25, live on the website:** `privacy.html` and `terms.html` in the website repo, linked from every page's footer. The printed consent box and Twilio's form point to them, so keep those addresses.
 - **2026-12-26, live:** Delivery and Notes apps retired (their pages say so; old code is in their git history, old records stay in Firebase).
 - **2026-12-26, Firebase settings:** Storage rules had expired on 2026-05-09, which blocks photo and PDF uploads. New rules were given to Michael (staff logins only, `attachments/<job>/<file>`, images and PDFs under 25 MB). Michael reported a photo saving on a test job afterward. Public sign-up is off, so new staff logins are added in the Firebase console.
@@ -151,7 +151,7 @@ What's in it:
 - **Scheduling (drop-off appointments, so less equipment sits on hand).** Michael, 2026-12-25: save this for the website work.
   - Michael wanted a questionnaire first: "Saw Shop Scheduling Questions" artifact (https://claude.ai/artifact/3vyNWBvPozLg9Jj1xojxtL), answers in its db `responses/<userId>`.
   - Read the answers before designing.
-- **Customer texting: Twilio** (Michael's plan, 2026-12-25; replaces the old Rundoo notes). Consent is live; sending is built but not deployed; see `TEXTING-PLAN.md`.
+- **Customer texting: Twilio** (Michael's plan, 2026-12-25; replaces the old Rundoo notes). Consent is live; sending is on trial; see `TEXTING-PLAN.md`.
   - One-way repair status texts, no marketing. Replies in the app are a later phase.
   - One toll-free number with toll-free verification. No A2P 10DLC brand or campaign.
   - Status as of 2026-12-30:
