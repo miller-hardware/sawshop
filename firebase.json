@@ -1,0 +1,16 @@
+{
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "texting",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "test",
+        "*.log",
+        ".secret.local",
+        ".env*"
+      ]
+    }
+  ]
+}

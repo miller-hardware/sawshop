@@ -39,6 +39,8 @@ test('locks: nothing real unless everything says so', async () => {
 test('who may send', async () => {
   await set();
   A.equal((await go({}, null, null)).code, 'sign-in'); A.equal((await go({}, null, { ...who, provider: 'anonymous' })).code, 'sign-in'); A.equal((await go({}, null, { ...who, uid: 'u2' })).code, 'not-staff');
+  await set({ cfg: { staff: 'all' } }); A.equal((await go({}, null, { ...who, provider: 'anonymous' })).code, 'sign-in'); A.equal((await go({}, null, { ...who, provider: 'google.com' })).code, 'sign-in'); A.equal((await go({}, null, { ...who, uid: 'u2' })).sent, true); out = [];
+  for (const staff of ['ALL', true, 'u1']) { await set({ cfg: { staff } }); A.equal((await go()).code, 'not-staff'); }
   await set({ cfg: { staff: null } }); A.equal((await go()).code, 'not-staff'); A.equal(out.length, 0);
 });
 test('who may be texted', async () => {

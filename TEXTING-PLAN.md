@@ -13,7 +13,7 @@ A tap first, not automatic. A stray tap on Ready must not text a customer. Autom
 
 ## Checks inside the function (every one must pass)
 
-- Signed in, and on a staff list the function reads. "Signed in" alone isn't enough.
+- Signed in with a saw shop email and password (never anonymous), and allowed by `text_config/staff`.
 - The job exists, is Ready, and isn't a shop-owned unit.
 - `customers/<id>/textOk.ok` is true and its phone matches the customer's current number. No record means no text, which covers the imported Harrison customers.
 - That number hasn't opted out under any customer record (`text_stop/<phone>`), since two records can share a phone.
@@ -36,12 +36,12 @@ A tap first, not automatic. A stray tap on Ready must not text a customer. Autom
 
 ## Blocking real sends from test pages (three locks)
 
-1. **Server switch** `text_config/mode` in the database: `off`, `test` or `live`. Missing means `off`. Only the Firebase console can read or change `text_config`, so it also works as an instant off switch. The staff list (`text_config/staff/<sign-in id>`) and test numbers live there too, never in this repo.
+1. **Server switch** `text_config/mode` in the database: `off`, `test` or `live`. Missing means `off`. Only the Firebase console can read or change `text_config`, so it also works as an instant off switch. Test numbers live there too, never in this repo. So does who may send: `text_config/staff` is `"all"` (Michael's choice, 2026-12-30: every saw shop login), or a list of sign-in ids. Missing means nobody. With `"all"`, public sign-up has to stay off.
    - `test`: real sends only to numbers on a short approved list (Michael's own cell). Everything else is logged as "would have sent".
 2. **Page check:** the app asks for a real send only when its address is `/sawshop/` or `/sawshop/index.html`. Every test page is a copy at another address, so it always asks for a practice run.
 3. **Default is practice:** if the request doesn't clearly say it's real, the function doesn't send.
 
-The page check stops accidents, not a determined person. The staff list, daily limit and fixed wording are what limit misuse.
+The page check stops accidents, not a determined person. The staff setting, consent check, daily limit and fixed wording are what limit misuse.
 
 ## Order of work
 
@@ -65,5 +65,4 @@ The carrier blocks further texts to someone who replies STOP, whatever the app t
 ## Still open
 
 - Forward calls to the toll-free number to the saw shop, or play a short "call this number" message?
-- Which staff sign-ins may send?
 - `need your OK` texts: later, with new wording (today's says "or reply to this text").

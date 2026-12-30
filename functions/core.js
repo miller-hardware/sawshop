@@ -1,6 +1,6 @@
 // Decides and sends one text. The database and Twilio are handed in, so tests can use a practice database and a fake Twilio.
 // Settings live in the database under text_config, which no app sign-in can read or change (Firebase console only):
-//   mode: "off" (or missing), "test" or "live" · testNumbers/<10 digits>: true · staff/<sign-in id>: true
+//   mode: "off" (or missing), "test" or "live" · testNumbers/<10 digits>: true · staff: "all" for every email-and-password login, or a list staff/<sign-in id>: true
 const R = require('./text-rules');
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 const val = async (db, p) => (await db.ref(p).once('value')).val();
@@ -8,11 +8,11 @@ const val = async (db, p) => (await db.ref(p).once('value')).val();
 async function send({ db, twilio, log = () => {} }, who, ask, now = Date.now()) {
   const no = (code, why, x) => ({ ok: false, sent: false, code, why, ...x });
   const { kind, orderId, custId } = ask || {}, ready = kind === 'ready';
-  if (!who || !who.uid || !who.email || who.provider === 'anonymous') return no('sign-in', 'Sign in first.');
+  if (!who || !who.uid || !who.email || who.provider !== 'password') return no('sign-in', 'Sign in first.');
   const askId = ready ? orderId : custId;
   if (typeof askId !== 'string' || !ID.test(askId) || (kind !== 'ready' && kind !== 'welcome')) return no('bad-ask', 'Something was missing from that request.');
   const cfg = (await val(db, 'text_config')) || {};
-  if (!cfg.staff || cfg.staff[who.uid] !== true) return no('not-staff', 'This sign-in isn’t allowed to send texts.');
+  if (cfg.staff !== 'all' && !(cfg.staff && cfg.staff[who.uid] === true)) return no('not-staff', 'This sign-in isn’t allowed to send texts.');
 
   const order = ready ? await val(db, 'orders/' + orderId) : null;
   const cid = ready ? order && order.custId : custId;
