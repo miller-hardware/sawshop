@@ -1,6 +1,6 @@
 # Sending "ready for pickup" texts: the plan
 
-Status 2026-12-30: stages 1 to 3 are done, and stage 4 is deployed with the switch `off`. Keys are in Secret Manager. Real texts reached Michael's phone in `test` mode on 2026-12-30. Read rules for `texts` and `text_stop` were added the same day. Before the crew gets the button: done; the STOP test passed. Next is stage 6: Michael picks the first store, OKs the push, then flips the switch to `live`. Michael has to OK each stage.
+Status 2026-12-30: stages 1 to 3 are done, and stage 4 is deployed with the switch `off`. Keys are in Secret Manager. Real texts reached Michael's phone in `test` mode on 2026-12-30. Read rules for `texts` and `text_stop` were added the same day. Before the crew gets the button: done; the STOP test passed. The crew has the button at both stores. What's left of stage 6: Michael flips the switch to `live`. Michael has to OK each stage.
 
 ## How it works
 

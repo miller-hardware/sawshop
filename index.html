@@ -2537,9 +2537,9 @@ function guideSections(){return [
 ['5. Ordering parts',
  '<p>When a part needs ordering it shows up in <strong>&#128295; Parts to Order</strong>, grouped by vendor. Pick the vendor from the dropdown, place the order, and tap <strong>Order &rarr; Received</strong> when it arrives. When you close a vendor list, enter the <strong>Expected arrival</strong> date &mdash; it shows on the work order and on Pickup &amp; Report, and turns <strong>LATE</strong> if the parts do not show up on time. Need a new vendor? Add one right there or in Settings.</p>'],
 ['6. Keeping the customer informed',
- '<p>From any job:</p><ul><li><strong>&#128241; Text Customer</strong> &mdash; opens a pre-filled text (ready-for-pickup or a general update).</li><li>The text includes a <strong>Track My Repair</strong> link &mdash; the customer taps it to watch their status any time, no phone calls.</li><li><strong>Log Contact</strong> &mdash; jot down when you called or texted so everyone&rsquo;s on the same page.</li></ul>'],
+ '<p>From any job:</p><ul><li><strong>&#128241; Text from Cell Phone</strong> &mdash; opens a pre-filled text (ready-for-pickup or a general update).</li><li>The text includes a <strong>Track My Repair</strong> link &mdash; the customer taps it to watch their status any time, no phone calls.</li><li><strong>Log Contact</strong> &mdash; jot down when you called or texted so everyone&rsquo;s on the same page.</li></ul>'],
 ['7. Finishing up (pickup)',
- '<ol><li>Set the status to <strong>Ready</strong>.</li><li>Tap <strong>&#128241; Text Customer</strong> to let them know.</li><li>When they arrive, tap <strong>Capture</strong> on &ldquo;Pickup &mdash; Received Equipment&rdquo; and have them sign.</li><li><strong>Print</strong> if they want a receipt.</li><li>Set the status to <strong>Picked Up</strong> &mdash; it moves out of the active lists.</li></ol>'],
+ '<ol><li>Set the status to <strong>Ready</strong>.</li><li>Tap <strong>&#128241; Text from Cell Phone</strong> to let them know.</li><li>When they arrive, tap <strong>Capture</strong> on &ldquo;Pickup &mdash; Received Equipment&rdquo; and have them sign.</li><li><strong>Print</strong> if they want a receipt.</li><li>Set the status to <strong>Picked Up</strong> &mdash; it moves out of the active lists.</li></ol>'],
 ['8. Your daily rhythm',
  '<p>Start the day on <strong>Shop Load</strong> to see what&rsquo;s open. Check <strong>&#128222; Pickup &amp; Report</strong> for who to call and who&rsquo;s been waiting. Glance at <strong>Reminders</strong> for customers due for seasonal service. A couple of quick texts each morning keeps work flowing.</p>'],
 ['9. Handy tips',
@@ -3315,7 +3315,7 @@ function openDet(id){
     +'<div class="att-btns"><div class="upload-zone" onclick="document.getElementById(\'att-cam-'+id+'\').click()">&#128247; Take photo</div><div class="upload-zone" onclick="document.getElementById(\'att-file-'+id+'\').click()">&#128206; Choose photos or files</div></div>'
     +'<input type="file" id="att-cam-'+id+'" accept="image/*" capture="environment" style="display:none" onchange="handleAttach(\''+id+'\',this)">'
     +'<input type="file" id="att-file-'+id+'" accept="image/*,application/pdf" multiple style="display:none" onchange="handleAttach(\''+id+'\',this)">'
-    +'<div style="padding:8px 0 4px;font-size:15px;display:flex;gap:8px;flex-wrap:wrap">'+(o.paid?'<span class="b-paid">Paid in Full</span>':o.deposit?'<span class="b-deposit">Deposit Taken</span>':'<span style="color:var(--muted)">No payment recorded</span>')+'</div>'+textRowHTML(o.custId)+'<div class="mfoot"><button class="btn" onclick="askClose(\'det-modal\')">Close</button><button class="btn" onclick="leaveDet(function(){openEditWO(\''+id+'\');},true)">Edit</button>'+(c.phone?'<button class="btn success" style="padding:6px 12px" onclick="textCustomer(\''+id+'\')">📱 Text Customer</button>':'')+'<button class="btn success" onclick="printWO(\''+id+'\')">Print Work Order</button><button class="btn" onclick="downloadInvoice(\''+id+'\')">&#x2B07; Download Invoice</button></div>';
+    +'<div style="padding:8px 0 4px;font-size:15px;display:flex;gap:8px;flex-wrap:wrap">'+(o.paid?'<span class="b-paid">Paid in Full</span>':o.deposit?'<span class="b-deposit">Deposit Taken</span>':'<span style="color:var(--muted)">No payment recorded</span>')+'</div>'+textRowHTML(o.custId)+'<div class="mfoot"><button class="btn" onclick="askClose(\'det-modal\')">Close</button><button class="btn" onclick="leaveDet(function(){openEditWO(\''+id+'\');},true)">Edit</button>'+(c.phone?'<button class="btn success" style="padding:6px 12px" onclick="textCustomer(\''+id+'\')">📱 Text from Cell Phone</button>':'')+'<button class="btn success" onclick="printWO(\''+id+'\')">Print Work Order</button><button class="btn" onclick="downloadInvoice(\''+id+'\')">&#x2B07; Download Invoice</button></div>';
   if(keepNote)document.getElementById('ql-gen-note-'+id).value=keepNote;
   detShow('job:'+id);
   loadSignatures(id,function(){var el=document.getElementById('sig-section-'+id);if(el)el.innerHTML=sigSectionHtml(id);});
@@ -3865,7 +3865,7 @@ function callListHTML(){
       +'<div class="cl-why'+(x.p.step===60?' hot':'')+'">'+callWhy(x.p)+'</div>'+(x.p.step===60?'':sendRowHTML(o))+'<div class="cl-btns">'
       +(x.p.step===60?'<button class="btn sm primary" onclick="callLog('+id+',\''+CALL_FINAL+'\')">Final notice mailed</button>':'')
       +'<button class="btn sm" onclick="callLog('+id+',\'Called customer\')">Talked to them</button><button class="btn sm" onclick="callLog('+id+',\'Left voicemail\')">Left a message</button>'
-      +(c.phone?'<button class="btn sm" onclick="textCustomer('+id+')">Write a text</button><button class="btn sm" onclick="callLog('+id+',\'Sent text\')">Text sent</button>':'')+'</div></div>';}).join('')+'</div>';
+      +(c.phone?'<button class="btn sm" onclick="textCustomer('+id+')">Text from cell phone</button><button class="btn sm" onclick="callLog('+id+',\'Sent text\')">Text sent</button>':'')+'</div></div>';}).join('')+'</div>';
   if(done.length)h+='<div class="cl-done"><b>Done today</b>'+done.map(function(x){return '<div>&#10003; '+nm(x.o)+': '+escHtml(x.l.type)+'. '+(x.p.done?'No more calls due.':'Next: '+dayText(x.p.day)+'.')+(x.l.quick?' <button class="btn sm" onclick="callUndo(\''+x.o.id+'\')">Undo</button>':'')+'</div>';}).join('')+'</div>';
   return h+'</div>';
 }
@@ -4468,8 +4468,10 @@ function textPrintHTML(c){
 // ── Sending repair texts. A person taps Send; the server looks up the job, checks everything again and writes the text itself.
 // This page only asks. It asks for a real text only at the everyday address, so a test copy can't send one.
 var TEXT_SEND=false,TEXT_FN='https://us-central1-millersawshop-f716a.cloudfunctions.net/sendText';   // false hides all of it
-// Trial: the button shows only on a device that opened the everyday address with ?texts=on (?texts=off hides it again).
-try{var _tq=/[?&]texts=(on|off)\b/.exec(location.search);if(_tq){if(_tq[1]==='on')localStorage.setItem('text_trial','1');else localStorage.removeItem('text_trial');}TEXT_SEND=!!window.TextRules&&localStorage.getItem('text_trial')==='1';}catch(e){}
+// Every staff device has the button, for jobs at the stores listed here. ?texts=off hides it on one device; ?texts=on shows it for both stores.
+var TEXT_STORES=['Yellville','Harrison'],_textAll=false;
+try{var _tq=/[?&]texts=(on|off)\b/.exec(location.search);if(_tq)localStorage.setItem('text_trial',_tq[1]==='on'?'1':'0');var _tt=localStorage.getItem('text_trial');_textAll=_tt==='1';TEXT_SEND=!!window.TextRules&&_tt!=='0';}catch(e){TEXT_SEND=!!window.TextRules;}
+function textStore(loc){return _textAll||TEXT_STORES.indexOf(loc==='Harrison'?'Harrison':'Yellville')>=0;}
 var TEXTS={},TEXT_STOP={},_sentPractice={jobs:{},hi:{}};
 function textReal(){return !TEXT_PRACTICE&&location.hostname==='miller-hardware.github.io'&&/^\/sawshop\/(index\.html)?$/.test(location.pathname);}
 function textFacts(kind,id){
@@ -4496,10 +4498,10 @@ function textCall(kind,id){
     .catch(function(){return {ok:false,sent:false,why:'No clear answer came back, so the text may or may not have gone out. Call them to be safe.'};});
 }
 function sendRowHTML(o){
-  if(!TEXT_SEND||!o||o.stock||o.status!=='Ready')return '';
+  if(!TEXT_SEND||!o||o.stock||o.status!=='Ready'||!textStore(o.location))return '';
   var r=textCheck('ready',o.id),p=textFacts('ready',o.id).prior,when=p&&p.at?new Date(p.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
   if(r.ok)return '<div class="sendtx" data-send="'+o.id+'"><button type="button" class="btn success" onclick="event.stopPropagation();sendTextAsk(\''+o.id+'\')">&#128172; Send ready text</button><span>You see it before it goes.</span></div>';
-  return '<div class="sendtx off" data-send="'+o.id+'"><span>'+(r.code==='already'?'&#10003; '+(textReal()?'Ready text sent ':'Practice text sent ')+escHtml(when):'<b>No ready text:</b> '+escHtml(r.why))+'</span></div>';
+  return '<div class="sendtx off" data-send="'+o.id+'"><span>'+(r.code==='already'?'&#10003; '+(textReal()?'Ready text sent ':'Practice text sent ')+escHtml(when):'<b>No ready text:</b> '+escHtml(r.why))+'</span>'+(r.code==='not-asked'||r.code==='phone-changed'?'<button type="button" class="btn" onclick="event.stopPropagation();textAsk(\''+o.custId+'\')">Ask about texts</button>':'')+'</div>';
 }
 function sendRowsRefresh(cid){document.querySelectorAll('[data-send]').forEach(function(e){var o=ORDERS[e.getAttribute('data-send')];if(o&&(!cid||o.custId===cid))e.outerHTML=sendRowHTML(o);});}
 function sendBox(html){
@@ -4525,7 +4527,7 @@ function sendTextAsk(id){
 }
 // Twilio expects one sign-up text when someone says yes. Once per number, ever.
 function sendWelcome(cid){
-  if(!TEXT_SEND)return;var r=textCheck('welcome',cid);if(!r.ok)return;
+  if(!TEXT_SEND||!textStore(custHomeStore(cid)))return;var r=textCheck('welcome',cid);if(!r.ok)return;
   textCall('welcome',cid).then(function(a){
     if(a.practice)sendBox('<h3>Sign-up text</h3><p>When someone says yes, they get this once:</p><div class="bub">'+escHtml(a.body)+'</div><p class="res good">'+escHtml(a.why)+'</p><div class="ft"><button type="button" class="btn" data-x="1">Close</button></div>');
   });
@@ -5086,7 +5088,7 @@ function renderDaily(){
     if(c.phone){
       var textBtn=document.createElement('button');
       textBtn.className='btn sm success';
-      textBtn.textContent='📱 Text Customer';
+      textBtn.textContent='📱 Text from Cell Phone';
       textBtn.style.marginTop='6px';
       textBtn.onclick=function(e){e.stopPropagation();textCustomer(o.id);};
       info.appendChild(textBtn);
@@ -5161,7 +5163,7 @@ function renderDaily(){
       +(d!==null?'<span style="font-size:11px;margin-left:6px;'+(stageLate(o)?'color:var(--red);font-weight:700':'color:var(--muted)')+'">waiting '+(d===0?'since today':d+' day'+(d!==1?'s':''))+'</span>':'')
       +(c.phone?'<div><a href="tel:'+escHtml(c.phone)+'" onclick="event.stopPropagation()" style="color:var(--red);font-weight:700;font-size:13px;text-decoration:none">&#128222; '+escHtml(c.phone)+'</a></div>':'');
     if(c.phone){
-      var tb=document.createElement('button');tb.className='btn sm success';tb.textContent='📱 Text Customer';tb.style.marginTop='4px';
+      var tb=document.createElement('button');tb.className='btn sm success';tb.textContent='📱 Text from Cell Phone';tb.style.marginTop='4px';
       tb.onclick=function(ev){ev.stopPropagation();textCustomer(o.id);};
       row.appendChild(tb);
     }

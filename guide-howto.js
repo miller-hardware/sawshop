@@ -140,9 +140,21 @@ var GUIDE_HOWTO=[
 {g:'Customers and calls',t:'Add a new customer',k:'new customer add create',s:[
  'Go to Customers and tap + Add Customer, or tap + New next to the customer box while making a work order.',
  'Enter their name and phone number, then save.']},
-{g:'Customers and calls',t:'Text a customer',k:'text sms message update ready notify tell let know done finished call',s:[
- 'Open the job and tap 📱 Text Customer.',
- 'Pick ready-for-pickup or a general update. It opens a pre-filled text.'],
+{g:'Customers and calls',t:'Send a ready-for-pickup text',k:'text message sms ready pickup notify let them know send automatic',s:[
+ 'Open a job that’s at Ready, or find it under Call today on 📞 Pickup & Report.',
+ 'Tap 💬 Send ready text. Read the message, then tap Send it.',
+ 'Look for Delivered or Sent. It goes on the contact log for you.',
+ 'If it says anything else, call the customer.'],
+ tip:'Only customers who said yes can get one, once per job, from 8 am to 7 pm. If the button isn’t there, the gray line says why.'},
+{g:'Customers and calls',t:'Ask if we can text a customer',k:'text permission consent ok to text yes no stop unsubscribe start again',s:[
+ 'At drop-off, read them the question on the new work order and check the box only if they say yes.',
+ 'On the printed counter copy, have them check the box, write their cell number, sign and date it. Keep that copy at the register.',
+ 'Forgot to ask? Tap Ask about texts, right beside the gray line on the job.',
+ 'They replied STOP and want texts again? Have them text START to the number that texted them, then tap Turn off texts, Ask about texts and They said yes.'],
+ tip:'It’s up to them. We do the repair either way.'},
+{g:'Customers and calls',t:'Write your own text from a cell phone',k:'text sms message update ready notify tell let know done finished call',s:[
+ 'Open the job and tap 📱 Text from Cell Phone.',
+ 'It opens the texting app on the phone you’re holding, with the message started for you. Change what you want, then send it.'],
  tip:'The text includes a Track My Repair link so they can check status without calling.'},
 {g:'Customers and calls',t:'Log a call or contact',k:'call phone log contact voicemail called',s:[
  'Open the job and tap + Log Contact.',
@@ -156,14 +168,14 @@ var GUIDE_HOWTO=[
  'Open Reminders. It lists customers due for service.',
  'Tap 📣 Text Reminder on each one, or + Work Order if they’re bringing it in.']},
 {g:'Customers and calls',t:'How a customer checks their repair status',k:'track my repair status lookup customer check online',s:[
- 'Every text from the app includes a Track My Repair link.',
+ 'Texts you write with 📱 Text from Cell Phone include a Track My Repair link.',
  'The printed Counter Copy has a QR code they can scan.',
  'They can also look it up on the website.']},
 
 // ---------- Finishing up ----------
 {g:'Finishing up',t:'Finish a repair and get it picked up',k:'done finished complete ready pickup picked up close out',s:[
  'Set the status to Ready.',
- 'Tap 📱 Text Customer to let them know.',
+ 'Tap 💬 Send ready text to let them know. If they don’t get texts, call them.',
  'When they come in, tap Capture on “Pickup — Received Equipment” and have them sign.',
  'Print or tap ⬇ Download Invoice if they want a receipt.',
  'Set the status to Picked Up. It moves out of the active lists.']},
