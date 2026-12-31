@@ -130,6 +130,10 @@ var GUIDE_HOWTO=[
  'Open the job and tap 🔎 Parts Diagrams (PartsTree) for that model’s diagrams.',
  'Or tap one of the “Parts used on this model before” buttons.',
  'Still stuck? Tap 🔎 Search Google.']},
+{g:'Working a repair',t:'See who changed a job',k:'history who did what when changed stamp log record',s:[
+ 'Open the job and scroll to the bottom.',
+ 'Tap History.'],
+ tip:'It goes by who is signed in. On a shared tablet, sign out when you step away.'},
 {g:'Working a repair',t:'Add a note to a job',k:'note notes comment write talk voice microphone',s:[
  'Open the job.',
  'Type the note and tap + Add Note.',
