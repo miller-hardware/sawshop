@@ -1558,7 +1558,7 @@ function doLogin(){
 }
 function doLogout(){if(AUTH){if(savesPending()&&!confirm('Something is not saved yet. If you sign out now, it will be lost.\n\nSign out anyway?'))return;SAVES.leaveOk=true;AUTH.signOut();location.reload();}}
 // ── Roles: master (admin) vs shop staff. Admin = one of these emails; everyone else who signs in = staff. ──
-var ADMIN_EMAILS=['mike_millerhardware@outlook.com','jake@millersawshop.local','michael@millersawshop.local'];
+var ADMIN_EMAILS=['mike_millerhardware@outlook.com','jake@millersawshop.local','michael@millersawshop.local','shaun@millersawshop.local','shawn@millersawshop.local'];
 function isAdmin(){return !!(CURRENT_USER&&CURRENT_USER.email&&ADMIN_EMAILS.indexOf(CURRENT_USER.email.toLowerCase())>=0);}
 // FOR NOW everyone signed in can use every setting and delete (Mike, 2026-09-23). Deletes still get the big red warning box.
 // Set to false to go back to owner-only deletes/settings.
