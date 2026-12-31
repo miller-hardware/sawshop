@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Practice Saw Shop</title>
+</head>
+<body style="font:18px sans-serif;padding:24px">
+<p id="msg">Opening the practice copy…</p>
+<!-- The practice copy: the everyday app (index.html) with made-up customers and no way to reach the real database.
+     It takes out Firebase, blocks every connection the page could make, and keeps its own throwaway memory. Reload to start over. -->
+<script type="text/plain" id="guard">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; form-action 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https:; font-src https: data:; img-src 'self' https: data: blob:; media-src blob: data:; frame-src blob: data:">
+<script>
+(function(){   // nothing here may touch what the everyday app remembers on this device
+  var mem=function(){var m={};return {getItem:function(k){return k in m?m[k]:null;},setItem:function(k,v){m[k]=String(v);},removeItem:function(k){delete m[k];},clear:function(){m={};},key:function(i){return Object.keys(m)[i]||null;},get length(){return Object.keys(m).length;}};};
+  ['localStorage','sessionStorage'].forEach(function(n){Object.defineProperty(window,n,{value:mem()});});
+})();
+<\/script>
+</script>
+<script type="text/plain" id="seed">
+<script>
+window.addEventListener('load',function(){setTimeout(function(){
+  var DAY=864e5,now=Date.now(),day=function(n){var d=new Date(now-n*DAY);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+  DB=null;AUTH=null;STORAGE=null;CURRENT_USER={email:'guest@millersawshop.local',uid:'guest'};MY_STORE='Yellville';
+  TECHS=['Tech One','Tech Two','Tech Three','Tech Four'];SETTINGS.techStores={};
+  try{TECHS.forEach(function(t,i){setTechStore(t,i<2?'Yellville':'Harrison');});}catch(e){}
+  CUSTS={};ORDERS={};EQUIPMENT={};ATTACHMENTS={};CONTACTLOGS={};
+  var P={filter:{pn:'1141-120-1600',desc:'Air filter',qty:1,note:'',price:14.99},plug:{pn:'0000-400-7011',desc:'Spark plug',qty:1,note:'',price:5.49},belt:{pn:'532-197-253',desc:'Drive belt',qty:1,note:'',price:38.95},chain:{pn:'3610-005-0072',desc:'Chain, 20 in',qty:1,note:'',price:32.99},carb:{pn:'A021-001-700',desc:'Carburetor',qty:1,note:'',price:71.5},blade:{pn:'5101-986',desc:'Mower blade',qty:3,note:'',price:22.75},labor:{pn:'LABOR',desc:'Labor',qty:1,note:'',price:100},fee:{pn:'ENVIRO FEE',desc:'Environmental fee',qty:1,note:'',price:5}};
+  // first, last, brand, type, model, status, days ago in, tech, store, complaint, parts
+  var J=[['Sample','Anderson','Stihl','Chainsaw','MS 271','Intake',0,'Unassigned','Yellville','Won’t start after sitting all summer',[]],
+    ['Example','Baker','Husqvarna','Mower — Push','LC221','Intake',1,'Tech One','Yellville','Starts, then dies',[]],
+    ['Practice','Carter','Ferris','Zero Turn Mower','ISX 800','Diagnosing',2,'Tech Two','Yellville','Deck squeals when the blades turn on',['blade']],
+    ['Pretend','Davis','Echo','Trimmer / Weedeater','SRM-2620','In Repair',3,'Tech One','Yellville','Bogs down at full throttle',['carb','labor','fee']],
+    ['Sample','Evans','Stihl','Blower','BR 600','Waiting on Parts',5,'Tech Two','Yellville','No power',['filter']],
+    ['Example','Foster','Husqvarna','Chainsaw','450 Rancher','Ready',4,'Tech One','Yellville','Chain is dull, needs a tune-up',['chain','plug','labor','fee']],
+    ['Practice','Garcia','Stihl','Chainsaw','MS 170','Waiting on Customer',4,'Tech Three','Harrison','Dropped off a ladder',['labor']],
+    ['Pretend','Harris','Echo','Blower','PB-580T','In Repair',2,'Tech Three','Harrison','Pull cord won’t come back in',['labor','fee']],
+    ['Sample','Irwin','Ferris','Zero Turn Mower','500S','Ready',6,'Tech Four','Harrison','Yearly service',['filter','plug','blade','labor','fee']],
+    ['Example','Jensen','Husqvarna','Mower — Push','HU800AWD','Diagnosing',1,'Tech Four','Harrison','Won’t pull itself uphill',['belt']],
+    ['Practice','Keller','Stihl','Trimmer / Weedeater','FS 91 R','Picked Up',12,'Tech Two','Yellville','Head won’t feed line',['labor','fee']],
+    ['Pretend','Lawson','Echo','Chainsaw','CS-590','Intake',0,'Unassigned','Harrison','Leaks bar oil',[]]];
+  J.forEach(function(j,i){
+    var c='pc'+i,o='po'+i,ph='870-555-01'+String(10+i),log={},st=['Intake','Diagnosing','In Repair','Ready'],at=now-j[6]*DAY;
+    CUSTS[c]={id:c,first:j[0],last:j[1],phone:ph,location:j[8]};if(i%3!==1)CUSTS[c].textOk={ok:true,phone:ph.replace(/\D/g,''),at:at};
+    EQUIPMENT[c]=[{type:j[3],brand:j[2],model:j[4],serial:'PRACTICE'+(100+i),date:day(j[6])}];
+    log.a={a:at-36e5,b:'Tech One',t:'Took in the job'};if(j[5]!=='Intake')log.b={a:at-18e5,b:j[7],t:'Intake → '+j[5]};
+    ORDERS[o]={id:o,woNum:5001+i,custId:c,brand:j[2],equipType:j[3],model:j[4],serial:'PRACTICE'+(100+i),status:j[5],statusTs:at,dateIn:day(j[6]),location:j[8],tech:j[7],complaint:j[9],notes:'',intakeBy:'Tech One',urgent:i===3,partsWaiting:j[5]==='Waiting on Parts'?'Air filter':'',parts:j[10].map(function(k){return Object.assign({},P[k]);}),log:log};
+    if(j[5]==='Ready'||j[5]==='Picked Up')ORDERS[o].dateOut=day(Math.max(0,j[6]-2));
+    if(typeof histSee==='function')histSee(o,ORDERS[o]);
+  });
+  nextWO=5001+J.length;LOGS_IN=true;
+  PARTORDERS={stihl:[],other:[{_key:'x1',pn:'1141-120-1600',desc:'Air filter',qty:1,equip:'Stihl Blower BR 600',notes:'',woId:'po4',woNum:5005,vendor:'',location:'Yellville',ordered:false,received:false,paid:false,added:day(4),addedBy:'Tech Two'}]};
+  hideLogin();document.getElementById('store-prompt').style.display='none';
+  var ae=document.getElementById('account-email');if(ae)ae.textContent='Guest (practice copy)';
+  boot();applyRole();showTab('board');setSP('ok','Practice copy');
+  doLogout=function(){location.reload();};
+  var b=document.createElement('div');b.id='practice-bar';b.style.cssText='background:#1d5fa8;color:#fff;font:700 15px/1.35 Barlow,sans-serif;text-align:center;padding:9px 14px';
+  b.textContent='PRACTICE COPY. Every customer here is made up, and nothing is sent or saved. Click anything. Reload the page to start over.';
+  document.body.insertBefore(b,document.body.firstChild);
+},0);});
+<\/script>
+</script>
+<script>
+fetch('index.html',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(h){
+  var get=function(id){return document.getElementById(id).textContent.replace(/<\\\/script>/g,'</scr'+'ipt>');},guard=get('guard'),seed=get('seed');
+  h=h.replace(/<script src="[^"]*firebase[^"]*"><\/script>\s*/g,'');
+  var at=h.indexOf('<scr'+'ipt'),end=h.lastIndexOf('</body>');
+  if(at<0||end<0||/<script[^>]*firebase/.test(h))throw 0;   // if the app ever loads Firebase another way, stop instead of opening the real thing
+  h=h.slice(0,at)+guard+h.slice(at,end)+seed+h.slice(end);
+  document.open();document.write(h);document.close();
+}).catch(function(){document.getElementById('msg').textContent='The practice copy didn’t open. Check the internet and reload the page.';});
+</script>
+</body>
+</html>
