@@ -164,6 +164,8 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
 .pg-tot .miss{flex-basis:100%;color:#8a3b00;font-weight:600;font-size:14px}
 .ord-more{margin:0 0 12px}.ord-more>summary{cursor:pointer;font-weight:700;font-size:14px;padding:8px 0}
 .pl-row{display:grid;grid-template-columns:1fr 1.4fr 90px 40px;gap:6px;margin-bottom:6px;max-width:620px}.pl-row input{width:100%;box-sizing:border-box;border:1.5px solid var(--silver);border-radius:3px;padding:8px 6px;font-size:16px;font-family:Barlow,sans-serif;background:var(--white);color:var(--dark)}.pl-row input:last-of-type{text-align:right}@media(max-width:700px){.pl-row{grid-template-columns:1fr 90px 40px;padding-bottom:8px;border-bottom:1px solid var(--silver)}.pl-row input:nth-of-type(2){grid-area:2/1/3/3}}.pl-row button{background:none;border:none;color:var(--red);font-size:16px;font-weight:700;cursor:pointer}
+.np-in{width:100%;box-sizing:border-box;padding:11px 12px;border:1.5px solid var(--silver);border-radius:5px;font-size:16px;font-family:Barlow,sans-serif;margin-bottom:12px;background:#fff;color:var(--dark)}
+.lg-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--silver)}.lg-row>div{flex:1 1 210px;min-width:0}.lg-row b{font-size:17px}.lg-row span{display:block;font-size:14px;color:var(--gray2)}.lg-row .on{color:#2d7d1e;font-weight:700}.lg-row .btn{min-height:40px}
 .tech-chip select{border:1.5px solid var(--silver);border-radius:3px;padding:4px;font-size:14px;background:var(--white);color:var(--dark)}
 @media(max-width:700px){.pg thead{display:none}.pg,.pg tbody{display:block}.pg tr{display:grid;grid-template-columns:1.25fr .7fr 1fr 1fr;gap:4px;padding:8px 0;border-bottom:1.5px solid var(--silver)}
 .pg td,.pt.pg tr:last-child td{display:block;width:auto!important;padding:0;border:0}.pg input{font-size:16px;padding:8px 6px}
@@ -492,8 +494,24 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
     <input type="password" id="login-pass" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" style="width:100%;padding:11px 12px;border:1.5px solid var(--silver);border-radius:5px;font-size:16px;font-family:Barlow,sans-serif;margin-bottom:6px;background:#fff;color:var(--dark)">
     <div id="login-err" style="color:var(--red);font-size:12px;min-height:16px;margin-bottom:10px"></div>
     <button id="login-btn" class="btn primary" onclick="doLogin()" style="width:100%;padding:12px;font-size:15px;justify-content:center">Sign In</button>
+    <button type="button" id="login-new" class="btn" onclick="npAsk()" style="width:100%;padding:12px;font-size:15px;justify-content:center;margin-top:8px">First time, or forgot password?</button>
     <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Miller Hardware Saw Shop &middot; authorized staff only</div>
   </div>
+</div>
+<div id="new-pass" role="dialog" aria-modal="true" aria-labelledby="np-title" style="display:none;position:fixed;inset:0;z-index:5100;background:var(--off);align-items:center;justify-content:center;padding:20px;font-family:'Barlow',sans-serif">
+  <form onsubmit="npSave();return false" style="width:100%;max-width:380px;background:#fff;border:1.5px solid var(--silver);border-radius:10px;padding:26px 24px;box-shadow:0 8px 30px rgba(0,0,0,.08)">
+    <div id="np-title" style="font-size:22px;font-weight:800;margin-bottom:6px"></div>
+    <div style="font-size:15px;color:var(--gray2);margin-bottom:16px">Pick your own password. You&rsquo;ll use it every time you sign in, so pick one you&rsquo;ll remember. Use at least 6 letters or numbers.</div>
+    <input type="text" id="np-user" autocomplete="username" readonly tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px">
+    <label for="np-1" style="display:block;font-size:14px;font-weight:700;margin-bottom:4px">New password</label>
+    <input type="password" id="np-1" autocomplete="new-password" class="np-in">
+    <label for="np-2" style="display:block;font-size:14px;font-weight:700;margin-bottom:4px">Type it again</label>
+    <input type="password" id="np-2" autocomplete="new-password" class="np-in">
+    <label style="display:flex;align-items:center;gap:8px;font-size:15px;min-height:32px;cursor:pointer"><input type="checkbox" id="np-show" onchange="['np-1','np-2'].forEach(function(i){document.getElementById(i).type=this.checked?'text':'password';},this)" style="width:18px;height:18px;accent-color:var(--red)"> Show what I type</label>
+    <div id="np-err" role="alert" style="color:var(--red-dk);font-size:15px;font-weight:600;min-height:22px;margin:6px 0 10px"></div>
+    <button type="submit" id="np-go" class="btn primary" style="width:100%;padding:12px;font-size:16px;justify-content:center">Save My Password</button>
+    <button type="button" class="btn" onclick="npBack()" style="width:100%;padding:10px;font-size:15px;justify-content:center;margin-top:8px">Not me, go back</button>
+  </form>
 </div>
 <div id="guide-overlay" style="display:none;position:fixed;inset:0;z-index:4000;background:var(--off);overflow-y:auto;font-family:'Barlow',sans-serif">
   <div style="position:sticky;top:0;background:var(--dark);color:#fff;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;z-index:2">
@@ -698,6 +716,17 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
         <input type="text" id="new-vendor" placeholder="Vendor name..." style="padding:7px 10px;border:1.5px solid var(--silver);border-radius:3px;font-size:13px;font-family:'Barlow',sans-serif;min-width:180px" onkeydown="if(event.key==='Enter')addVendor()">
         <button class="btn primary" onclick="addVendor()">Add Vendor</button>
       </div>
+    </div>
+    <div class="card" id="login-card" style="display:none">
+      <div class="card-hdr">Staff Logins</div>
+      <div style="font-size:15px;color:var(--gray2);margin-bottom:10px">Only administrators see this. Open a name, and that person picks their own password. It closes as soon as they do, or when the time runs out. An administrator’s name stays open an hour at most.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px">
+        <label style="font-size:14px;font-weight:700">Leave it open for<br><select id="lg-min" style="padding:9px;border:1.5px solid var(--silver);border-radius:3px;font-size:16px;background:var(--white);color:var(--dark)"><option value="15">15 minutes</option><option value="60" selected>1 hour</option><option value="480">8 hours</option></select></label>
+        <label style="font-size:14px;font-weight:700">New employee<br><input type="text" id="lg-new" placeholder="First name" autocomplete="off" onkeydown="if(event.key==='Enter')lgDo('add',this.value)" style="padding:9px 10px;border:1.5px solid var(--silver);border-radius:3px;font-size:16px;font-family:Barlow,sans-serif;width:170px"></label>
+        <button class="btn primary" id="lg-add" style="min-height:42px" onclick="lgDo('add',document.getElementById('lg-new').value)">Add Employee</button>
+      </div>
+      <div id="lg-msg" role="status" style="font-size:15px;font-weight:600;min-height:22px;margin:6px 0"></div>
+      <div id="lg-list"></div>
     </div>
     <div class="card">
       <div class="card-hdr">Technician Management</div>
@@ -1479,7 +1508,9 @@ function initFB(){
       // login is shared across them. An anonymous login must NOT open the saw shop: only a real staff account.
       if(user&&user.isAnonymous)user=null;
       CURRENT_USER=user||null;
-      if(user){hideLogin();startDataSync();}else{showLogin();}
+      npClose();lgShow();
+      if(user&&user.displayName===NP_MARK){showLogin();npOpen(myDisplayName());}   // an admin's one-time code: they pick a password before the app opens
+      else if(user){hideLogin();startDataSync();}else{showLogin();}
     });
   }catch(e){
     console.error('Firebase init error:',e);
@@ -1539,13 +1570,15 @@ function doLogin(){
   var v=(document.getElementById('login-user').value||'').trim();
   var pw=document.getElementById('login-pass').value||'';
   var le=document.getElementById('login-err');le.textContent='';
-  if(!v||!pw){le.textContent='Enter your name/email and password.';return;}
+  if(v&&!pw){npAsk();return;}   // just a name: if an admin opened it, they pick a password
+  if(!v){le.textContent='Type your first name.';return;}
   var email=v.indexOf('@')>=0?v:(v.toLowerCase().replace(/\s+/g,'')+'@millersawshop.local');
   var btn=document.getElementById('login-btn');if(btn){btn.disabled=true;btn.textContent='Signing in…';}
   // On iPhones the browser's storage sometimes freezes and the sign-in never finishes. Say so instead of spinning forever.
   var settled=false,slow=setTimeout(function(){if(settled)return;
     le.textContent='This is taking too long. On an iPhone: close Safari all the way (swipe it up and away), open it again and sign in. If that doesn\'t help, restart the phone.';
     if(btn){btn.disabled=false;btn.textContent='Sign In';}},15000);
+  _npStart=pw;
   AUTH.signInWithEmailAndPassword(email,pw).then(function(){
     settled=true;clearTimeout(slow);
     document.getElementById('login-pass').value='';
@@ -1556,6 +1589,79 @@ function doLogin(){
     le.textContent=msg;
   }).then(function(){if(btn){btn.disabled=false;btn.textContent='Sign In';}});
 }
+// ── Picking your own password. Two ways in: an admin opened your name (the server sets the password), or an admin's one-time code (the login carries the name NEW-LOGIN until they pick one).
+var NP_MARK='NEW-LOGIN',_npStart='',_npName='',LOGIN_FN='https://us-central1-millersawshop-f716a.cloudfunctions.net/staffLogin';
+function loginCall(data,asMe){
+  var u=asMe&&AUTH.currentUser,no={ok:false,code:'net',why:'No answer came back. Check the internet and try again.'};
+  return (u?u.getIdToken():Promise.resolve('')).then(function(t){var h={'Content-Type':'application/json'};if(t)h.Authorization='Bearer '+t;return fetch(LOGIN_FN,{method:'POST',headers:h,body:JSON.stringify({data:data})});})
+    .then(function(r){return r.json();}).then(function(j){return j&&j.result||no;}).catch(function(){return no;});
+}
+function npAsk(){
+  var n=(document.getElementById('login-user').value||'').trim(),le=document.getElementById('login-err'),b=document.getElementById('login-new');if(b.disabled)return;
+  if(!n){le.textContent='Type your first name first.';document.getElementById('login-user').focus();return;}
+  if(n.indexOf('@')>=0){le.textContent='Type your password.';return;}
+  le.textContent='';b.disabled=true;b.textContent='Checking…';
+  loginCall({do:'check',name:n}).then(function(r){b.disabled=false;b.textContent='First time, or forgot password?';
+    if(r.ok){_npStart='';n=n.toLowerCase().replace(/\s+/g,'');npOpen(n.charAt(0).toUpperCase()+n.slice(1),n);}else le.textContent=r.why;});
+}
+function npOpen(shown,name){
+  _npName=name||'';document.getElementById('np-title').textContent='Welcome, '+shown;document.getElementById('np-user').value=name||(CURRENT_USER&&CURRENT_USER.email||'').replace('@millersawshop.local','');
+  document.getElementById('np-show').checked=false;['np-1','np-2'].forEach(function(i){var e=document.getElementById(i);e.type='password';e.value='';});document.getElementById('np-err').textContent='';
+  document.getElementById('new-pass').style.display='flex';document.getElementById('np-1').focus();
+}
+function npClose(){_npName='';document.getElementById('new-pass').style.display='none';['np-1','np-2'].forEach(function(i){document.getElementById(i).value='';});}
+function npBack(){if(AUTH&&AUTH.currentUser)AUTH.signOut();else npClose();}
+function npCheck(a,b,name){
+  var l=a.toLowerCase();
+  if(a.length<6)return 'Use at least 6 letters or numbers.';
+  if(a!==a.trim())return 'Take out the space at the start or end.';
+  if(a===_npStart)return 'That’s the one-time code. Pick a different one.';
+  if(/^(.)\1+$/.test(a)||'01234567890'.indexOf(a)>=0||'09876543210'.indexOf(a)>=0||/^(password|qwerty|sawshop|miller|millerhardware)\d*$/.test(l)||l.replace(/[^a-z]/g,'')===name)return 'That one’s too easy to guess. Try another.';
+  if(a!==b)return 'Those two don’t match. Type them again.';
+  return '';
+}
+function npSave(){
+  var u=AUTH&&AUTH.currentUser,name=_npName,a=document.getElementById('np-1').value,b=document.getElementById('np-2').value,err=document.getElementById('np-err'),go=document.getElementById('np-go');if((!u&&!name)||go.disabled)return;
+  err.textContent=npCheck(a,b,(name||(u.email||'').split('@')[0]).toLowerCase());if(err.textContent)return;
+  go.disabled=true;go.textContent='Saving…';var done=function(){go.disabled=false;go.textContent='Save My Password';};
+  if(name){loginCall({do:'set',name:name,password:a}).then(function(r){
+    if(!r.ok){done();err.textContent=r.code==='net'?'No clear answer came back. Go back and try signing in with your new password. If that doesn’t work, try this again.':r.why;return;}
+    AUTH.signInWithEmailAndPassword(name+'@millersawshop.local',a).then(done,function(){done();npClose();document.getElementById('login-err').textContent='Your password is saved. Sign in with it now.';});
+  });return;}
+  u.updatePassword(a).then(function(){return u.updateProfile({displayName:''}).catch(function(){});}).then(function(){_npStart='';done();npClose();hideLogin();startDataSync();},function(e){
+    done();var c=e&&e.code||'';
+    if(c.indexOf('requires-recent-login')>=0){AUTH.signOut().then(function(){document.getElementById('login-err').textContent='Sign in with your one-time code once more, then pick your password.';});return;}
+    err.textContent=c.indexOf('weak-password')>=0?'That one’s too easy to guess. Try another.':c.indexOf('network')>=0?'No connection. Check the internet and try again.':'It didn’t save. Try again.';
+  });
+}
+// ── Settings > Staff Logins (administrators only; the server checks too)
+var _lg=[];
+function lgTime(t){return new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}
+function lgDay(t){return new Date(t).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});}
+function lgSay(m,bad){var e=document.getElementById('lg-msg');e.textContent=m;e.style.color=bad?'var(--red-dk)':'#2d7d1e';}
+function lgShow(){var a=isAdmin();document.getElementById('login-card').style.display=a?'':'none';if(!a){_lg=[];document.getElementById('lg-list').textContent='';document.getElementById('lg-msg').textContent='';}}
+function loadLogins(){
+  if(!isAdmin()||!AUTH)return Promise.resolve();var L=document.getElementById('lg-list');if(!_lg.length)L.textContent='Loading…';
+  return loginCall({do:'list'},true).then(function(r){
+    if(!r.ok){L.textContent='The list didn’t load. '+r.why;return;}
+    _lg=r.people;L.innerHTML=_lg.map(function(p,i){
+      var st=p.until?'<span class="on">Open until '+lgTime(p.until)+'</span>':'<span>'+(p.off?'Turned off':p.last?'Last signed in '+lgDay(p.last):'Hasn’t signed in yet')+(p.usedAt?' &middot; password picked '+lgDay(p.usedAt)+' at '+lgTime(p.usedAt):'')+'</span>';
+      return '<div class="lg-row"><div><b>'+escHtml(p.name.indexOf('@')>=0?p.name:p.name.charAt(0).toUpperCase()+p.name.slice(1))+'</b>'+(p.admin?' <small>Administrator</small>':'')+st+'</div>'
+        +(p.can?'<button class="btn" onclick="lgDo(\''+(p.until?'close':'open')+'\',_lg['+i+'].name)">'+(p.until?'Close it now':'Let them set a password')+'</button>'+(p.admin?'':'<button class="btn danger" onclick="lgDelete('+i+')">Delete</button>'):'')+'</div>';
+    }).join('');
+  });
+}
+function lgDo(what,name){
+  var b=document.getElementById('lg-add');if(b.disabled)return Promise.resolve();
+  name=String(name||'').trim();if(!name){lgSay('Type a first name.',true);return Promise.resolve();}
+  b.disabled=true;lgSay('Working…');
+  return loginCall({do:what,name:name,minutes:+document.getElementById('lg-min').value},true).then(function(r){b.disabled=false;
+    if(!r.ok){lgSay(r.why,true);return;}
+    if(what==='add')document.getElementById('lg-new').value='';
+    lgSay(what==='close'?'Closed.':what==='remove'?'Deleted '+name+'’s login.':'Open until '+lgTime(r.until)+'. Have them type '+r.name+' on the sign-in page and tap “First time, or forgot password?”');
+    return loadLogins();});
+}
+function lgDelete(i){var p=_lg[i];if(!p)return;dangerConfirm('Delete this login?','Delete '+p.name+'’s login?\n\nThey won’t be able to sign in. If they’re signed in right now, it can take up to an hour to put them out. Their work orders and notes stay.','Yes, delete',function(){lgDo('remove',p.name);});}
 function doLogout(){if(AUTH){if(savesPending()&&!confirm('Something is not saved yet. If you sign out now, it will be lost.\n\nSign out anyway?'))return;SAVES.leaveOk=true;AUTH.signOut();location.reload();}}
 // ── Roles: master (admin) vs shop staff. Admin = one of these emails; everyone else who signs in = staff. ──
 var ADMIN_EMAILS=['mike_millerhardware@outlook.com','jake@millersawshop.local','michael@millersawshop.local','shawn@millersawshop.local'];
@@ -1565,6 +1671,7 @@ function isAdmin(){return !!(CURRENT_USER&&CURRENT_USER.email&&ADMIN_EMAILS.inde
 var ALL_STAFF_FULL_ACCESS=true;
 function canManage(){return ALL_STAFF_FULL_ACCESS||isAdmin();}
 function applyRole(){
+  lgShow();
   var admin=canManage();
   document.querySelectorAll('.admin-only').forEach(function(el){el.style.display=admin?'':'none';});
   var au=document.getElementById('admin-unlocked');
@@ -2424,7 +2531,7 @@ function showTab(t){
   if(t==='reminders')renderReminders();
   if(t==='daily')renderDaily();
   if(t==='parts')renderPartOrders();
-  if(t==='settings'){renderInstallBox();renderStageLimits();renderStaleOrders();renderTruncatedParts();renderDupCustomers();renderWeeklySnapshot();renderCustomerCleanup();renderBrandCleanup();renderEquipmentBackfill();}
+  if(t==='settings'){loadLogins();renderInstallBox();renderStageLimits();renderStaleOrders();renderTruncatedParts();renderDupCustomers();renderWeeklySnapshot();renderCustomerCleanup();renderBrandCleanup();renderEquipmentBackfill();}
 }
 
 function toggleWaitingRow(){document.getElementById('waiting-parts-row').style.display=document.getElementById('m-status').value==='Waiting on Parts'?'block':'none';}
@@ -2557,7 +2664,7 @@ function useSuggestedEst(){
 // ── Staff Guide (in-app onboarding manual) ──────────────────────────────
 function guideSections(){return [
 ['1. Signing in',
- '<p>Open the app on the shop tablet or your phone. Type your <strong>first name</strong> and your <strong>code</strong>, then tap <strong>Sign In</strong>. The app remembers you on that device, so you usually only sign in once.</p><p><strong>First time signing in?</strong> The app asks which store you work at &mdash; pick yours. After that it remembers your store and follows you to every device automatically, so new work orders always default to the right location.</p><p>On a shared tablet, tap <strong>Sign Out</strong> (in Settings) when you step away.</p>'],
+ '<p>Open the app on the shop tablet or your phone. Type your <strong>first name</strong> and your <strong>password</strong>, then tap <strong>Sign In</strong>. The app remembers you on that device, so you usually only sign in once.</p><p><strong>First time signing in?</strong> Type your first name and tap <strong>First time, or forgot password?</strong> to pick your own password. Then the app asks which store you work at &mdash; pick yours. After that it remembers your store and follows you to every device automatically, so new work orders always default to the right location.</p><p>On a shared tablet, tap <strong>Sign Out</strong> (in Settings) when you step away.</p>'],
 ['2. The tabs, at a glance',
  '<ul><li><strong>Shop Load</strong> &mdash; every open job at a glance, grouped by technician. This is what opens first.</li><li><strong>Customers</strong> &mdash; search or add customers and see their history.</li><li><strong>&#128222; Pickup &amp; Report</strong> &mdash; who&rsquo;s ready to be called, and who&rsquo;s been waiting.</li><li><strong>Reminders</strong> &mdash; customers due for seasonal service (a quick text brings in work).</li><li><strong>&#128295; Parts to Order</strong> &mdash; parts you need to order, grouped by vendor.</li><li><strong>Work Order Archive</strong> &mdash; every job, past and present.</li><li><strong>Settings</strong> &mdash; your account, plus vendors and techs you can manage.</li></ul>'],
 ['3. Taking in a repair (your #1 job)',

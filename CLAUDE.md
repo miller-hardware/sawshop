@@ -8,7 +8,7 @@ Updated 2026-12-26.
 
 **Rule:** every session that changes this repo adds a dated line here in the same push, says whether it is live or test only, and updates the sections below if they changed. This repo is public, so no customer details, passwords or private business numbers.
 
-- **2026-12-31, test only (`test.html`), waiting on Michael's OK:** staff pick their own passwords (his design). An admin opens a name for 15 minutes, 1 hour or 8 hours in Settings > Staff Logins (add, open, close, delete). The person types their first name on the sign-in page, taps "First time, or forgot password?" and picks a password. It works once.
+- **2026-12-31, live at both stores:** staff pick their own passwords (his design). Michael deployed the server part and tried it on real logins first. An admin opens a name for 15 minutes, 1 hour or 8 hours in Settings > Staff Logins (add, open, close, delete). The person types their first name on the sign-in page, taps "First time, or forgot password?" and picks a password. It works once.
   - Server: `functions/logins.js`, function `staffLogin`, same `texting` codebase. Open names sit in `login_setup`, which no app sign-in can read or change. Tests: `functions/test/logins.test.js`.
   - Admins are listed twice: `ADMIN_EMAILS` in the app and `ADMINS` in `logins.js` (a test checks they match). The owner's own address is typed into `login_setup/owner`, never into the server code.
   - Admins can open each other's names too, for an hour at most (Michael's choice). Admin logins can't be deleted from the app, and the owner's can't be opened. A login named `NEW-LOGIN` (made with a one-time code in Cloud Shell) is asked to pick a password at sign-in.

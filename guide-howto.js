@@ -5,9 +5,21 @@ var GUIDE_HOWTO=[
 // ---------- Getting started ----------
 {g:'Getting started',t:'Sign in',k:'log in login password code pin first time',s:[
  'Open the app on the shop tablet, the counter PC or your phone.',
- 'Type your first name and your code, then tap Sign In.',
- 'First time? Pick the store you work at. The app remembers it on every device after that.'],
+ 'Type your first name and your password, then tap Sign In.',
+ 'First time? Tap “First time, or forgot password?” and pick your own password. Then pick the store you work at. The app remembers it on every device after that.'],
  tip:'The app remembers you on that device, so you usually only sign in once.'},
+{g:'Getting started',t:'I forgot my password',k:'forgot lost password code reset cant log in locked out',s:[
+ 'Ask a manager to open your name in Settings, under Staff Logins.',
+ 'On the sign-in page, type your first name and tap “First time, or forgot password?”',
+ 'Pick a new password and type it twice.'],
+ tip:'Nobody can look up your old password, not even the managers.'},
+{g:'Getting started',t:'Add an employee or reset a password (managers)',k:'add new employee staff login password reset hire delete remove quit administrator',s:[
+ 'Go to Settings and find Staff Logins.',
+ 'Pick how long to leave it open.',
+ 'New person: type their first name and tap Add Employee. Forgot password: tap “Let them set a password” beside their name.',
+ 'Tell them to type their first name on the sign-in page and tap “First time, or forgot password?”',
+ 'Someone left? Tap Delete beside their name. Their work orders stay.'],
+ tip:'For a tech, add the name under Technician Management too, so they show up on Shop Load.'},
 {g:'Getting started',t:'Sign out of a shared tablet or PC',k:'log out logout leave switch user',s:[
  'Go to the Settings tab.','Tap Sign Out.'],tip:'Sign out on a shared tablet when you step away, so your name isn’t on someone else’s work.'},
 {g:'Getting started',t:'What each tab is for',k:'tabs menu screens where navigation',s:[
