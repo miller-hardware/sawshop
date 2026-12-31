@@ -2,7 +2,7 @@
 // The open windows live in the database under login_setup, which no app sign-in can read or change. The logins themselves are in Firebase sign-in.
 const crypto = require('crypto');
 const ADMINS = ['jake', 'michael', 'shawn'];   // keep the same as ADMIN_EMAILS in the app. The owner's own address is not in here: it is typed into login_setup/owner.
-const AT = '@millersawshop.local', NAME = /^[a-z][a-z0-9-]{1,29}$/, MINUTES = [15, 60, 480], PER_MINUTE = 30;
+const AT = '@millersawshop.local', NAME = /^[a-z][a-z0-9-]{1,29}$/, MINUTES = [15, 60, 480], ADMIN_MAX = 60, PER_MINUTE = 30;
 const clean = n => typeof n === 'string' ? n.toLowerCase().replace(/\s+/g, '') : '';
 
 function weak(p, name) {
@@ -25,7 +25,7 @@ async function logins({ db, auth, log = () => {} }, who, ask, now = Date.now()) 
     const n = await db.ref('login_setup/tries').transaction(c => (c && c.min === min) ? { min, n: c.n + 1 } : { min, n: 1 });
     if (n.snapshot.val().n > PER_MINUTE) return no('busy', 'Too many tries. Wait a minute and try again.');
     const closed = () => no('closed', 'That name isn’t open for a new password. Ask a manager to open it in Settings.');
-    if (!NAME.test(name) || ADMINS.includes(name)) return closed();
+    if (!NAME.test(name)) return closed();
     const open = c => !!c && c.until > now;
     if (what === 'check') return open((await slot.once('value')).val()) ? { ok: true, open: true } : closed();
     const bad = weak(password, name); if (bad) return no('weak', bad);
@@ -36,7 +36,7 @@ async function logins({ db, auth, log = () => {} }, who, ask, now = Date.now()) 
     if (!got.committed || !v || v.id !== id) return closed();
     try {
       const u = await find(); if (!u || u.disabled) throw new Error('no login');
-      await auth.updateUser(u.uid, { password });
+      await auth.updateUser(u.uid, { password, displayName: null });   // clears NEW-LOGIN too
       await auth.revokeRefreshTokens(u.uid);   // signs the old password's devices out
     } catch (e) {
       log('password not saved', { error: String(e && e.code || 'error') });
@@ -59,14 +59,14 @@ async function logins({ db, auth, log = () => {} }, who, ask, now = Date.now()) 
         const e = String(u.email || '').toLowerCase(); if (!e) continue;
         const n = e.endsWith(AT) ? e.slice(0, -AT.length) : e, s = (NAME.test(n) && setup[n]) || {};
         const last = u.metadata && u.metadata.lastSignInTime ? Date.parse(u.metadata.lastSignInTime) : 0;
-        out.push({ name: n, admin: boss(e), can: NAME.test(n) && e.endsWith(AT) && !boss(e), last, until: s.until > now ? s.until : 0, usedAt: s.usedAt || 0, off: !!u.disabled });
+        out.push({ name: n, admin: boss(e), can: NAME.test(n) && e.endsWith(AT), last, until: s.until > now ? s.until : 0, usedAt: s.usedAt || 0, off: !!u.disabled });
       }
     } while (page);
     return { ok: true, people: out.sort((a, b) => a.name.localeCompare(b.name)) };
   }
   if (!['add', 'open', 'close', 'remove'].includes(what)) return no('bad-ask', 'Something was missing from that request.');
   if (!NAME.test(name)) return no('name', 'Use just a first name: letters and numbers only.');
-  if (boss(login)) return no('admin', 'That’s an administrator. Those logins aren’t changed here.');
+  if (what === 'remove' && boss(login)) return no('admin', 'That’s an administrator. Those logins can’t be deleted here.');
   if (what === 'close') { await slot.transaction(c => c && c.until ? { ...c, until: 0 } : c); return { ok: true }; }
   let u = await find();
   if (what === 'remove') {
@@ -79,7 +79,7 @@ async function logins({ db, auth, log = () => {} }, who, ask, now = Date.now()) 
   if (what === 'open' && !u) return no('missing', 'There’s no login by that name. Add them first.');
   if (u && u.disabled) return no('off', 'That login is turned off in Firebase.');
   if (!u) await auth.createUser({ email: login, password: crypto.randomBytes(24).toString('base64url') });   // nobody knows this one; it only holds the spot
-  const until = now + minutes * 60000;
+  const until = now + (boss(login) ? Math.min(minutes, ADMIN_MAX) : minutes) * 60000;   // an admin's name never stays open more than an hour
   await slot.set({ until, at: now, by: clean(me.split('@')[0]) });
   return { ok: true, name, until };
 }

@@ -1364,7 +1364,7 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
     </div>
     <div class="card" id="login-card" style="display:none">
       <div class="card-hdr">Staff Logins</div>
-      <div style="font-size:15px;color:var(--gray2);margin-bottom:10px">Only administrators see this. Open a name, and that person picks their own password. It closes as soon as they do, or when the time runs out.</div>
+      <div style="font-size:15px;color:var(--gray2);margin-bottom:10px">Only administrators see this. Open a name, and that person picks their own password. It closes as soon as they do, or when the time runs out. An administrator’s name stays open an hour at most.</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px">
         <label style="font-size:14px;font-weight:700">Leave it open for<br><select id="lg-min" style="padding:9px;border:1.5px solid var(--silver);border-radius:3px;font-size:16px;background:var(--white);color:var(--dark)"><option value="15">15 minutes</option><option value="60" selected>1 hour</option><option value="480">8 hours</option></select></label>
         <label style="font-size:14px;font-weight:700">New employee<br><input type="text" id="lg-new" placeholder="First name" autocomplete="off" onkeydown="if(event.key==='Enter')lgDo('add',this.value)" style="padding:9px 10px;border:1.5px solid var(--silver);border-radius:3px;font-size:16px;font-family:Barlow,sans-serif;width:170px"></label>
@@ -2378,7 +2378,7 @@ function loadLogins(){
     _lg=r.people;L.innerHTML=_lg.map(function(p,i){
       var st=p.until?'<span class="on">Open until '+lgTime(p.until)+'</span>':'<span>'+(p.off?'Turned off':p.last?'Last signed in '+lgDay(p.last):'Hasn’t signed in yet')+(p.usedAt?' &middot; password picked '+lgDay(p.usedAt)+' at '+lgTime(p.usedAt):'')+'</span>';
       return '<div class="lg-row"><div><b>'+escHtml(p.name.indexOf('@')>=0?p.name:p.name.charAt(0).toUpperCase()+p.name.slice(1))+'</b>'+(p.admin?' <small>Administrator</small>':'')+st+'</div>'
-        +(p.can?'<button class="btn" onclick="lgDo(\''+(p.until?'close':'open')+'\',_lg['+i+'].name)">'+(p.until?'Close it now':'Let them set a password')+'</button><button class="btn danger" onclick="lgDelete('+i+')">Delete</button>':'')+'</div>';
+        +(p.can?'<button class="btn" onclick="lgDo(\''+(p.until?'close':'open')+'\',_lg['+i+'].name)">'+(p.until?'Close it now':'Let them set a password')+'</button>'+(p.admin?'':'<button class="btn danger" onclick="lgDelete('+i+')">Delete</button>'):'')+'</div>';
     }).join('');
   });
 }

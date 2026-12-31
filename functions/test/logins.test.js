@@ -28,7 +28,7 @@ test('new hire: add, set own password once, then closed', async () => {
   A.equal((await go({ do: 'set', name: 'kyle', password: '123456' })).code, 'weak'); A.equal((await go({ do: 'check', name: 'kyle' })).open, true);
   A.equal((await go({ do: 'set', name: 'kyle', password: 'trout77' })).ok, true); A.equal(pw('kyle'), 'trout77'); A.equal(U['kyle' + AT].revoked, true);
   A.equal((await go({ do: 'set', name: 'kyle', password: 'stranger1' })).code, 'closed'); A.equal(pw('kyle'), 'trout77');
-  const L = (await go({ do: 'list' }, boss)).people; const k = L.find(p => p.name === 'kyle'); A.equal(k.usedAt, T0); A.equal(k.until, 0); A.equal(L.length, 5); A.deepEqual(L.filter(p => p.admin).map(p => p.name), ['jake', 'owner@example.test', 'shawn']); A.ok(L.every(p => p.can === !p.admin));
+  const L = (await go({ do: 'list' }, boss)).people; const k = L.find(p => p.name === 'kyle'); A.equal(k.usedAt, T0); A.equal(k.until, 0); A.equal(L.length, 5); A.deepEqual(L.filter(p => p.admin).map(p => p.name), ['jake', 'owner@example.test', 'shawn']); A.deepEqual(L.filter(p => !p.can).map(p => p.name), ['owner@example.test']);
 });
 test('forgot: open an existing login, and it runs out on time', async () => {
   await reset(); A.equal((await go({ do: 'open', name: 'beck', minutes: 15 }, boss)).ok, true); A.equal(pw('beck'), 'old-beck');
@@ -48,15 +48,21 @@ test('if Firebase fails, the window stays open to try again', async () => {
   await reset(); await go({ do: 'open', name: 'beck', minutes: 15 }, boss); breakIt = true; A.equal((await go({ do: 'set', name: 'beck', password: 'trout77' })).code, 'failed');
   breakIt = false; A.equal((await go({ do: 'set', name: 'beck', password: 'trout77' })).ok, true);
 });
-test('only admins get in, and an admin login can never be opened or deleted', async () => {
+test('an admin can open another admin, for an hour at most', async () => {
+  await reset(); U['jake' + AT].displayName = 'NEW-LOGIN';
+  A.equal((await go({ do: 'open', name: 'jake', minutes: 480 }, boss)).until, T0 + 60 * MIN); A.equal((await go({ do: 'open', name: 'beck', minutes: 480 }, boss)).until, T0 + 480 * MIN);
+  A.equal((await go({ do: 'set', name: 'jake', password: 'trout77' }, null, T0 + 60 * MIN)).code, 'closed'); A.equal(pw('jake'), 'old-jake');
+  A.equal((await go({ do: 'set', name: 'jake', password: 'trout77' }, null, T0 + 59 * MIN)).ok, true); A.equal(pw('jake'), 'trout77'); A.equal(U['jake' + AT].displayName, null);
+  A.equal((await go({ do: 'add', name: 'michael', minutes: 480 }, boss)).until, T0 + 60 * MIN); A.equal((await go({ do: 'close', name: 'michael' }, boss)).ok, true); A.equal((await go({ do: 'check', name: 'michael' })).code, 'closed');
+});
+test('only admins get in, and an admin login can’t be deleted or set while closed', async () => {
   await reset(); const all = ['list', 'add', 'open', 'close', 'remove'];
   for (const who of [null, undefined, {}, { login: 'beck' + AT, provider: 'password' }, { ...boss, provider: 'anonymous' }, { ...boss, provider: 'google.com' }, { login: 'shawn@example.test', provider: 'password' }])
     for (const d of all) A.equal((await go({ do: d, name: 'beck', minutes: 15 }, who)).code, 'not-admin');
   A.equal((await go({ do: 'list' }, { login: 'owner@example.test', provider: 'password' })).ok, true);
   await db.ref('login_setup/owner').remove(); for (const login of ['owner@example.test', '', undefined]) A.equal((await go({ do: 'list' }, { login, provider: 'password' })).code, 'not-admin');
   for (const n of ['shawn', 'Jake', 'michael']) {
-    for (const d of ['add', 'open', 'close', 'remove']) A.equal((await go({ do: d, name: n, minutes: 15 }, boss)).code, 'admin');
-    await db.ref('login_setup/names/' + n.toLowerCase()).set({ until: T0 + MIN }); A.equal((await go({ do: 'set', name: n, password: 'trout77' })).code, 'closed'); A.equal((await go({ do: 'check', name: n })).code, 'closed');
+    A.equal((await go({ do: 'remove', name: n }, boss)).code, 'admin'); A.equal((await go({ do: 'set', name: n, password: 'trout77' })).code, 'closed'); A.equal((await go({ do: 'check', name: n })).code, 'closed');
   }
   A.equal(pw('shawn'), 'old-shawn');
 });
