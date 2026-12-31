@@ -8,6 +8,9 @@ Updated 2026-12-26.
 
 **Rule:** every session that changes this repo adds a dated line here in the same push, says whether it is live or test only, and updates the sections below if they changed. This repo is public, so no customer details, passwords or private business numbers.
 
+- **2026-12-31, test only (`test.html`), waiting on Michael's OK:** History, one closed gray line at the bottom of each job card: who changed what and when. Michael wants stamps kept quiet: nothing next to parts or notes, nothing on Shop Load or the printout.
+  - Stored at `orders/<id>/log/<key>` as `{a: time, b: who, t: words}`. `histDiff` compares against `SEEN`, the last copy from the database. Any new code that changes a job should call `histPut` or go through `writeOrderFields`.
+  - Settings > Deleted Jobs (admins only) reads `deleted_jobs`, which needs its own database rule. Until the rule is in, deletes still work but aren't listed.
 - **2026-12-31, live at both stores:** staff pick their own passwords (his design). Michael deployed the server part and tried it on real logins first. An admin opens a name for 15 minutes, 1 hour or 8 hours in Settings > Staff Logins (add, open, close, delete). The person types their first name on the sign-in page, taps "First time, or forgot password?" and picks a password. It works once.
   - Server: `functions/logins.js`, function `staffLogin`, same `texting` codebase. Open names sit in `login_setup`, which no app sign-in can read or change. Tests: `functions/test/logins.test.js`.
   - Admins are listed twice: `ADMIN_EMAILS` in the app and `ADMINS` in `logins.js` (a test checks they match). The owner's own address is typed into `login_setup/owner`, never into the server code.

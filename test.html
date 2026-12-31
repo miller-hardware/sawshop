@@ -541,6 +541,10 @@ var GUIDE_HOWTO=[
  'Open the job and tap 🔎 Parts Diagrams (PartsTree) for that model’s diagrams.',
  'Or tap one of the “Parts used on this model before” buttons.',
  'Still stuck? Tap 🔎 Search Google.']},
+{g:'Working a repair',t:'See who changed a job',k:'history who did what when changed stamp log record',s:[
+ 'Open the job and scroll to the bottom.',
+ 'Tap History.'],
+ tip:'It goes by who is signed in. On a shared tablet, sign out when you step away.'},
 {g:'Working a repair',t:'Add a note to a job',k:'note notes comment write talk voice microphone',s:[
  'Open the job.',
  'Type the note and tap + Add Note.',
@@ -797,6 +801,7 @@ hr{border:none;border-top:1.5px solid var(--silver);margin:12px 0}
 .ord-more{margin:0 0 12px}.ord-more>summary{cursor:pointer;font-weight:700;font-size:14px;padding:8px 0}
 .pl-row{display:grid;grid-template-columns:1fr 1.4fr 90px 40px;gap:6px;margin-bottom:6px;max-width:620px}.pl-row input{width:100%;box-sizing:border-box;border:1.5px solid var(--silver);border-radius:3px;padding:8px 6px;font-size:16px;font-family:Barlow,sans-serif;background:var(--white);color:var(--dark)}.pl-row input:last-of-type{text-align:right}@media(max-width:700px){.pl-row{grid-template-columns:1fr 90px 40px;padding-bottom:8px;border-bottom:1px solid var(--silver)}.pl-row input:nth-of-type(2){grid-area:2/1/3/3}}.pl-row button{background:none;border:none;color:var(--red);font-size:16px;font-weight:700;cursor:pointer}
 .np-in{width:100%;box-sizing:border-box;padding:11px 12px;border:1.5px solid var(--silver);border-radius:5px;font-size:16px;font-family:Barlow,sans-serif;margin-bottom:12px;background:#fff;color:var(--dark)}
+.hist{margin:14px 0 4px;border-top:1px solid var(--silver);padding-top:8px}.hist summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--gray2);min-height:32px;line-height:32px;user-select:none}.hist-b{padding:0 0 6px}.hist-h{font-size:14px;color:var(--gray2);margin:10px 0 2px}.hist-h b{color:var(--dark)}.hist-l{display:flex;gap:10px;font-size:14px;line-height:1.35;padding:2px 0;color:var(--dark)}.hist-l span{flex:0 0 66px;color:var(--gray2)}.hist-l div{min-width:0;overflow-wrap:anywhere}@media print{.hist{display:none}}
 .lg-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--silver)}.lg-row>div{flex:1 1 210px;min-width:0}.lg-row b{font-size:17px}.lg-row span{display:block;font-size:14px;color:var(--gray2)}.lg-row .on{color:#2d7d1e;font-weight:700}.lg-row .btn{min-height:40px}
 .tech-chip select{border:1.5px solid var(--silver);border-radius:3px;padding:4px;font-size:14px;background:var(--white);color:var(--dark)}
 @media(max-width:700px){.pg thead{display:none}.pg,.pg tbody{display:block}.pg tr{display:grid;grid-template-columns:1.25fr .7fr 1fr 1fr;gap:4px;padding:8px 0;border-bottom:1.5px solid var(--silver)}
@@ -1381,6 +1386,11 @@ button.eqp-row{cursor:pointer}button.eqp-row:hover,button.eqp-row:focus-visible{
         <input type="text" id="new-tech" placeholder="Tech name..." style="padding:7px 10px;border:1.5px solid var(--silver);border-radius:3px;font-size:13px;font-family:'Barlow',sans-serif;min-width:180px">
         <button class="btn primary" onclick="addTech()">Add Tech</button>
       </div>
+    </div>
+    <div class="card" id="del-card" style="display:none">
+      <div class="card-hdr">Deleted Jobs</div>
+      <div style="font-size:15px;color:var(--gray2);margin-bottom:6px">Only administrators see this. The last 100 work orders that were deleted, and who deleted them.</div>
+      <div id="del-list"></div>
     </div>
     <div class="card" id="price-card">
       <div class="card-hdr">Saved Prices</div>
@@ -2267,7 +2277,7 @@ function startDataSync(){
   DB.ref('.info/connected').on('value',function(snap){
     setSP(snap.val()?'ok':'warn',snap.val()?'Live sync on':'Reconnecting...');
   });
-  DB.ref('orders').on('value',function(s){ORDERS={};nextWO=1001;s.forEach(function(ch){var v=ch.val();ORDERS[ch.key]=v;if(v.woNum>=nextWO)nextWO=v.woNum+1;});refreshAll();tryOpenWO();maybeBackfillLookups();});
+  DB.ref('orders').on('value',function(s){ORDERS={};SEEN={};nextWO=1001;s.forEach(function(ch){var v=ch.val();ORDERS[ch.key]=v;histSee(ch.key,v);if(v.woNum>=nextWO)nextWO=v.woNum+1;});refreshAll();histRefresh();tryOpenWO();maybeBackfillLookups();});
   DB.ref('customers').on('value',function(s){CUSTS={};s.forEach(function(ch){CUSTS[ch.key]=ch.val();});refreshAll();tryOpenWO();maybeBackfillLookups();});
   DB.ref('techs').on('value',function(s){var t=s.val();if(t&&Array.isArray(t))TECHS=t;renderTechs();populateTechSels();refreshAll();});
   DB.ref('vendors').on('value',function(s){var v=s.val();if(v&&Array.isArray(v))VENDORS=v;renderVendors();renderPartOrders();});
@@ -2370,7 +2380,7 @@ var _lg=[];
 function lgTime(t){return new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}
 function lgDay(t){return new Date(t).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});}
 function lgSay(m,bad){var e=document.getElementById('lg-msg');e.textContent=m;e.style.color=bad?'var(--red-dk)':'#2d7d1e';}
-function lgShow(){var a=isAdmin();document.getElementById('login-card').style.display=a?'':'none';if(!a){_lg=[];document.getElementById('lg-list').textContent='';document.getElementById('lg-msg').textContent='';}}
+function lgShow(){var a=isAdmin();document.getElementById('del-card').style.display=a?'':'none';if(!a)document.getElementById('del-list').textContent='';document.getElementById('login-card').style.display=a?'':'none';if(!a){_lg=[];document.getElementById('lg-list').textContent='';document.getElementById('lg-msg').textContent='';}}
 function loadLogins(){
   if(!isAdmin()||!AUTH)return Promise.resolve();var L=document.getElementById('lg-list');if(!_lg.length)L.textContent='Loading…';
   return loginCall({do:'list'},true).then(function(r){
@@ -2441,36 +2451,128 @@ function loadIntervalInputs(){
   document.getElementById('si-other').value=SVC_INTERVALS.other;
 }
 
-function writeOrder(o){if(DB){DB.ref('orders/'+o.id).set(o);writePublicStatus(o);}else{ORDERS[o.id]=o;saveLocal();refreshAll();}}   // whole record — only for brand-new work orders
+// ── History: who changed what on a job, and when. One closed line at the bottom of the job card.
+// Each change is one line at orders/<id>/log/<key>: {a: time, b: who, t: what}. Nothing else reads it.
+var SEEN={},_histOpen='',_histAll='';   // SEEN = each job as last known, to compare a change against (the working copy is already changed by then)
+var HIST_LBL={custId:'Customer',tag:'Tag',ticket:'Ticket',location:'Store',tech:'Tech',equipType:'Type',brand:'Brand',year:'Year',product:'Product #',model:'Model',serial:'Serial #',engine:'Engine',hours:'Hours / condition',status:'Status',authAmt:'Approved amount',dateIn:'Date in',estDate:'Est. completion',dateOut:'Date completed',partsWaiting:'Waiting on'};
+var HIST_YES={quick:['Marked quick job','Took off quick job'],stock:['Marked store unit','Took off store unit'],urgent:['Marked urgent','Took off urgent'],deposit:['Marked deposit taken','Took off deposit taken'],paid:['Marked paid','Took off paid'],noTax:['Took off sales tax','Put sales tax back'],noSerial:['Marked no serial plate','Took off no serial plate']};
+function histSee(id,o){SEEN[id]=Object.assign({},o);}
+function histWho(){return myDisplayName().split('@')[0];}
+function histCut(s,n){s=String(s).replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s;}
+function histPart(p){return histCut([p.pn,p.desc].filter(Boolean).join(' ')||'a part',70);}
+function histMoney(v){return v==null||v===''?'no price':'$'+(+v).toFixed(2);}
+function histAdded(p){return 'Added '+histPart(p)+(+p.qty>1?' ×'+p.qty:'')+(p.price==null||p.price===''?'':' at '+histMoney(p.price));}
+function histPartChange(a,b){
+  var c=[],same=function(k){return String(a[k]==null?'':a[k])===String(b[k]==null?'':b[k]);};
+  if(!same('pn')||!same('desc'))c.push('now '+histPart(b));
+  if(!same('price'))c.push(histMoney(a.price)+' → '+histMoney(b.price));
+  if(!same('qty'))c.push('qty '+(a.qty||1)+' → '+(b.qty||1));
+  if(!same('note'))c.push(b.note?'note “'+histCut(b.note,40)+'”':'note taken off');
+  return 'Changed '+histPart(a)+': '+c.join(', ');
+}
+function histParts(was,now){
+  var A=asArr(was).slice(),out=[],B=asArr(now).filter(function(p){for(var i=0;i<A.length;i++)if(samePart(A[i],p)){A.splice(i,1);return false;}return true;});
+  B.forEach(function(p){
+    var i=-1;A.some(function(x,n){if((x.pn&&x.pn===p.pn)||(x.desc&&x.desc===p.desc)){i=n;return true;}return false;});
+    out.push(i>=0?histPartChange(A.splice(i,1)[0],p):histAdded(p));});
+  return out.concat(A.map(function(p){return 'Removed '+histPart(p);}));
+}
+// What changed, in plain words. Things the app fills in by itself are left out.
+function histDiff(id,next,fields){
+  var was=SEEN[id]||{},out=[],nm=function(k,v){if(k!=='custId')return v?histCut(v,50):'blank';var c=CUSTS[v];return c?histCut([c.first,c.last].filter(Boolean).join(' '),50):'blank';};
+  fields.forEach(function(k){
+    var a=was[k],b=next[k];if(woFieldKey(k,a)===woFieldKey(k,b))return;
+    if(k==='parts')out=out.concat(histParts(a,b));
+    else if(k==='notes'){a=a||'';b=b||'';out.push(b.indexOf(a)===0?'Note: '+histCut(b.slice(a.length).trim().replace(/^[A-Z][a-z]{2} \d{1,2}, \d{4}: /,''),110):'Edited the notes');}
+    else if(k==='tech'&&(a||'Unassigned')===(b||'Unassigned'))return;
+    else if(k==='complaint')out.push('Edited the complaint');
+    else if(k==='status')out.push((a||'Intake')+' → '+b);
+    else if(k==='partsWaiting'&&(!b||fields.indexOf('status')>=0&&next.status!==was.status))return;
+    else if(k==='dateOut'&&(b?b===next.doneAuto:a===was.doneAuto))return;
+    else if(HIST_YES[k])out.push(HIST_YES[k][b?0:1]);
+    else if(HIST_LBL[k])out.push(HIST_LBL[k]+': '+nm(k,a)+' → '+nm(k,b));
+  });
+  return out;
+}
+function histKey(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function histRec(t){return {a:Date.now(),b:histWho(),t:[].concat(t).join(' · ').slice(0,600)};}
+function histPut(id,t,key,rec){   // t = words, or null to take the line back out
+  if(!ORDERS[id]||(t!==null&&!t.length))return '';   // never on a job someone just deleted
+  key=key||histKey();rec=t===null?null:rec||histRec(t);
+  if(!DB){var L=ORDERS[id].log=Object.assign({},ORDERS[id].log);if(rec)L[key]=rec;else delete L[key];saveLocal();}
+  else{var r=DB.ref('orders/'+id+'/log/'+key).set(rec);if(r&&r.catch)r.catch(function(){});}
+  return key;
+}
+function histRows(id){
+  var o=ORDERS[id]||{},L=o.log||{},R=Object.keys(L).map(function(k){return L[k];}).filter(function(x){return x&&x.t;});
+  var tx=(TEXTS[id]||{}).ready;if(tx&&tx.state==='sent'&&tx.at)R.push({a:tx.at,b:tx.by?tx.by.charAt(0).toUpperCase()+tx.by.slice(1):'',t:'Sent the ready text'});
+  return R.sort(function(x,y){return y.a-x.a;});
+}
+function histListHtml(R,max){
+  var last='',n=0,h='';
+  R.slice(0,max).forEach(function(x){
+    var d=new Date(x.a),day=d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'}),k=x.b+'|'+day;
+    if(k!==last){h+='<div class="hist-h"><b>'+escHtml(x.b||'Someone')+'</b> · '+day+'</div>';last=k;}
+    h+='<div class="hist-l"><span>'+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase()+'</span><div>'+escHtml(x.t)+'</div></div>';});
+  return h;
+}
+function histHtml(id){return '<details class="hist" id="hist-'+id+'"'+(_histOpen===id?' open':'')+' ontoggle="histFill(\''+id+'\',this.open)"><summary>History</summary><div class="hist-b"></div></details>';}
+function histFill(id,open){
+  var el=document.getElementById('hist-'+id);if(!el)return;if(!open){if(_histOpen===id)_histOpen='';_histAll='';return;}
+  _histOpen=id;var o=ORDERS[id]||{},R=histRows(id),max=_histAll===id?1e9:10,h=histListHtml(R,max);
+  if(R.length>max)h+='<button type="button" class="btn sm" style="margin-top:8px" onclick="_histAll=\''+id+'\';histFill(\''+id+'\',true)">Show all '+R.length+'</button>';
+  else if(!R.some(function(x){return /^Took in the job/.test(x.t);}))h+='<div class="hist-h">'+(o.intakeBy?'Taken in by '+escHtml(String(o.intakeBy).split('@')[0])+'. ':'')+(R.length?'Changes before this weren’t recorded.':'No changes recorded yet.')+'</div>';
+  el.querySelector('.hist-b').innerHTML=h;
+}
+function histRefresh(){if(_histOpen&&document.getElementById('hist-'+_histOpen))histFill(_histOpen,true);}
+// Deleted jobs: a short record of what it was, who deleted it and its history. Settings > Deleted Jobs, administrators only.
+function delRecord(id){
+  var o=ORDERS[id];if(!o||!DB)return;var c=CUSTS[o.custId]||{},r=Object.assign(histRec('Deleted'),{wo:o.woNum||0,who:histCut([c.first,c.last].filter(Boolean).join(' '),80),eq:histCut([o.brand,o.equipType,o.model].filter(Boolean).join(' '),100),st:o.status||'',loc:o.location||''});
+  if(o.log)r.log=o.log;
+  var p=DB.ref('deleted_jobs/'+histKey()).set(r);if(p&&p.catch)p.catch(function(){});
+}
+function loadDeleted(){
+  var el=document.getElementById('del-list');if(!isAdmin()||!DB)return;el.textContent='Loading…';
+  DB.ref('deleted_jobs').limitToLast(100).once('value',function(s){
+    var R=[];s.forEach(function(ch){R.push(ch.val());});R.sort(function(a,b){return b.a-a.a;});
+    el.innerHTML=R.length?R.map(function(x){var d=new Date(x.a),L=x.log||{},H=Object.keys(L).map(function(k){return L[k];}).sort(function(a,b){return b.a-a.a;});
+      return '<div class="lg-row"><div><b>#'+escHtml(x.wo)+' '+escHtml(x.who)+'</b><span>'+escHtml([x.eq,x.loc,x.st].filter(Boolean).join(' · '))+'</span><span>Deleted by '+escHtml(x.b||'someone')+', '+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+' at '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'</span>'+(H.length?'<details class="hist"><summary>History</summary><div class="hist-b">'+histListHtml(H,1e9)+'</div></details>':'')+'</div></div>';}).join(''):'No deleted jobs yet.';
+  },function(){el.textContent='This list needs a rule added in Firebase first.';});
+}
+function writeOrder(o){
+  o.log={};o.log[histKey()]=histRec('Took in the job'+(o.tech&&o.tech!=='Unassigned'?' for '+o.tech:''));
+  if(DB){DB.ref('orders/'+o.id).set(o);writePublicStatus(o);}else{ORDERS[o.id]=o;saveLocal();refreshAll();}}   // whole record — only for brand-new work orders
 // Save only the listed fields of an existing work order, so someone else's change to a different field is never overwritten.
 function writeOrderFields(o,fields){
-  if(!DB){ORDERS[o.id]=o;saveLocal();refreshAll();return;}
-  var up={};fields.forEach(function(f){var v=o[f];up[f]=(v===undefined?null:v);});
+  var h=histDiff(o.id,o,fields);
+  if(!DB){ORDERS[o.id]=o;histPut(o.id,h);histSee(o.id,o);saveLocal();refreshAll();return;}
+  var up={};if(h.length)up['log/'+histKey()]=histRec(h);fields.forEach(function(f){var v=o[f];up[f]=(v===undefined?null:v);});
   DB.ref('orders/'+o.id).update(up);writePublicStatus(o);
 }
 function asArr(v){return !v?[]:(Array.isArray(v)?v.filter(function(x){return x!=null;}):Object.keys(v).map(function(k){return v[k];}).filter(function(x){return x!=null;}));}
 // Add parts to a job safely even if someone else adds parts to the same job at the same moment (both are kept).
 function appendOrderParts(o,newParts){
-  o.parts=asArr(o.parts).concat(newParts);
-  if(!DB){ORDERS[o.id]=o;saveLocal();refreshAll();return;}
+  o.parts=asArr(o.parts).concat(newParts);histPut(o.id,asArr(newParts).map(histAdded));
+  if(!DB){ORDERS[o.id]=o;histSee(o.id,o);saveLocal();refreshAll();return;}
   DB.ref('orders/'+o.id+'/parts').transaction(function(cur){return asArr(cur).concat(newParts);});
 }
 // Remove one part (matched by its contents, not its position) — safe if the list changed on another device meanwhile.
 function samePart(a,b){return (a.pn||'')===(b.pn||'')&&(a.desc||'')===(b.desc||'')&&String(a.qty||'')===String(b.qty||'')&&(a.note||'')===(b.note||'')&&String(a.price==null?'':a.price)===String(b.price==null?'':b.price);}
 function removeOrderPart(o,part){
-  var arr=asArr(o.parts);for(var i=0;i<arr.length;i++){if(samePart(arr[i],part)){arr.splice(i,1);break;}}o.parts=arr;
-  if(!DB){ORDERS[o.id]=o;saveLocal();refreshAll();return;}
+  var arr=asArr(o.parts);for(var i=0;i<arr.length;i++){if(samePart(arr[i],part)){arr.splice(i,1);break;}}o.parts=arr;histPut(o.id,['Removed '+histPart(part)]);
+  if(!DB){ORDERS[o.id]=o;histSee(o.id,o);saveLocal();refreshAll();return;}
   DB.ref('orders/'+o.id+'/parts').transaction(function(cur){var a=asArr(cur);for(var j=0;j<a.length;j++){if(samePart(a[j],part)){a.splice(j,1);break;}}return a;});
 }
 // Append a dated line to a job's notes safely (two people adding notes at once both keep theirs).
 function appendOrderNote(o,line){
+  histPut(o.id,['Note: '+histCut(line.replace(/^[A-Z][a-z]{2} \d{1,2}, \d{4}: /,''),110)]);
   o.notes=o.notes?(o.notes+'\n'+line):line;
   o.notesTs=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
-  if(!DB){ORDERS[o.id]=o;saveLocal();refreshAll();return;}
+  if(!DB){ORDERS[o.id]=o;histSee(o.id,o);saveLocal();refreshAll();return;}
   DB.ref('orders/'+o.id+'/notes').transaction(function(cur){return cur?(cur+'\n'+line):line;});
   DB.ref('orders/'+o.id+'/notesTs').set(o.notesTs);
 }
-function deleteOrder(id){if(DB){if(ORDERS[id]&&ORDERS[id].pubKey)DB.ref('public_lookup/'+ORDERS[id].pubKey).remove();DB.ref('orders/'+id).remove();DB.ref('public_status/'+id).remove();}else{delete ORDERS[id];saveLocal();refreshAll();}}
+function deleteOrder(id){delRecord(id);if(DB){if(ORDERS[id]&&ORDERS[id].pubKey)DB.ref('public_lookup/'+ORDERS[id].pubKey).remove();DB.ref('orders/'+id).remove();DB.ref('public_status/'+id).remove();}else{delete ORDERS[id];saveLocal();refreshAll();}}
 // Public status mirror — only non-sensitive fields (first name, equipment, status); feeds the customer tracker so real customer data can stay locked.
 function publicStatusFor(o){var c=CUSTS[o.custId]||{};return {woNum:o.woNum||null,first:(c.first||'').trim().split(/\s+/)[0]||'',equip:[o.brand,o.equipType].filter(Boolean).join(' '),status:o.status||'Intake',estDate:o.estDate||'',location:o.location||'Yellville',updated:Date.now()};}
 function writePublicStatus(o){if(DB&&o&&o.id){DB.ref('public_status/'+o.id).set(publicStatusFor(o));writePublicLookup(o);}}
@@ -2491,6 +2593,7 @@ function appendEquipment(cid,eq){
 }
 // Same idea for the contact log: newest first, and never replaces entries this device hasn't loaded.
 function addContactLog(woid,entry){
+  histPut(woid,['Contact: '+entry.type]);
   if(!DB){writeContactLogs(woid,[entry].concat(asArr(CONTACTLOGS[woid])));return;}
   DB.ref('contactlogs/'+woid).transaction(function(cur){return [entry].concat(asArr(cur));});
 }
@@ -2515,12 +2618,14 @@ function poFind(cat,p){
 }
 // list: [{cat,p,fields}] — one combined save touching only those fields on those lines.
 function poUpdateMany(list){
-  var up={},gone=0;
+  var up={},gone=0,hl={};
   list.forEach(function(x){
     var cur=poFind(x.cat,x.p);if(!cur){gone++;return;}   // deleted on another device — don't write to it
+    [['ordered','Ordered'],['received','Came in:']].forEach(function(f){if(cur.woId&&x.fields[f[0]]!==undefined&&!!x.fields[f[0]]!==!!cur[f[0]])(hl[cur.woId]=hl[cur.woId]||[]).push(x.fields[f[0]]?f[1]+' '+histPart(cur):'Not '+f[0]+' after all: '+histPart(cur));});
     Object.keys(x.fields).forEach(function(f){var v=x.fields[f];if(v===undefined)v=null;cur[f]=v;if(cur._key)up['partorders/'+x.cat+'/'+cur._key+'/'+f]=v;});
   });
   if(gone&&list.length===1)alert('That part was just removed from the list on another device.');
+  Object.keys(hl).forEach(function(id){histPut(id,hl[id]);});
   if(!DB){saveLocal();return;}
   if(Object.keys(up).length)DB.ref().update(up);
 }
@@ -2874,7 +2979,7 @@ function applyBrandCleanup(){
   var updates={};
   changes.forEach(function(c){
     if(c.kind==='order'){
-      updates['orders/'+c.id+'/brand']=c.newBrand;
+      updates['orders/'+c.id+'/brand']=c.newBrand;updates['orders/'+c.id+'/log/'+histKey()]=histRec('Fixed the brand spelling: '+c.newBrand);
       var o=ORDERS[c.id];
       if(o)updates['public_status/'+c.id+'/equip']=[c.newBrand,o.equipType].filter(Boolean).join(' ');
     }else{
@@ -2980,7 +3085,7 @@ function mergeCustomers(keepId,loseId){
   var updates={};
   updates['customers/'+keepId]=merged;
   updates['customers/'+loseId]=null;
-  ordersToMove.forEach(function(k){updates['orders/'+k+'/custId']=keepId;});
+  ordersToMove.forEach(function(k){updates['orders/'+k+'/custId']=keepId;updates['orders/'+k+'/log/'+histKey()]=histRec('Combined two records for this customer');});
   // Rental reservations + waitlist entries follow the customer too, so none are left pointing at the deleted record.
   Object.keys(RENTAL_BOOKINGS).forEach(function(k){if(RENTAL_BOOKINGS[k].custId===loseId)updates['rental_bookings/'+k+'/custId']=keepId;});
   Object.keys(RENTAL_WAITLIST).forEach(function(k){if(RENTAL_WAITLIST[k].custId===loseId)updates['rental_waitlist/'+k+'/custId']=keepId;});
@@ -3342,7 +3447,7 @@ function showTab(t){
   if(t==='reminders')renderReminders();
   if(t==='daily')renderDaily();
   if(t==='parts')renderPartOrders();
-  if(t==='settings'){loadLogins();renderInstallBox();renderStageLimits();renderStaleOrders();renderTruncatedParts();renderDupCustomers();renderWeeklySnapshot();renderCustomerCleanup();renderBrandCleanup();renderEquipmentBackfill();}
+  if(t==='settings'){loadLogins();loadDeleted();renderInstallBox();renderStageLimits();renderStaleOrders();renderTruncatedParts();renderDupCustomers();renderWeeklySnapshot();renderCustomerCleanup();renderBrandCleanup();renderEquipmentBackfill();}
 }
 
 function toggleWaitingRow(){document.getElementById('waiting-parts-row').style.display=document.getElementById('m-status').value==='Waiting on Parts'?'block':'none';}
@@ -3657,8 +3762,9 @@ function saveWO(){
   if(changed.indexOf('notes')>=0)up.notesTs=stamp;
   var merged=Object.assign({},cur,up,{id:id});
   if(changed.length){
+    var h=histDiff(id,merged,Object.keys(up));if(IQ.result)h.push('Updated the intake questions');if(h.length&&DB)up['log/'+histKey()]=histRec(h);
     if(DB){DB.ref('orders/'+id).update(up);writePublicStatus(merged);}
-    else{ORDERS[id]=merged;saveLocal();refreshAll();}
+    else{ORDERS[id]=merged;histPut(id,h);histSee(id,merged);saveLocal();refreshAll();}
   }
   saveTextAsk(merged.custId);syncEquipmentFromOrder(merged);flushFormAtts(id,merged.status||'Intake');_editBase=null;closeM('wo-modal');
 }
@@ -4086,7 +4192,7 @@ function delEquip(){if(editEqIdx===null)return;var cid=editEqCid,idx=editEqIdx;r
 
 function openContactLog(woid){contactLogWOid=woid;document.getElementById('cl-type').value='Called customer';document.getElementById('cl-note').value='';var now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());document.getElementById('cl-dt').value=now.toISOString().slice(0,16);document.getElementById('contact-modal').classList.add('open');}
 function saveContactLog(){var note=document.getElementById('cl-note').value.trim();if(!note){alert('Please enter a note.');return;}addContactLog(contactLogWOid,{type:document.getElementById('cl-type').value,note:note,dt:document.getElementById('cl-dt').value});closeM('contact-modal');openDet(contactLogWOid);}
-function deleteContactLog(woid,idx){dangerConfirm('Delete contact log?','Delete this customer contact log entry?','Yes, delete it',function(){var logs=CONTACTLOGS[woid]||[];logs.splice(idx,1);writeContactLogs(woid,logs);openDet(woid);});}
+function deleteContactLog(woid,idx){dangerConfirm('Delete contact log?','Delete this customer contact log entry?','Yes, delete it',function(){var logs=CONTACTLOGS[woid]||[];if(logs[idx])histPut(woid,['Deleted a contact log: '+logs[idx].type]);logs.splice(idx,1);writeContactLogs(woid,logs);openDet(woid);});}
 
 function newWOForCustEquip(cid,eqIdx){
   var eq=custEquip(cid)[eqIdx];openNewWO();
@@ -4259,10 +4365,10 @@ function openDet(id){
     +'<div class="att-btns"><div class="upload-zone" onclick="document.getElementById(\'att-cam-'+id+'\').click()">&#128247; Take photo</div><div class="upload-zone" onclick="document.getElementById(\'att-file-'+id+'\').click()">&#128206; Choose photos or files</div></div>'
     +'<input type="file" id="att-cam-'+id+'" accept="image/*" capture="environment" style="display:none" onchange="handleAttach(\''+id+'\',this)">'
     +'<input type="file" id="att-file-'+id+'" accept="image/*,application/pdf" multiple style="display:none" onchange="handleAttach(\''+id+'\',this)">'
-    +'<div style="padding:8px 0 4px;font-size:15px;display:flex;gap:8px;flex-wrap:wrap">'+(o.paid?'<span class="b-paid">Paid in Full</span>':o.deposit?'<span class="b-deposit">Deposit Taken</span>':'<span style="color:var(--muted)">No payment recorded</span>')+'</div>'+textRowHTML(o.custId)+'<div class="mfoot"><button class="btn" onclick="askClose(\'det-modal\')">Close</button><button class="btn" onclick="leaveDet(function(){openEditWO(\''+id+'\');},true)">Edit</button>'+(c.phone?'<button class="btn success" style="padding:6px 12px" onclick="textCustomer(\''+id+'\')">📱 Text from Cell Phone</button>':'')+'<button class="btn success" onclick="printWO(\''+id+'\')">Print Work Order</button><button class="btn" onclick="downloadInvoice(\''+id+'\')">&#x2B07; Download Invoice</button></div>';
+    +'<div style="padding:8px 0 4px;font-size:15px;display:flex;gap:8px;flex-wrap:wrap">'+(o.paid?'<span class="b-paid">Paid in Full</span>':o.deposit?'<span class="b-deposit">Deposit Taken</span>':'<span style="color:var(--muted)">No payment recorded</span>')+'</div>'+textRowHTML(o.custId)+histHtml(id)+'<div class="mfoot"><button class="btn" onclick="askClose(\'det-modal\')">Close</button><button class="btn" onclick="leaveDet(function(){openEditWO(\''+id+'\');},true)">Edit</button>'+(c.phone?'<button class="btn success" style="padding:6px 12px" onclick="textCustomer(\''+id+'\')">📱 Text from Cell Phone</button>':'')+'<button class="btn success" onclick="printWO(\''+id+'\')">Print Work Order</button><button class="btn" onclick="downloadInvoice(\''+id+'\')">&#x2B07; Download Invoice</button></div>';
   if(keepNote)document.getElementById('ql-gen-note-'+id).value=keepNote;
   pgFill(document.getElementById('det-parts'),o.parts);
-  detShow('job:'+id);
+  detShow('job:'+id);histRefresh();
   loadSignatures(id,function(){var el=document.getElementById('sig-section-'+id);if(el)el.innerHTML=sigSectionHtml(id);});
 }
 
@@ -4286,6 +4392,7 @@ function attShrink(file,cb){   // photos shrink to 1200px JPEG, same as before
   reader.onerror=function(){cb(null);};reader.readAsDataURL(file);
 }
 function attAppend(woid,rec){   // add to the list without overwriting someone else's upload
+  histPut(woid,['Added a '+(attIsPdf(rec)?'PDF':'photo')]);
   if(DB){DB.ref('attachments/'+woid).transaction(function(cur){var arr=Array.isArray(cur)?cur:(cur?Object.keys(cur).map(function(k){return cur[k];}):[]);arr.push(rec);return arr;});}
   else{(ATTACHMENTS[woid]=ATTACHMENTS[woid]||[]).push(rec);saveLocal();}
 }
@@ -4340,7 +4447,7 @@ function removeAtt(woid,idx){
   var atts=ATTACHMENTS[woid]||[];
   var att=atts[idx];
   if(att&&att.path&&STORAGE){STORAGE.ref(att.path).delete().catch(function(){});}
-  atts.splice(idx,1);
+  atts.splice(idx,1);histPut(woid,['Deleted a '+(attIsPdf(att)?'PDF':'photo')]);
   writeAttachments(woid,atts);openDet(woid);
   });
 }
@@ -4819,7 +4926,7 @@ function callLog(id,type){
   addContactLog(id,{type:type,note:'Logged from the call list'+(myDisplayName()?' by '+myDisplayName().split('@')[0]:''),dt:n.toISOString().slice(0,16),quick:true});
   renderDaily();
 }
-function callUndo(id){var L=asArr(CONTACTLOGS[id]);if(!L[0]||!L[0].quick)return;writeContactLogs(id,L.slice(1));renderDaily();}
+function callUndo(id){var L=asArr(CONTACTLOGS[id]);if(!L[0]||!L[0].quick)return;histPut(id,['Undid contact: '+L[0].type]);writeContactLogs(id,L.slice(1));renderDaily();}
 function callListHTML(){
   if(DB&&!LOGS_IN)return '<div class="daily-section cl"><div class="daily-hdr"><span>Call today</span></div><div class="cl-none">Loading the contact log...</div></div>';
   var now=dayNum(Date.now()),due=[],done=[];
@@ -4893,7 +5000,9 @@ function pgSave(tb,tr){
   var id=tb.getAttribute('data-wo'),o=ORDERS[id],was=tr._was,now=pgRead(tr);if(!id||!o||!now||pgBad(tr)||(was&&samePart(was,now)))return;
   var put=function(cur){var a=asArr(cur);for(var i=0;was&&i<a.length;i++)if(samePart(a[i],was)){a[i]=now;return a;}a.push(now);return a;};
   tr._was=now;o.parts=put(o.parts);
-  if(!DB){ORDERS[id]=o;saveLocal();return;}
+  var H=tr._hist;if(!H||Date.now()-H.at>6e5)H=tr._hist={was:was||null,key:'',at:Date.now()};
+  H.key=histPut(id,H.was?(samePart(H.was,now)?null:[histPartChange(H.was,now)]):[histAdded(now)],H.key);
+  if(!DB){ORDERS[id]=o;histSee(id,o);saveLocal();histRefresh();return;}
   DB.ref('orders/'+id+'/parts').transaction(put);
 }
 (function(){
@@ -5024,7 +5133,7 @@ function weekSummaryHTML(w){
 // Slow or offline save: yellow bar. Refused save: red bar until tapped. Normal saves show nothing.
 var SAVES={pending:{},n:0,failed:[],slow:false,okTimer:null,leaveOk:false},SAVE_SLOW_MS=4000;
 // Housekeeping the app does by itself (customer status mirror, counters). Not something a person typed, so no bar.
-function saveIsBackground(path){return /^(public_status|public_lookup|public_config)(\/|$)|^orders\/[^\/]+\/pubKey$|^settings\/(woCounter|lastBackup)$/.test(path);}
+function saveIsBackground(path){return /^(public_status|public_lookup|public_config)(\/|$)|^orders\/[^\/]+\/(pubKey$|log\/)|^deleted_jobs\/|^settings\/(woCounter|lastBackup)$/.test(path);}
 function saveLabel(path,val){
   var p=path.split('/'),v=(val&&typeof val==='object')?val:{};
   function wo(id,rec){var o=ORDERS[id]||{},n=(rec&&rec.woNum)||o.woNum;return n?'Work order '+n:'A work order';}
@@ -5681,7 +5790,7 @@ function saveSig(){
   var stamp=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
   var rec={data:data,ts:stamp};
   if(!SIGNATURES[_sigWoid])SIGNATURES[_sigWoid]={};
-  SIGNATURES[_sigWoid][_sigType]=rec;
+  SIGNATURES[_sigWoid][_sigType]=rec;histPut(_sigWoid,['Customer signed']);
   if(DB){DB.ref('signatures/'+_sigWoid+'/'+_sigType).set(rec);}
   var el=document.getElementById('sig-section-'+_sigWoid);if(el)el.innerHTML=sigSectionHtml(_sigWoid);
   closeM('sig-modal');
